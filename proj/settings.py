@@ -21,7 +21,7 @@ ALLOWED_HOSTS = [
     '.onrender.com',
     'localhost',
     '127.0.0.1',
-    '187.127.164.196',
+    '76.13.39.125',
     'gadgetsoko.com',
     'www.gadgetsoko.com'
 ]
@@ -39,8 +39,8 @@ CSRF_TRUSTED_ORIGINS = [
     'https://gadgetsoko.com',
     'https://www.gadgetsoko.com',
     'https://127.0.0.1:8000',
-    'https://187.127.164.196',
-    'http://187.127.164.196',
+    'https://76.13.39.125',
+
     'https://accounts.google.com',
 ]
 
@@ -107,17 +107,13 @@ SITE_ID = 1
 # ---------------------------------------------------------------------------
 # DATABASE (PostgreSQL)
 # ---------------------------------------------------------------------------
+
 DATABASES = {
-    'default': {   
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'gadgetsoko_db',
-        'USER': 'admin',
-        'PASSWORD': 'admin@123',
-        'HOST': '187.127.164.196',
-        'PORT': '5432',
+    'default': {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
-
 # ---------------------------------------------------------------------------
 # AUTH
 # ---------------------------------------------------------------------------
