@@ -1,0 +1,1207 @@
+
+{% extends "base_site.html" %}
+{% load static %}
+
+{% block title %}
+{{ post.seo_title|default:post.title }} | SmartComputersKe
+{% endblock %}
+
+{% block meta_description %}
+{{ post.meta_description|default:post.excerpt|default:post.title }}
+{% endblock %}
+
+
+{% block extra_head %}
+
+<style>
+
+/* =========================================================
+   BLOG ARTICLE PAGE
+========================================================= */
+
+.blog-article-page {
+    background: #f6f8fb;
+    padding: 30px 0 80px;
+}
+
+.blog-article-container {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+
+/* =========================================================
+   BREADCRUMBS
+========================================================= */
+
+.blog-breadcrumbs {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-bottom: 24px;
+    font-size: 14px;
+    color: #6b7280;
+}
+
+.blog-breadcrumbs a {
+    color: #1d4ed8;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.blog-breadcrumbs a:hover {
+    text-decoration: underline;
+}
+
+.blog-breadcrumb-separator {
+    color: #9ca3af;
+}
+
+
+/* =========================================================
+   MAIN ARTICLE CARD
+========================================================= */
+
+.blog-article-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 330px;
+    gap: 30px;
+    align-items: start;
+}
+
+
+/* =========================================================
+   ARTICLE
+========================================================= */
+
+.blog-article-main {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 8px 30px rgba(15, 23, 42, 0.06);
+}
+
+
+/* =========================================================
+   ARTICLE HEADER
+========================================================= */
+
+.blog-article-header {
+    padding: 42px 48px 30px;
+}
+
+.blog-article-category {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #dbeafe;
+    border-radius: 999px;
+    padding: 7px 13px;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    margin-bottom: 18px;
+}
+
+.blog-article-category:hover {
+    background: #dbeafe;
+}
+
+.blog-article-header h1 {
+    margin: 0;
+    max-width: 1000px;
+    color: #111827;
+    font-size: clamp(32px, 4vw, 52px);
+    line-height: 1.1;
+    letter-spacing: -1.5px;
+    font-weight: 800;
+}
+
+.blog-article-excerpt {
+    max-width: 900px;
+    margin: 20px 0 0;
+    color: #64748b;
+    font-size: 18px;
+    line-height: 1.75;
+}
+
+.blog-article-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid #eef0f3;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.blog-article-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.blog-article-meta i {
+    color: #2563eb;
+}
+
+
+/* =========================================================
+   FEATURED IMAGE CONTAINER
+========================================================= */
+
+.blog-featured-image-wrap {
+    padding: 0 30px 30px;
+}
+
+.blog-featured-image {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 16px;
+    background: #eef2f7;
+    border: 1px solid #e5e7eb;
+}
+
+.blog-featured-image img {
+    display: block;
+    width: 100%;
+    max-height: 620px;
+    object-fit: cover;
+}
+
+
+/* =========================================================
+   ARTICLE BODY
+========================================================= */
+
+.blog-article-body {
+    padding: 10px 48px 50px;
+}
+
+.blog-content {
+    max-width: 900px;
+    margin: 0 auto;
+    color: #374151;
+    font-size: 17px;
+    line-height: 1.85;
+}
+
+
+/* Paragraphs */
+
+.blog-content p {
+    margin: 0 0 22px;
+}
+
+
+/* Headings */
+
+.blog-content h2 {
+    margin: 42px 0 18px;
+    color: #111827;
+    font-size: 30px;
+    line-height: 1.25;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #eef2f7;
+}
+
+.blog-content h3 {
+    margin: 32px 0 14px;
+    color: #1f2937;
+    font-size: 23px;
+    line-height: 1.35;
+    font-weight: 750;
+}
+
+
+/* Strong */
+
+.blog-content strong {
+    color: #111827;
+    font-weight: 750;
+}
+
+
+/* Lists */
+
+.blog-content ul {
+    margin: 20px 0 28px;
+    padding-left: 24px;
+}
+
+.blog-content li {
+    margin-bottom: 10px;
+    padding-left: 5px;
+}
+
+
+/* Links */
+
+.blog-content a {
+    color: #1d4ed8;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+}
+
+.blog-content a:hover {
+    color: #1e40af;
+}
+
+
+/* Tables */
+
+.blog-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 30px 0;
+    overflow: hidden;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+}
+
+.blog-content th {
+    background: #f1f5f9;
+    color: #111827;
+    font-weight: 750;
+    text-align: left;
+}
+
+.blog-content th,
+.blog-content td {
+    padding: 13px 15px;
+    border: 1px solid #e5e7eb;
+}
+
+.blog-content tr:nth-child(even) td {
+    background: #fafafa;
+}
+
+
+/* =========================================================
+   ARTICLE GALLERY
+========================================================= */
+
+.blog-gallery {
+    margin-top: 48px;
+    padding-top: 35px;
+    border-top: 1px solid #e5e7eb;
+}
+
+.blog-gallery-title {
+    margin: 0 0 20px;
+    color: #111827;
+    font-size: 24px;
+    font-weight: 800;
+}
+
+.blog-gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.blog-gallery-card {
+    margin: 0;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 5px 18px rgba(15, 23, 42, 0.05);
+}
+
+.blog-gallery-image {
+    aspect-ratio: 16 / 10;
+    background: #f1f5f9;
+    overflow: hidden;
+}
+
+.blog-gallery-image img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    transition: transform .35s ease;
+}
+
+.blog-gallery-card:hover .blog-gallery-image img {
+    transform: scale(1.04);
+}
+
+.blog-gallery-card figcaption {
+    padding: 13px 15px;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+
+/* =========================================================
+   TAGS
+========================================================= */
+
+.blog-tags {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 38px;
+    padding-top: 25px;
+    border-top: 1px solid #e5e7eb;
+}
+
+.blog-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 12px;
+    background: #f1f5f9;
+    color: #475569;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+
+/* =========================================================
+   SHARE
+========================================================= */
+
+.blog-share {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 35px;
+    padding: 20px;
+    background: #f8fafc;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+}
+
+.blog-share-label {
+    color: #111827;
+    font-weight: 750;
+    margin-right: 5px;
+}
+
+.blog-share a {
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    color: #334155;
+    text-decoration: none;
+    transition: all .2s ease;
+}
+
+.blog-share a:hover {
+    transform: translateY(-2px);
+    color: #ffffff;
+    background: #2563eb;
+    border-color: #2563eb;
+}
+
+
+/* =========================================================
+   SIDEBAR
+========================================================= */
+
+.blog-article-sidebar {
+    position: sticky;
+    top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.blog-sidebar-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: 0 7px 24px rgba(15, 23, 42, 0.05);
+}
+
+.blog-sidebar-card h3 {
+    margin: 0 0 17px;
+    color: #111827;
+    font-size: 18px;
+    font-weight: 800;
+}
+
+
+/* =========================================================
+   MAIN TOPIC
+========================================================= */
+
+.blog-focus-keyword {
+    display: block;
+    padding: 13px 15px;
+    border-radius: 10px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #dbeafe;
+    font-size: 14px;
+    line-height: 1.5;
+    font-weight: 700;
+}
+
+
+/* =========================================================
+   RELATED POSTS
+========================================================= */
+
+.blog-related-post {
+    display: grid;
+    grid-template-columns: 82px minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #eef0f3;
+    text-decoration: none;
+}
+
+.blog-related-post:first-of-type {
+    padding-top: 0;
+}
+
+.blog-related-post:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.blog-related-image {
+    width: 82px;
+    height: 65px;
+    overflow: hidden;
+    border-radius: 9px;
+    background: #f1f5f9;
+}
+
+.blog-related-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.blog-related-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #94a3b8;
+}
+
+.blog-related-title {
+    align-self: center;
+    color: #1f2937;
+    font-size: 14px;
+    line-height: 1.45;
+    font-weight: 700;
+}
+
+.blog-related-post:hover .blog-related-title {
+    color: #2563eb;
+}
+
+
+/* =========================================================
+   BACK TO BLOG
+========================================================= */
+
+.blog-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #2563eb;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.blog-back-link:hover {
+    text-decoration: underline;
+}
+
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 1000px) {
+
+    .blog-article-shell {
+        grid-template-columns: 1fr;
+    }
+
+    .blog-article-sidebar {
+        position: static;
+    }
+
+}
+
+
+@media (max-width: 700px) {
+
+    .blog-article-page {
+        padding: 18px 0 50px;
+    }
+
+    .blog-article-container {
+        padding: 0 12px;
+    }
+
+    .blog-article-header {
+        padding: 28px 20px 22px;
+    }
+
+    .blog-article-header h1 {
+        font-size: 32px;
+        letter-spacing: -0.8px;
+    }
+
+    .blog-article-excerpt {
+        font-size: 16px;
+    }
+
+    .blog-article-meta {
+        gap: 11px 16px;
+    }
+
+    .blog-featured-image-wrap {
+        padding: 0 15px 20px;
+    }
+
+    .blog-featured-image {
+        border-radius: 12px;
+    }
+
+    .blog-featured-image img {
+        max-height: 400px;
+    }
+
+    .blog-article-body {
+        padding: 10px 20px 35px;
+    }
+
+    .blog-content {
+        font-size: 16px;
+        line-height: 1.8;
+    }
+
+    .blog-content h2 {
+        font-size: 25px;
+        margin-top: 34px;
+    }
+
+    .blog-content h3 {
+        font-size: 20px;
+    }
+
+    .blog-gallery-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .blog-share {
+        align-items: flex-start;
+    }
+
+}
+
+
+@media (max-width: 450px) {
+
+    .blog-article-header h1 {
+        font-size: 28px;
+    }
+
+    .blog-article-category {
+        font-size: 12px;
+    }
+
+    .blog-article-meta {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+}
+
+
+/* =========================================================
+   PRINT
+========================================================= */
+
+@media print {
+
+    .blog-article-sidebar,
+    .blog-share,
+    .blog-tags,
+    .blog-breadcrumbs {
+        display: none;
+    }
+
+    .blog-article-shell {
+        display: block;
+    }
+
+    .blog-article-main {
+        border: none;
+        box-shadow: none;
+    }
+
+}
+
+</style>
+
+
+<!-- =====================================================
+     SEO
+===================================================== -->
+
+<link
+    rel="canonical"
+    href="{{ request.build_absolute_uri }}"
+>
+
+
+<!-- Open Graph -->
+
+<meta
+    property="og:type"
+    content="article"
+>
+
+<meta
+    property="og:title"
+    content="{{ post.og_title|default:post.seo_title|default:post.title }}"
+>
+
+<meta
+    property="og:description"
+    content="{{ post.og_description|default:post.meta_description|default:post.excerpt }}"
+>
+
+<meta
+    property="og:url"
+    content="{{ request.build_absolute_uri }}"
+>
+
+<meta
+    property="og:site_name"
+    content="SmartComputersKe"
+>
+
+{% if post.featured_image %}
+<meta
+    property="og:image"
+    content="{{ request.scheme }}://{{ request.get_host }}{{ post.featured_image.url }}"
+>
+{% endif %}
+
+
+<!-- Twitter -->
+
+<meta
+    name="twitter:card"
+    content="summary_large_image"
+>
+
+<meta
+    name="twitter:title"
+    content="{{ post.twitter_title|default:post.seo_title|default:post.title }}"
+>
+
+<meta
+    name="twitter:description"
+    content="{{ post.twitter_description|default:post.meta_description|default:post.excerpt }}"
+>
+
+{% if post.featured_image %}
+<meta
+    name="twitter:image"
+    content="{{ request.scheme }}://{{ request.get_host }}{{ post.featured_image.url }}"
+>
+{% endif %}
+
+
+<!-- =====================================================
+     ARTICLE JSON-LD
+===================================================== -->
+
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "{{ request.build_absolute_uri }}"
+    },
+    "headline": "{{ post.title|escapejs }}",
+    "description": "{{ post.meta_description|default:post.excerpt|default:post.title|escapejs }}",
+    {% if post.featured_image %}
+    "image": [
+        "{{ request.scheme }}://{{ request.get_host }}{{ post.featured_image.url }}"
+    ],
+    {% endif %}
+    "datePublished": "{{ post.published_at|date:'c' }}",
+    "dateModified": "{{ post.updated_at|date:'c' }}",
+    "author": {
+        "@type": "Person",
+        "name": "{{ post.author.get_full_name|default:post.author.username|escapejs }}"
+    },
+    "publisher": {
+        "@type": "Organization",
+        "name": "SmartComputersKe",
+        "url": "{{ request.scheme }}://{{ request.get_host }}"
+    }
+}
+</script>
+
+
+<!-- =====================================================
+     BREADCRUMB JSON-LD
+===================================================== -->
+
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "{{ request.scheme }}://{{ request.get_host }}/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "{{ request.scheme }}://{{ request.get_host }}{% url 'blog_list' %}"
+        }
+        {% if post.category %},
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "{{ post.category.name|escapejs }}",
+            "item": "{{ request.scheme }}://{{ request.get_host }}{% url 'blog_category' post.category.slug %}"
+        }
+        {% endif %},
+        {
+            "@type": "ListItem",
+            "position": {% if post.category %}4{% else %}3{% endif %},
+            "name": "{{ post.title|escapejs }}"
+        }
+    ]
+}
+</script>
+
+{% endblock %}
+
+
+
+{% block content %}
+
+<article class="blog-article-page">
+
+    <div class="blog-article-container">
+
+
+        <!-- =================================================
+             BREADCRUMBS
+        ================================================= -->
+
+        <nav class="blog-breadcrumbs" aria-label="Breadcrumb">
+
+            <a href="/">
+                Home
+            </a>
+
+            <span class="blog-breadcrumb-separator">
+                /
+            </span>
+
+            <a href="{% url 'blog_list' %}">
+                Blog
+            </a>
+
+            {% if post.category %}
+
+            <span class="blog-breadcrumb-separator">
+                /
+            </span>
+
+            <a href="{% url 'blog_category' post.category.slug %}">
+                {{ post.category.name }}
+            </a>
+
+            {% endif %}
+
+            <span class="blog-breadcrumb-separator">
+                /
+            </span>
+
+            <span>
+                {{ post.title|truncatechars:60 }}
+            </span>
+
+        </nav>
+
+
+        <!-- =================================================
+             ARTICLE + SIDEBAR
+        ================================================= -->
+
+        <div class="blog-article-shell">
+
+
+            <!-- =================================================
+                 MAIN ARTICLE
+            ================================================= -->
+
+            <main class="blog-article-main">
+
+
+                <!-- HEADER -->
+
+                <header class="blog-article-header">
+
+                    {% if post.category %}
+
+                    <a
+                        href="{% url 'blog_category' post.category.slug %}"
+                        class="blog-article-category"
+                    >
+                        <i class="fas fa-folder-open"></i>
+                        {{ post.category.name }}
+                    </a>
+
+                    {% endif %}
+
+
+                    <h1>
+                        {{ post.title }}
+                    </h1>
+
+
+                    {% if post.excerpt %}
+
+                    <p class="blog-article-excerpt">
+                        {{ post.excerpt }}
+                    </p>
+
+                    {% endif %}
+
+
+                    <div class="blog-article-meta">
+
+                        {% if post.author %}
+
+                        <span>
+                            <i class="far fa-user"></i>
+                            {{ post.author.get_full_name|default:post.author.username }}
+                        </span>
+
+                        {% endif %}
+
+                        {% if post.published_at %}
+
+                        <span>
+                            <i class="far fa-calendar"></i>
+                            {{ post.published_at|date:"F d, Y" }}
+                        </span>
+
+                        {% endif %}
+
+                        {% if post.reading_time %}
+
+                        <span>
+                            <i class="far fa-clock"></i>
+                            {{ post.reading_time }} min read
+                        </span>
+
+                        {% endif %}
+
+                    </div>
+
+                </header>
+
+
+                <!-- =================================================
+                     FEATURED IMAGE
+                ================================================= -->
+
+                {% if post.featured_image %}
+
+                <div class="blog-featured-image-wrap">
+
+                    <figure class="blog-featured-image">
+
+                        <img
+                            src="{{ post.featured_image.url }}"
+                            alt="{{ post.featured_image_alt|default:post.title }}"
+                            width="{{ post.featured_image.width }}"
+                            height="{{ post.featured_image.height }}"
+                            fetchpriority="high"
+                        >
+
+                    </figure>
+
+                </div>
+
+                {% endif %}
+
+
+                <!-- =================================================
+                     ARTICLE CONTENT
+                ================================================= -->
+
+                <div class="blog-article-body">
+
+                    <div class="blog-content">
+
+                        {{ post.content|safe }}
+
+
+                        <!-- =================================================
+                             IMAGE GALLERY
+                        ================================================= -->
+
+                        {% if post.images.all %}
+
+                        <section class="blog-gallery">
+
+                            <h2 class="blog-gallery-title">
+                                More Images
+                            </h2>
+
+                            <div class="blog-gallery-grid">
+
+                                {% for image in post.images.all %}
+
+                                <figure class="blog-gallery-card">
+
+                                    <div class="blog-gallery-image">
+
+                                        <img
+                                            src="{{ image.image.url }}"
+                                            alt="{{ image.alt_text|default:post.title }}"
+                                            loading="lazy"
+                                        >
+
+                                    </div>
+
+                                    {% if image.caption %}
+
+                                    <figcaption>
+                                        {{ image.caption }}
+                                    </figcaption>
+
+                                    {% endif %}
+
+                                </figure>
+
+                                {% endfor %}
+
+                            </div>
+
+                        </section>
+
+                        {% endif %}
+
+
+                        <!-- =================================================
+                             TAGS
+                        ================================================= -->
+
+                        {% if post.keywords %}
+
+                        <div class="blog-tags">
+
+                            {% for keyword in post.keywords %}
+
+                            <span class="blog-tag">
+                                <i class="fas fa-tag"></i>
+                                {{ keyword }}
+                            </span>
+
+                            {% endfor %}
+
+                        </div>
+
+                        {% endif %}
+
+
+                        <!-- =================================================
+                             SHARE
+                        ================================================= -->
+
+                        <div class="blog-share">
+
+                            <span class="blog-share-label">
+                                Share this article
+                            </span>
+
+
+                            <a
+                                href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri|urlencode }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Share on Facebook"
+                            >
+                                <i class="fab fa-facebook-f"></i>
+                            </a>
+
+
+                            <a
+                                href="https://twitter.com/intent/tweet?url={{ request.build_absolute_uri|urlencode }}&text={{ post.title|urlencode }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Share on X"
+                            >
+                                <i class="fab fa-x-twitter"></i>
+                            </a>
+
+
+                            <a
+                                href="https://wa.me/?text={{ post.title|urlencode }}%20{{ request.build_absolute_uri|urlencode }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Share on WhatsApp"
+                            >
+                                <i class="fab fa-whatsapp"></i>
+                            </a>
+
+                        </div>
+
+
+                    </div>
+
+                </div>
+
+            </main>
+
+
+
+            <!-- =================================================
+                 SIDEBAR
+            ================================================= -->
+
+            <aside class="blog-article-sidebar">
+
+
+                <!-- MAIN TOPIC -->
+
+                {% if post.focus_keyword %}
+
+                <div class="blog-sidebar-card">
+
+                    <h3>
+                        <i class="fas fa-bullseye"></i>
+                        Main Topic
+                    </h3>
+
+                    <span class="blog-focus-keyword">
+                        {{ post.focus_keyword }}
+                    </span>
+
+                </div>
+
+                {% endif %}
+
+
+
+                <!-- RELATED ARTICLES -->
+
+                {% if related_posts %}
+
+                <div class="blog-sidebar-card">
+
+                    <h3>
+                        <i class="fas fa-newspaper"></i>
+                        Related Articles
+                    </h3>
+
+
+                    {% for related in related_posts %}
+
+                    <a
+                        href="{% url 'blog_detail' related.slug %}"
+                        class="blog-related-post"
+                    >
+
+                        <div class="blog-related-image">
+
+                            {% if related.featured_image %}
+
+                            <img
+                                src="{{ related.featured_image.url }}"
+                                alt="{{ related.featured_image_alt|default:related.title }}"
+                                loading="lazy"
+                            >
+
+                            {% else %}
+
+                            <div class="blog-related-placeholder">
+                                <i class="fas fa-newspaper"></i>
+                            </div>
+
+                            {% endif %}
+
+                        </div>
+
+
+                        <span class="blog-related-title">
+                            {{ related.title }}
+                        </span>
+
+                    </a>
+
+                    {% endfor %}
+
+                </div>
+
+                {% endif %}
+
+
+
+                <!-- BACK TO BLOG -->
+
+                <div class="blog-sidebar-card">
+
+                    <a
+                        href="{% url 'blog_list' %}"
+                        class="blog-back-link"
+                    >
+                        <i class="fas fa-arrow-left"></i>
+                        Back to Blog
+                    </a>
+
+                </div>
+
+
+            </aside>
+
+        </div>
+
+    </div>
+
+</article>
+
+{% endblock %}
+

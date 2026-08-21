@@ -20,7 +20,11 @@ urlpatterns = [
     path('payment-instructions/<int:order_id>/', views.payment_instructions, name='payment_instructions'),
     path('brand/<int:brand_id>/', views.products_by_brand, name='products_by_brand'),
     
-
+path(
+    'dashboard/products/generate-ai/',
+    views.generate_product_ai,
+    name='generate_product_ai'
+),
     # Auth routes
     path('userlog/', views.userlog_view, name='userlog'),
     path('usersignup/', views.usersignup_view, name='usersignup'),
@@ -78,7 +82,97 @@ urlpatterns = [
 
     path('my-orders/',              views.my_orders,    name='my_orders'),
     path('cancel-order/<int:order_id>/', views.cancel_order, name='cancel_order'),
-  
+    # =========================================================
+# AI IMAGE / VIDEO GENERATION
+# =========================================================
+
+path(
+    "dashboard/ai/generate-image/",
+    views.generate_ai_image,
+    name="generate_ai_image",
+),
+
+path(
+    "dashboard/ai/generate-video/",
+    views.generate_ai_video,
+    name="generate_ai_video",
+),
+path(
+    "dashboard/seo/live/",
+    views.dashboard_live_seo_score,
+    name="dashboard_live_seo_score",
+),
+
+path(
+    "dashboard/seo/generate/",
+    views.dashboard_generate_product_seo,
+    name="dashboard_generate_product_seo",
+),
+
+path(
+    "products/save/",
+    views.save_product_ajax,
+    name="save_product_ajax"
+),
+# =========================================================
+# PUBLIC BLOG
+# =========================================================
+
+path(
+    "blog/",
+    views.blog_list,
+    name="blog_list"
+),
+
+path(
+    "blog/<slug:slug>/",
+    views.blog_detail,
+    name="blog_detail"
+),
+
+
+# =========================================================
+# ADMIN / DASHBOARD BLOG
+# =========================================================
+
+path(
+    "dashboard/blog/",
+    views.dashboard_blog,
+    name="dashboard_blog"
+),
+
+path(
+    "dashboard/blog/add/",
+    views.dashboard_add_blog,
+    name="dashboard_add_blog"
+),
+
+
+# =========================================================
+# AI BLOG GENERATOR
+# =========================================================
+
+path(
+    "dashboard/blog/generate-ai/",
+    views.generate_blog_ai,
+    name="generate_blog_ai"
+),
+
+path(
+    "dashboard/blog/<int:pk>/edit/",
+    views.dashboard_blog_edit,
+    name="dashboard_blog_edit",
+),
+# =========================================================
+# SAVE BLOG
+# =========================================================
+
+path(
+    "dashboard/blog/save/",
+    views.save_blog,
+    name="save_blog"
+),
+
 
     path('dashboard/customers/<int:pk>/',        customer_detail,     name='customer_detail'),
     path('dashboard/customers/<int:pk>/email/',  send_customer_email, name='send_customer_email'),

@@ -1,0 +1,893 @@
+{% extends "baseadmin.html" %}
+{% load static %}
+
+{% block title %}
+AI Blog Generator
+{% endblock %}
+
+
+{% block page_title %}
+AI Blog Generator
+{% endblock %}
+
+
+{% block content %}
+
+<div class="ai-blog-page">
+
+    <div class="ai-blog-header">
+
+        <div>
+
+            <span class="ai-label">
+                AI POWERED SEO
+            </span>
+
+            <h1>
+                Create SEO-Optimized Blog Article
+            </h1>
+
+            <p>
+                Describe what you want. AI will generate the article,
+                SEO metadata, keywords, headings, image prompts and
+                structured content.
+            </p>
+
+        </div>
+
+    </div>
+
+
+
+    <div class="ai-blog-grid">
+
+
+        <!-- LEFT -->
+
+        <section class="ai-blog-panel">
+
+            <div class="panel-header">
+
+                <h2>
+                    <i class="fas fa-robot"></i>
+                    AI Article Generator
+                </h2>
+
+            </div>
+
+
+            <form
+                id="aiBlogForm"
+                method="post"
+                enctype="multipart/form-data"
+            >
+
+                {% csrf_token %}
+
+
+                <div class="form-group">
+
+                    <label>
+                        What should AI write about?
+                    </label>
+
+                    <textarea
+                        name="prompt"
+                        id="aiPrompt"
+                        rows="8"
+                        placeholder="Example: Write a comprehensive SEO article about the best laptops for university students in Kenya in 2026. Compare budget, mid-range and premium laptops. Include buying advice, specifications to look for, common mistakes and where to buy laptops in Kenya."
+                        required
+                    ></textarea>
+
+                    <small>
+                        Be specific about the topic, audience,
+                        location and purpose.
+                    </small>
+
+                </div>
+
+
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+
+                        <label>
+                            Focus Keyword
+                        </label>
+
+                        <input
+                            type="text"
+                            name="focus_keyword"
+                            placeholder="e.g. best laptops in Kenya"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Secondary Keywords
+                        </label>
+
+                        <input
+                            type="text"
+                            name="keywords"
+                            placeholder="laptops Kenya, affordable laptops, student laptops"
+                        >
+
+                    </div>
+
+                </div>
+
+
+
+                <div class="form-group">
+
+                    <label>
+                        SEO Instructions
+                    </label>
+
+                    <textarea
+                        name="seo_instructions"
+                        rows="5"
+                        placeholder="Target Kenyan search users. Use natural keyword placement. Create useful headings. Include FAQs. Optimize for featured snippets and Google search intent."
+                    ></textarea>
+
+                </div>
+
+
+
+                <div class="form-group">
+
+                    <label>
+                        Upload Article Images
+                    </label>
+
+                    <input
+                        type="file"
+                        name="images"
+                        id="blogImages"
+                        accept="image/*"
+                        multiple
+                    >
+
+                    <small>
+                        You can upload multiple images.
+                        AI will generate appropriate ALT text
+                        and captions.
+                    </small>
+
+                </div>
+
+
+
+                <div
+                    id="imagePreview"
+                    class="image-preview"
+                ></div>
+
+
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+
+                        <label>
+                            Article Type
+                        </label>
+
+                        <select name="article_type">
+
+                            <option value="guide">
+                                Buying Guide
+                            </option>
+
+                            <option value="review">
+                                Product Review
+                            </option>
+
+                            <option value="tutorial">
+                                Tutorial
+                            </option>
+
+                            <option value="news">
+                                Technology News
+                            </option>
+
+                            <option value="comparison">
+                                Comparison
+                            </option>
+
+                            <option value="listicle">
+                                List Article
+                            </option>
+
+                            <option value="general">
+                                General Article
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Target Location
+                        </label>
+
+                        <input
+                            type="text"
+                            name="location"
+                            value="Kenya"
+                            placeholder="Kenya"
+                        >
+
+                    </div>
+
+                </div>
+
+
+
+                <button
+                    type="submit"
+                    id="generateBlogBtn"
+                    class="btn-ai-generate"
+                >
+
+                    <i class="fas fa-wand-magic-sparkles"></i>
+
+                    Generate SEO Article
+
+                </button>
+
+            </form>
+
+        </section>
+
+
+
+        <!-- RIGHT -->
+
+        <section class="ai-blog-panel">
+
+            <div class="panel-header">
+
+                <h2>
+                    <i class="fas fa-chart-line"></i>
+                    SEO Preview
+                </h2>
+
+            </div>
+
+
+            <div
+                id="generationStatus"
+                class="generation-status"
+            >
+
+                <i class="fas fa-robot"></i>
+
+                <p>
+                    Enter your topic and generate an article.
+                </p>
+
+            </div>
+
+
+
+            <div
+                id="seoPreview"
+                style="display:none;"
+            >
+
+                <div class="seo-score-box">
+
+                    <span>
+                        SEO Score
+                    </span>
+
+                    <strong id="seoScore">
+                        0
+                    </strong>
+
+                    <small>
+                        / 100
+                    </small>
+
+                </div>
+
+
+
+                <div class="seo-preview-card">
+
+                    <span class="google-label">
+                        Google Preview
+                    </span>
+
+                    <h3 id="previewTitle">
+                        SEO title will appear here
+                    </h3>
+
+                    <p id="previewUrl">
+                        smartcomputerske.co.ke/blog/
+                    </p>
+
+                    <p id="previewDescription">
+                        Meta description will appear here.
+                    </p>
+
+                </div>
+
+
+
+                <div class="seo-checks">
+
+                    <div id="checkTitle">
+                        <i class="fas fa-circle"></i>
+                        SEO Title
+                    </div>
+
+                    <div id="checkDescription">
+                        <i class="fas fa-circle"></i>
+                        Meta Description
+                    </div>
+
+                    <div id="checkKeyword">
+                        <i class="fas fa-circle"></i>
+                        Focus Keyword
+                    </div>
+
+                    <div id="checkHeadings">
+                        <i class="fas fa-circle"></i>
+                        Heading Structure
+                    </div>
+
+                    <div id="checkImages">
+                        <i class="fas fa-circle"></i>
+                        Image ALT Text
+                    </div>
+
+                    <div id="checkLinks">
+                        <i class="fas fa-circle"></i>
+                        Internal Links
+                    </div>
+
+                    <div id="checkFaq">
+                        <i class="fas fa-circle"></i>
+                        FAQ Section
+                    </div>
+
+                    <div id="checkSchema">
+                        <i class="fas fa-circle"></i>
+                        Structured Data
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+
+
+    <!-- GENERATED ARTICLE -->
+
+    <section
+        id="generatedArticlePanel"
+        class="ai-blog-panel generated-panel"
+        style="display:none;"
+    >
+
+        <div class="panel-header">
+
+            <h2>
+                <i class="fas fa-file-alt"></i>
+                Generated Article
+            </h2>
+
+            <div>
+
+                <button
+                    type="button"
+                    id="regenerateBtn"
+                    class="btn-secondary"
+                >
+                    Regenerate
+                </button>
+
+                <button
+                    type="button"
+                    id="saveBlogBtn"
+                    class="btn-primary"
+                >
+                    Save Article
+                </button>
+
+            </div>
+
+        </div>
+
+
+
+        <div class="generated-fields">
+
+
+            <div class="form-group">
+
+                <label>
+                    SEO Title
+                </label>
+
+                <input
+                    type="text"
+                    id="generatedMetaTitle"
+                >
+
+            </div>
+
+
+
+            <div class="form-group">
+
+                <label>
+                    Article Title
+                </label>
+
+                <input
+                    type="text"
+                    id="generatedTitle"
+                >
+
+            </div>
+
+
+
+            <div class="form-group">
+
+                <label>
+                    Slug
+                </label>
+
+                <input
+                    type="text"
+                    id="generatedSlug"
+                >
+
+            </div>
+
+
+
+            <div class="form-group">
+
+                <label>
+                    Meta Description
+                </label>
+
+                <textarea
+                    id="generatedMetaDescription"
+                    rows="4"
+                ></textarea>
+
+                <small>
+                    Recommended: around 150–160 characters.
+                </small>
+
+            </div>
+
+
+
+            <div class="form-group">
+
+                <label>
+                    Excerpt
+                </label>
+
+                <textarea
+                    id="generatedExcerpt"
+                    rows="4"
+                ></textarea>
+
+            </div>
+
+
+
+            <div class="form-group">
+
+                <label>
+                    Focus Keyword
+                </label>
+
+                <input
+                    type="text"
+                    id="generatedFocusKeyword"
+                >
+
+            </div>
+
+
+
+            <div class="form-group">
+
+                <label>
+                    Keywords
+                </label>
+
+                <input
+                    type="text"
+                    id="generatedKeywords"
+                >
+
+            </div>
+
+
+
+            <div class="form-group">
+
+                <label>
+                    Article Content
+                </label>
+
+                <textarea
+                    id="generatedContent"
+                    rows="25"
+                ></textarea>
+
+            </div>
+
+
+
+            <div class="form-group">
+
+                <label>
+                    Image ALT Text
+                </label>
+
+                <input
+                    type="text"
+                    id="generatedImageAlt"
+                >
+
+            </div>
+
+
+
+            <div class="form-group">
+
+                <label>
+                    Image Generation Prompt
+                </label>
+
+                <textarea
+                    id="generatedImagePrompt"
+                    rows="5"
+                ></textarea>
+
+            </div>
+
+
+
+            <div class="form-group">
+
+                <label>
+                    Internal Linking Suggestions
+                </label>
+
+                <textarea
+                    id="generatedInternalLinks"
+                    rows="6"
+                ></textarea>
+
+            </div>
+
+
+
+            <div class="form-group">
+
+                <label>
+                    FAQ Schema
+                </label>
+
+                <textarea
+                    id="generatedFaq"
+                    rows="8"
+                ></textarea>
+
+            </div>
+
+
+
+            <div class="form-group">
+
+                <label>
+                    Article Schema
+                </label>
+
+                <textarea
+                    id="generatedSchema"
+                    rows="10"
+                ></textarea>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const imageInput =
+        document.getElementById("blogImages");
+
+    const preview =
+        document.getElementById("imagePreview");
+
+
+    if (imageInput) {
+
+        imageInput.addEventListener("change", function () {
+
+            preview.innerHTML = "";
+
+            Array.from(this.files).forEach(file => {
+
+                const reader = new FileReader();
+
+                reader.onload = function (event) {
+
+                    const wrapper =
+                        document.createElement("div");
+
+                    wrapper.className =
+                        "preview-image";
+
+                    wrapper.innerHTML = `
+                        <img src="${event.target.result}"
+                             alt="Selected image">
+                    `;
+
+                    preview.appendChild(wrapper);
+
+                };
+
+                reader.readAsDataURL(file);
+
+            });
+
+        });
+
+    }
+
+
+
+    const form =
+        document.getElementById("aiBlogForm");
+
+    const button =
+        document.getElementById("generateBlogBtn");
+
+
+    if (!form) return;
+
+
+    form.addEventListener("submit", async function (event) {
+
+        event.preventDefault();
+
+
+        button.disabled = true;
+
+        button.innerHTML = `
+            <i class="fas fa-spinner fa-spin"></i>
+            AI is researching and writing...
+        `;
+
+
+        const formData =
+            new FormData(form);
+
+
+        try {
+
+            const response =
+                await fetch(
+                    "{% url 'generate_blog_ai' %}",
+                    {
+                        method: "POST",
+                        body: formData,
+                        headers: {
+                            "X-CSRFToken":
+                                document.querySelector(
+                                    "[name=csrfmiddlewaretoken]"
+                                ).value
+                        }
+                    }
+                );
+
+
+            const data =
+                await response.json();
+
+
+            if (!data.success) {
+
+                throw new Error(
+                    data.error ||
+                    "AI generation failed."
+                );
+
+            }
+
+
+            document.getElementById(
+                "generatedArticlePanel"
+            ).style.display = "block";
+
+
+            document.getElementById(
+                "seoPreview"
+            ).style.display = "block";
+
+
+            document.getElementById(
+                "generationStatus"
+            ).innerHTML = `
+                <i class="fas fa-check-circle"></i>
+                <p>Article generated successfully.</p>
+            `;
+
+
+            const article =
+                data.article;
+
+
+            document.getElementById(
+                "generatedMetaTitle"
+            ).value =
+                article.meta_title || "";
+
+
+            document.getElementById(
+                "generatedTitle"
+            ).value =
+                article.title || "";
+
+
+            document.getElementById(
+                "generatedSlug"
+            ).value =
+                article.slug || "";
+
+
+            document.getElementById(
+                "generatedMetaDescription"
+            ).value =
+                article.meta_description || "";
+
+
+            document.getElementById(
+                "generatedExcerpt"
+            ).value =
+                article.excerpt || "";
+
+
+            document.getElementById(
+                "generatedFocusKeyword"
+            ).value =
+                article.focus_keyword || "";
+
+
+            document.getElementById(
+                "generatedKeywords"
+            ).value =
+                Array.isArray(article.keywords)
+                    ? article.keywords.join(", ")
+                    : article.keywords || "";
+
+
+            document.getElementById(
+                "generatedContent"
+            ).value =
+                article.content || "";
+
+
+            document.getElementById(
+                "generatedImageAlt"
+            ).value =
+                article.image_alt || "";
+
+
+            document.getElementById(
+                "generatedImagePrompt"
+            ).value =
+                article.image_prompt || "";
+
+
+            document.getElementById(
+                "generatedInternalLinks"
+            ).value =
+                article.internal_link_suggestions || "";
+
+
+            document.getElementById(
+                "generatedFaq"
+            ).value =
+                article.faq_schema || "";
+
+
+            document.getElementById(
+                "generatedSchema"
+            ).value =
+                article.article_schema || "";
+
+
+            document.getElementById(
+                "seoScore"
+            ).textContent =
+                article.seo_score || 0;
+
+
+            document.getElementById(
+                "previewTitle"
+            ).textContent =
+                article.meta_title ||
+                article.title ||
+                "SEO title";
+
+
+            document.getElementById(
+                "previewDescription"
+            ).textContent =
+                article.meta_description ||
+                article.excerpt ||
+                "Meta description";
+
+
+            document.getElementById(
+                "previewUrl"
+            ).textContent =
+                "smartcomputerske.co.ke/blog/" +
+                (article.slug || "");
+
+
+            document
+                .getElementById("generatedArticlePanel")
+                .scrollIntoView({
+                    behavior: "smooth"
+                });
+
+
+        } catch (error) {
+
+            alert(error.message);
+
+        } finally {
+
+            button.disabled = false;
+
+            button.innerHTML = `
+                <i class="fas fa-wand-magic-sparkles"></i>
+                Generate SEO Article
+            `;
+
+        }
+
+    });
+
+});
+
+</script>
+
+{% endblock %}

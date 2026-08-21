@@ -14,14 +14,13 @@ load_dotenv(os.path.join(BASE_DIR, ".env"))
 
 SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-xmv2^pwsqiljxgn^$9fc3l&jy0)_9+f!ppalvsa_cwmyo3$-4f')
 
-DEBUG = os.getenv('DEBUG', 'True') == 'True'
 
 ALLOWED_HOSTS = [
     '.vercel.app',
     '.onrender.com',
     'localhost',
     '127.0.0.1',
-    '76.13.39.125',
+    '173.208.151.78',
     'gadgetsoko.com',
     'www.gadgetsoko.com'
 ]
@@ -39,7 +38,7 @@ CSRF_TRUSTED_ORIGINS = [
     'https://gadgetsoko.com',
     'https://www.gadgetsoko.com',
     'https://127.0.0.1:8000',
-    'https://76.13.39.125',
+    'https://173.208.151.78',
 
     'https://accounts.google.com',
 ]
@@ -114,6 +113,7 @@ DATABASES = {
         'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
+
 # ---------------------------------------------------------------------------
 # AUTH
 # ---------------------------------------------------------------------------
@@ -152,7 +152,7 @@ MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
-
+GEMINI_API_KEY=os.getenv("GEMINI_API_KEY")
 # ---------------------------------------------------------------------------
 # M-PESA & API KEYS
 # ---------------------------------------------------------------------------
@@ -163,7 +163,7 @@ MPESA_PASSKEY = os.getenv('MPESA_PASSKEY')
 MPESA_ENV = os.getenv('MPESA_ENV', 'sandbox')
 MPESA_CALLBACK_URL = os.getenv('MPESA_CALLBACK_URL')
 SITE_DOMAIN = os.getenv('SITE_DOMAIN', 'https://gadgetsoko.com')
-
+HF_TOKEN = os.getenv("HF_TOKEN")
 GEMINI_API_KEY = "AIzaSyBvuzWyutF1NItMRXNx7F6B7ExF_V3ReS8"
 GOOGLE_CLIENT_ID = os.getenv("CLIENT_ID")
 GOOGLE_CLIENT_SECRET = os.getenv("CLIENT_SECRET")
@@ -201,7 +201,9 @@ EMAIL_USE_TLS = True
 EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER')
 EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD')
 DEFAULT_FROM_EMAIL = 'Gadget Soko <sammytings2@gmail.com>'
+GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 
+GROQ_MODEL = "openai/gpt-oss-20b"
 # ---------------------------------------------------------------------------
 # LOGGING (SAFE FOR UBUNTU & WINDOWS)
 # ---------------------------------------------------------------------------

@@ -138,7 +138,15 @@
     <a href="{% url 'analytics' %}" class="{% if url_name == 'analytics' %}active{% endif %}">
         <i class="fa fa-chart-bar"></i><span>Analytics</span>
     </a>
-
+    <li class="sidebar-item">
+    <a href="{% url 'dashboard_blog' %}">
+    <i class="fas fa-blog"></i>
+    <span>Blog</span>
+</a>
+<a href="{% url 'dashboard_add_blog' %}">
+    <i class="fas fa-plus"></i>
+    Add Blog
+</a>
     <a href="{% url 'settings' %}" class="{% if url_name == 'settings' %}active{% endif %}">
         <i class="fa fa-cog"></i><span>Settings</span>
     </a>

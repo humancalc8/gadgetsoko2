@@ -1,0 +1,2093 @@
+{% extends "baseadmin.html" %}
+{% load static %}
+
+{% block title %}AI Blog Creator{% endblock %}
+
+{% block page_title %}
+AI Blog Creator
+{% endblock %}
+
+{% block content %}
+
+<style>
+/* =========================================================
+   BLOG CREATOR
+========================================================= */
+
+.blog-creator {
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 20px 0 80px;
+}
+
+.blog-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.blog-header h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 800;
+}
+
+.blog-header p {
+    margin: 7px 0 0;
+    color: #6b7280;
+}
+
+.blog-header-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.blog-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: 25px;
+}
+
+.blog-card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 15px rgba(0,0,0,.04);
+}
+
+.blog-card h2 {
+    margin: 0 0 18px;
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #111827;
+}
+
+.form-control,
+.form-select,
+textarea {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #d1d5db;
+    border-radius: 9px;
+    padding: 11px 13px;
+    font-size: 14px;
+    outline: none;
+    background: #fff;
+    transition: .2s;
+}
+
+.form-control:focus,
+.form-select:focus,
+textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37,99,235,.1);
+}
+
+textarea {
+    min-height: 130px;
+    resize: vertical;
+}
+
+.ai-prompt {
+    min-height: 180px;
+}
+
+.content-editor {
+    min-height: 500px;
+    font-family: inherit;
+    line-height: 1.7;
+}
+
+.two-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+.three-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 15px;
+}
+
+.help-text {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #6b7280;
+}
+
+.ai-panel {
+    background: linear-gradient(135deg, #eff6ff, #f5f3ff);
+    border: 1px solid #c7d2fe;
+}
+
+.ai-panel h2 {
+    color: #1e3a8a;
+}
+
+.ai-generate-btn {
+    width: 100%;
+    border: none;
+    border-radius: 10px;
+    padding: 14px 18px;
+    background: #2563eb;
+    color: #fff;
+    font-weight: 800;
+    font-size: 15px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.ai-generate-btn:hover {
+    background: #1d4ed8;
+}
+
+.ai-generate-btn:disabled {
+    opacity: .65;
+    cursor: wait;
+}
+
+.save-btn {
+    border: none;
+    border-radius: 9px;
+    padding: 12px 20px;
+    background: #16a34a;
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 11px 16px;
+    border: 1px solid #d1d5db;
+    border-radius: 9px;
+    text-decoration: none;
+    color: #111827;
+    background: #fff;
+}
+
+.seo-score-box {
+    text-align: center;
+    padding: 20px;
+    border-radius: 12px;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+}
+
+.seo-score {
+    font-size: 48px;
+    font-weight: 900;
+    line-height: 1;
+}
+
+.seo-score-label {
+    margin-top: 8px;
+    color: #6b7280;
+    font-size: 13px;
+}
+
+.seo-analysis {
+    margin-top: 18px;
+    font-size: 13px;
+}
+
+.seo-analysis-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.status-badge {
+    display: inline-flex;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.status-draft {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status-published {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.image-preview-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 15px;
+}
+
+.image-preview {
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid #ddd;
+    background: #f3f4f6;
+}
+
+.image-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.image-preview span {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(0,0,0,.65);
+    color: white;
+    padding: 5px;
+    font-size: 10px;
+}
+
+.google-preview {
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 15px;
+    background: #fff;
+}
+
+.google-preview-url {
+    color: #188038;
+    font-size: 13px;
+    margin-bottom: 4px;
+}
+
+.google-preview-title {
+    color: #1a0dab;
+    font-size: 19px;
+    line-height: 1.3;
+    margin-bottom: 4px;
+}
+
+.google-preview-description {
+    color: #4d5156;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.alert {
+    display: none;
+    padding: 12px 15px;
+    border-radius: 9px;
+    margin-bottom: 18px;
+    font-size: 14px;
+}
+
+.alert-error {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+}
+
+.alert-success {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+}
+
+.loading {
+    display: none;
+    margin-top: 12px;
+    text-align: center;
+    font-size: 13px;
+    color: #374151;
+}
+
+.keyword-box {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 10px;
+}
+
+.keyword-tag {
+    padding: 5px 9px;
+    border-radius: 20px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+@media (max-width: 1100px) {
+    .blog-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 700px) {
+    .two-columns,
+    .three-columns {
+        grid-template-columns: 1fr;
+    }
+
+    .blog-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .blog-header-actions {
+        width: 100%;
+    }
+
+    .image-preview-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+</style>
+
+
+<div class="blog-creator">
+
+    <!-- =====================================================
+         HEADER
+    ====================================================== -->
+
+    <div class="blog-header">
+
+        <div>
+            <h1>
+                <i class="fas fa-wand-magic-sparkles"></i>
+                AI Blog Creator
+            </h1>
+
+            <p>
+                Create SEO-focused articles designed to rank in search engines.
+            </p>
+        </div>
+
+        <div class="blog-header-actions">
+
+            <a
+                href="{% url 'dashboard_blog' %}"
+                class="back-btn"
+            >
+                <i class="fas fa-arrow-left"></i>
+                Back to Blog
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         ALERTS
+    ====================================================== -->
+
+    <div
+        id="errorAlert"
+        class="alert alert-error"
+    ></div>
+
+    <div
+        id="successAlert"
+        class="alert alert-success"
+    ></div>
+
+
+    <div class="blog-grid">
+
+        <!-- =================================================
+             MAIN COLUMN
+        ================================================== -->
+
+        <div>
+
+            <!-- =================================================
+                 AI GENERATOR
+            ================================================== -->
+
+            <div class="blog-card ai-panel">
+
+                <h2>
+                    <i class="fas fa-robot"></i>
+                    AI Article Generator
+                </h2>
+
+                <div class="form-group">
+
+                    <label for="aiPrompt">
+                        What do you want the article to be about?
+                    </label>
+
+                    <textarea
+                        id="aiPrompt"
+                        class="ai-prompt"
+                        placeholder="Example: Write a comprehensive article about the best refurbished laptops to buy in Kenya in 2026. Compare HP, Dell and Lenovo laptops, explain what buyers should check before purchasing, and target Kenyan buyers."
+                    ></textarea>
+
+                    <div class="help-text">
+                        Be specific. Tell AI the topic, audience, location,
+                        products, questions to answer and the purpose of the article.
+                    </div>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="keywords">
+                        Target Keywords
+                    </label>
+
+                    <input
+                        type="text"
+                        id="keywords"
+                        class="form-control"
+                        placeholder="refurbished laptops Kenya, cheap laptops Kenya, best laptops Kenya"
+                    >
+
+                    <div class="help-text">
+                        Separate keywords with commas.
+                    </div>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="blogImages">
+                        Article Images
+                    </label>
+
+                    <input
+                        type="file"
+                        id="blogImages"
+                        name="blog_images"
+                        class="form-control"
+                        accept="image/*"
+                        multiple
+                    >
+
+                    <div class="help-text">
+                        You can upload multiple relevant images.
+                    </div>
+
+                </div>
+
+
+                <button
+                    type="button"
+                    id="generateAIButton"
+                    class="ai-generate-btn"
+                >
+                    <i class="fas fa-wand-magic-sparkles"></i>
+                    Generate SEO Article with AI
+                </button>
+
+
+                <div
+                    id="aiLoading"
+                    class="loading"
+                >
+                    <i class="fas fa-spinner fa-spin"></i>
+                    AI is researching and generating your SEO article...
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 ARTICLE
+            ================================================== -->
+
+            <div class="blog-card">
+
+                <h2>
+                    <i class="fas fa-file-lines"></i>
+                    Article
+                </h2>
+
+
+                <div class="form-group">
+
+                    <label for="title">
+                        Article Title
+                    </label>
+
+                    <input
+                        type="text"
+                        id="title"
+                        class="form-control"
+                        placeholder="Article title"
+                    >
+
+                </div>
+
+
+                <div class="two-columns">
+
+                    <div class="form-group">
+
+                        <label for="slug">
+                            URL Slug
+                        </label>
+
+                        <input
+                            type="text"
+                            id="slug"
+                            class="form-control"
+                            placeholder="best-refurbished-laptops-kenya"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="category">
+                            Category
+                        </label>
+
+                        <select
+                            id="category"
+                            class="form-select"
+                        >
+
+                            <option value="">
+                                Select category
+                            </option>
+
+                            {% for category in categories %}
+
+                                <option value="{{ category.id }}">
+                                    {{ category.name }}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="excerpt">
+                        Article Excerpt
+                    </label>
+
+                    <textarea
+                        id="excerpt"
+                        placeholder="Short summary of the article..."
+                    ></textarea>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="content">
+                        Article Content
+                    </label>
+
+                    <textarea
+                        id="content"
+                        class="content-editor"
+                        placeholder="Your article content will appear here..."
+                    ></textarea>
+
+                    <div class="help-text">
+                        AI-generated content can be edited before publishing.
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 SEO
+            ================================================== -->
+
+            <div class="blog-card">
+
+                <h2>
+                    <i class="fas fa-magnifying-glass-chart"></i>
+                    SEO Optimization
+                </h2>
+
+
+                <div class="form-group">
+
+                    <label for="focusKeyword">
+                        Focus Keyword
+                    </label>
+
+                    <input
+                        type="text"
+                        id="focusKeyword"
+                        class="form-control"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="secondaryKeywords">
+                        Secondary Keywords
+                    </label>
+
+                    <input
+                        type="text"
+                        id="secondaryKeywords"
+                        class="form-control"
+                        placeholder="laptops Kenya, affordable laptops, laptop prices Kenya"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="searchIntent">
+                        Search Intent
+                    </label>
+
+                    <select
+                        id="searchIntent"
+                        class="form-select"
+                    >
+
+                        <option value="">
+                            Select search intent
+                        </option>
+
+                        <option value="informational">
+                            Informational
+                        </option>
+
+                        <option value="commercial">
+                            Commercial
+                        </option>
+
+                        <option value="transactional">
+                            Transactional
+                        </option>
+
+                        <option value="navigational">
+                            Navigational
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="seoTitle">
+                        SEO Title
+                    </label>
+
+                    <input
+                        type="text"
+                        id="seoTitle"
+                        class="form-control"
+                        maxlength="255"
+                    >
+
+                    <div class="help-text">
+                        Keep it compelling and naturally include the focus keyword.
+                    </div>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="metaDescription">
+                        Meta Description
+                    </label>
+
+                    <textarea
+                        id="metaDescription"
+                        maxlength="320"
+                    ></textarea>
+
+                    <div class="help-text">
+                        Write a compelling search-result description.
+                    </div>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="canonicalUrl">
+                        Canonical URL
+                    </label>
+
+                    <input
+                        type="url"
+                        id="canonicalUrl"
+                        class="form-control"
+                        placeholder="https://www.smartcomputerske.com/blog/..."
+                    >
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 SOCIAL SEO
+            ================================================== -->
+
+            <div class="blog-card">
+
+                <h2>
+                    <i class="fas fa-share-nodes"></i>
+                    Social SEO
+                </h2>
+
+
+                <div class="two-columns">
+
+                    <div class="form-group">
+
+                        <label for="ogTitle">
+                            Open Graph Title
+                        </label>
+
+                        <input
+                            type="text"
+                            id="ogTitle"
+                            class="form-control"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="twitterTitle">
+                            Twitter/X Title
+                        </label>
+
+                        <input
+                            type="text"
+                            id="twitterTitle"
+                            class="form-control"
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <div class="two-columns">
+
+                    <div class="form-group">
+
+                        <label for="ogDescription">
+                            Open Graph Description
+                        </label>
+
+                        <textarea
+                            id="ogDescription"
+                        ></textarea>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="twitterDescription">
+                            Twitter/X Description
+                        </label>
+
+                        <textarea
+                            id="twitterDescription"
+                        ></textarea>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 IMAGE SEO
+            ================================================== -->
+
+            <div class="blog-card">
+
+                <h2>
+                    <i class="fas fa-image"></i>
+                    Image SEO
+                </h2>
+
+
+                <div class="form-group">
+
+                    <label for="featuredImage">
+                        Featured Image
+                    </label>
+
+                    <input
+                        type="file"
+                        id="featuredImage"
+                        class="form-control"
+                        accept="image/*"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="featuredImageAlt">
+                        Featured Image ALT Text
+                    </label>
+
+                    <input
+                        type="text"
+                        id="featuredImageAlt"
+                        class="form-control"
+                        placeholder="HP refurbished laptop in Kenya"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="featuredImageCaption">
+                        Featured Image Caption
+                    </label>
+
+                    <input
+                        type="text"
+                        id="featuredImageCaption"
+                        class="form-control"
+                    >
+
+                </div>
+
+
+                <div
+                    id="imagePreviewGrid"
+                    class="image-preview-grid"
+                ></div>
+
+            </div>
+
+
+            <!-- =================================================
+                 PUBLISH
+            ================================================== -->
+
+            <div class="blog-card">
+
+                <h2>
+                    <i class="fas fa-paper-plane"></i>
+                    Publishing
+                </h2>
+
+
+                <div class="form-group">
+
+                    <label for="status">
+                        Status
+                    </label>
+
+                    <select
+                        id="status"
+                        class="form-select"
+                    >
+
+                        <option value="draft">
+                            Draft
+                        </option>
+
+                        <option value="published">
+                            Published
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <button
+                    type="button"
+                    id="saveBlogButton"
+                    class="save-btn"
+                >
+                    <i class="fas fa-save"></i>
+                    Save Article
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             SIDEBAR
+        ================================================== -->
+
+        <div>
+
+            <!-- SEO SCORE -->
+
+            <div class="blog-card">
+
+                <h2>
+                    SEO Score
+                </h2>
+
+                <div class="seo-score-box">
+
+                    <div
+                        id="seoScore"
+                        class="seo-score"
+                    >
+                        0
+                    </div>
+
+                    <div class="seo-score-label">
+                        Overall SEO Score
+                    </div>
+
+                </div>
+
+
+                <div
+                    id="seoAnalysis"
+                    class="seo-analysis"
+                >
+                    Generate an article to see the SEO analysis.
+                </div>
+
+            </div>
+
+
+            <!-- GOOGLE PREVIEW -->
+
+            <div class="blog-card">
+
+                <h2>
+                    Google Preview
+                </h2>
+
+                <div class="google-preview">
+
+                    <div
+                        id="googleUrl"
+                        class="google-preview-url"
+                    >
+                        smartcomputerske.com/blog/
+                    </div>
+
+                    <div
+                        id="googleTitle"
+                        class="google-preview-title"
+                    >
+                        Your article title
+                    </div>
+
+                    <div
+                        id="googleDescription"
+                        class="google-preview-description"
+                    >
+                        Your meta description will appear here.
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- KEYWORDS -->
+
+            <div class="blog-card">
+
+                <h2>
+                    Target Keywords
+                </h2>
+
+                <div
+                    id="keywordTags"
+                    class="keyword-box"
+                >
+                    No keywords yet.
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const generateButton =
+        document.getElementById("generateAIButton");
+
+    const saveButton =
+        document.getElementById("saveBlogButton");
+
+    const aiLoading =
+        document.getElementById("aiLoading");
+
+    const errorAlert =
+        document.getElementById("errorAlert");
+
+    const successAlert =
+        document.getElementById("successAlert");
+
+
+    /* =====================================================
+       CSRF
+    ===================================================== */
+
+    function getCookie(name) {
+
+        let cookieValue = null;
+
+        if (document.cookie && document.cookie !== "") {
+
+            const cookies =
+                document.cookie.split(";");
+
+            for (let cookie of cookies) {
+
+                cookie = cookie.trim();
+
+                if (
+                    cookie.substring(
+                        0,
+                        name.length + 1
+                    ) === name + "="
+                ) {
+
+                    cookieValue =
+                        decodeURIComponent(
+                            cookie.substring(
+                                name.length + 1
+                            )
+                        );
+
+                    break;
+                }
+            }
+        }
+
+        return cookieValue;
+    }
+
+
+    const csrftoken =
+        getCookie("csrftoken");
+
+
+    /* =====================================================
+       ALERTS
+    ===================================================== */
+
+    function showError(message) {
+
+        errorAlert.textContent = message;
+
+        errorAlert.style.display = "block";
+
+        successAlert.style.display = "none";
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+    }
+
+
+    function showSuccess(message) {
+
+        successAlert.textContent = message;
+
+        successAlert.style.display = "block";
+
+        errorAlert.style.display = "none";
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+    }
+
+
+    /* =====================================================
+       SLUG
+    ===================================================== */
+
+    function createSlug(value) {
+
+        return value
+            .toString()
+            .toLowerCase()
+            .trim()
+            .replace(/[^\w\s-]/g, "")
+            .replace(/\s+/g, "-")
+            .replace(/--+/g, "-");
+    }
+
+
+    document
+        .getElementById("title")
+        .addEventListener("input", function () {
+
+            const slugField =
+                document.getElementById("slug");
+
+            if (!slugField.dataset.edited) {
+
+                slugField.value =
+                    createSlug(this.value);
+            }
+        });
+
+
+    document
+        .getElementById("slug")
+        .addEventListener("input", function () {
+
+            this.dataset.edited = "true";
+
+        });
+
+
+    /* =====================================================
+       IMAGE PREVIEW
+    ===================================================== */
+
+    document
+        .getElementById("blogImages")
+        .addEventListener("change", function () {
+
+            const container =
+                document.getElementById(
+                    "imagePreviewGrid"
+                );
+
+            container.innerHTML = "";
+
+            Array.from(this.files).forEach(
+                function (file) {
+
+                    const reader =
+                        new FileReader();
+
+                    reader.onload =
+                        function (event) {
+
+                            const wrapper =
+                                document.createElement(
+                                    "div"
+                                );
+
+                            wrapper.className =
+                                "image-preview";
+
+                            wrapper.innerHTML = `
+                                <img src="${event.target.result}">
+                                <span>${file.name}</span>
+                            `;
+
+                            container.appendChild(
+                                wrapper
+                            );
+                        };
+
+                    reader.readAsDataURL(file);
+
+                }
+            );
+
+        });
+
+
+    /* =====================================================
+       GOOGLE PREVIEW
+    ===================================================== */
+
+    function updateGooglePreview() {
+
+        const title =
+            document.getElementById(
+                "seoTitle"
+            ).value
+            ||
+            document.getElementById(
+                "title"
+            ).value
+            ||
+            "Your article title";
+
+
+        const description =
+            document.getElementById(
+                "metaDescription"
+            ).value
+            ||
+            "Your meta description will appear here.";
+
+
+        const slug =
+            document.getElementById(
+                "slug"
+            ).value;
+
+
+        document.getElementById(
+            "googleTitle"
+        ).textContent = title;
+
+
+        document.getElementById(
+            "googleDescription"
+        ).textContent = description;
+
+
+        document.getElementById(
+            "googleUrl"
+        ).textContent =
+            window.location.origin +
+            "/blog/" +
+            (slug || "...") +
+            "/";
+    }
+
+
+    [
+        "title",
+        "slug",
+        "seoTitle",
+        "metaDescription"
+    ].forEach(function (id) {
+
+        document
+            .getElementById(id)
+            .addEventListener(
+                "input",
+                updateGooglePreview
+            );
+
+    });
+
+
+    /* =====================================================
+       KEYWORD PREVIEW
+    ===================================================== */
+
+    function updateKeywordTags() {
+
+        const raw =
+            document.getElementById(
+                "keywords"
+            ).value;
+
+
+        const container =
+            document.getElementById(
+                "keywordTags"
+            );
+
+
+        container.innerHTML = "";
+
+
+        const keywords =
+            raw
+                .split(",")
+                .map(k => k.trim())
+                .filter(Boolean);
+
+
+        if (!keywords.length) {
+
+            container.textContent =
+                "No keywords yet.";
+
+            return;
+        }
+
+
+        keywords.forEach(function (keyword) {
+
+            const tag =
+                document.createElement(
+                    "span"
+                );
+
+            tag.className =
+                "keyword-tag";
+
+            tag.textContent =
+                keyword;
+
+            container.appendChild(tag);
+
+        });
+
+    }
+
+
+    document
+        .getElementById("keywords")
+        .addEventListener(
+            "input",
+            updateKeywordTags
+        );
+
+
+    /* =====================================================
+       AI GENERATION
+    ===================================================== */
+
+    generateButton.addEventListener(
+        "click",
+        async function () {
+
+            const prompt =
+                document
+                    .getElementById(
+                        "aiPrompt"
+                    )
+                    .value
+                    .trim();
+
+
+            const keywords =
+                document
+                    .getElementById(
+                        "keywords"
+                    )
+                    .value
+                    .trim();
+
+
+            if (!prompt) {
+
+                showError(
+                    "Please describe the article you want AI to create."
+                );
+
+                return;
+            }
+
+
+            generateButton.disabled =
+                true;
+
+            aiLoading.style.display =
+                "block";
+
+            errorAlert.style.display =
+                "none";
+
+
+            const formData =
+                new FormData();
+
+
+            formData.append(
+                "prompt",
+                prompt
+            );
+
+
+            formData.append(
+                "keywords",
+                keywords
+            );
+
+
+            const images =
+                document.getElementById(
+                    "blogImages"
+                ).files;
+
+
+            Array.from(images).forEach(
+                function (image) {
+
+                    formData.append(
+                        "blog_images",
+                        image
+                    );
+
+                }
+            );
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        "{% url 'generate_blog_ai' %}",
+                        {
+                            method: "POST",
+                            headers: {
+                                "X-CSRFToken":
+                                    csrftoken,
+                                "X-Requested-With":
+                                    "XMLHttpRequest"
+                            },
+                            body: formData
+                        }
+                    );
+
+
+                const result =
+                    await response.json();
+
+
+                if (!response.ok ||
+                    !result.success) {
+
+                    throw new Error(
+                        result.error ||
+                        "AI generation failed."
+                    );
+                }
+
+
+                const data =
+                    result.data;
+
+
+                /* =========================================
+                   POPULATE ARTICLE
+                ========================================== */
+
+                document.getElementById(
+                    "title"
+                ).value =
+                    data.title || "";
+
+
+                document.getElementById(
+                    "slug"
+                ).value =
+                    data.slug ||
+                    createSlug(
+                        data.title || ""
+                    );
+
+
+                document.getElementById(
+                    "excerpt"
+                ).value =
+                    data.excerpt || "";
+
+
+                document.getElementById(
+                    "content"
+                ).value =
+                    data.content || "";
+
+
+                /* =========================================
+                   SEO
+                ========================================== */
+
+                document.getElementById(
+                    "focusKeyword"
+                ).value =
+                    data.focus_keyword || "";
+
+
+                document.getElementById(
+                    "secondaryKeywords"
+                ).value =
+                    Array.isArray(
+                        data.secondary_keywords
+                    )
+                        ? data.secondary_keywords.join(", ")
+                        : data.secondary_keywords || "";
+
+
+                document.getElementById(
+                    "searchIntent"
+                ).value =
+                    data.search_intent || "";
+
+
+                document.getElementById(
+                    "seoTitle"
+                ).value =
+                    data.seo_title || "";
+
+
+                document.getElementById(
+                    "metaDescription"
+                ).value =
+                    data.meta_description || "";
+
+
+                document.getElementById(
+                    "ogTitle"
+                ).value =
+                    data.og_title || "";
+
+
+                document.getElementById(
+                    "ogDescription"
+                ).value =
+                    data.og_description || "";
+
+
+                document.getElementById(
+                    "twitterTitle"
+                ).value =
+                    data.twitter_title || "";
+
+
+                document.getElementById(
+                    "twitterDescription"
+                ).value =
+                    data.twitter_description || "";
+
+
+                document.getElementById(
+                    "featuredImageAlt"
+                ).value =
+                    data.featured_image_alt || "";
+
+
+                document.getElementById(
+                    "aiPrompt"
+                ).value =
+                    prompt;
+
+
+                /* =========================================
+                   SEO SCORE
+                ========================================== */
+
+                document.getElementById(
+                    "seoScore"
+                ).textContent =
+                    data.seo_score || 0;
+
+
+                renderSEOAnalysis(
+                    data.seo_analysis
+                );
+
+
+                updateGooglePreview();
+
+
+                showSuccess(
+                    "AI article generated successfully. Review and edit it before saving."
+                );
+
+
+            } catch (error) {
+
+                console.error(error);
+
+                showError(
+                    error.message ||
+                    "Something went wrong while generating the article."
+                );
+
+            } finally {
+
+                generateButton.disabled =
+                    false;
+
+                aiLoading.style.display =
+                    "none";
+            }
+
+        }
+    );
+
+
+    /* =====================================================
+       SEO ANALYSIS
+    ===================================================== */
+
+    function renderSEOAnalysis(
+        analysis
+    ) {
+
+        const container =
+            document.getElementById(
+                "seoAnalysis"
+            );
+
+
+        if (!analysis) {
+
+            container.textContent =
+                "No SEO analysis available.";
+
+            return;
+        }
+
+
+        container.innerHTML = "";
+
+
+        Object.entries(analysis)
+            .forEach(function ([key, value]) {
+
+                if (key === "score") {
+                    return;
+                }
+
+
+                const row =
+                    document.createElement(
+                        "div"
+                    );
+
+                row.className =
+                    "seo-analysis-item";
+
+
+                const label =
+                    document.createElement(
+                        "strong"
+                    );
+
+                label.textContent =
+                    key
+                        .replace(/_/g, " ")
+                        .replace(/\b\w/g, c =>
+                            c.toUpperCase()
+                        );
+
+
+                const result =
+                    document.createElement(
+                        "span"
+                    );
+
+                if (
+                    typeof value === "object"
+                ) {
+
+                    result.textContent =
+                        JSON.stringify(value);
+
+                } else {
+
+                    result.textContent =
+                        value ?? "";
+
+                }
+
+
+                row.appendChild(label);
+
+                row.appendChild(result);
+
+                container.appendChild(row);
+
+            });
+
+    }
+
+
+    /* =====================================================
+       SAVE BLOG
+    ===================================================== */
+
+    saveButton.addEventListener(
+        "click",
+        async function () {
+
+            const title =
+                document
+                    .getElementById(
+                        "title"
+                    )
+                    .value
+                    .trim();
+
+
+            const content =
+                document
+                    .getElementById(
+                        "content"
+                    )
+                    .value;
+
+
+            if (!title) {
+
+                showError(
+                    "Article title is required."
+                );
+
+                return;
+            }
+
+
+            if (!content.trim()) {
+
+                showError(
+                    "Article content is required."
+                );
+
+                return;
+            }
+
+
+            saveButton.disabled =
+                true;
+
+
+            const formData =
+                new FormData();
+
+
+            /* =========================================
+               BASIC
+            ========================================== */
+
+            formData.append(
+                "title",
+                title
+            );
+
+
+            formData.append(
+                "slug",
+                document.getElementById(
+                    "slug"
+                ).value
+            );
+
+
+            formData.append(
+                "category",
+                document.getElementById(
+                    "category"
+                ).value
+            );
+
+
+            formData.append(
+                "excerpt",
+                document.getElementById(
+                    "excerpt"
+                ).value
+            );
+
+
+            formData.append(
+                "content",
+                content
+            );
+
+
+            /* =========================================
+               SEO
+            ========================================== */
+
+            formData.append(
+                "focus_keyword",
+                document.getElementById(
+                    "focusKeyword"
+                ).value
+            );
+
+
+            const secondary =
+                document.getElementById(
+                    "secondaryKeywords"
+                ).value
+                .split(",")
+                .map(k => k.trim())
+                .filter(Boolean);
+
+
+            formData.append(
+                "secondary_keywords",
+                JSON.stringify(
+                    secondary
+                )
+            );
+
+
+            formData.append(
+                "search_intent",
+                document.getElementById(
+                    "searchIntent"
+                ).value
+            );
+
+
+            formData.append(
+                "seo_title",
+                document.getElementById(
+                    "seoTitle"
+                ).value
+            );
+
+
+            formData.append(
+                "meta_description",
+                document.getElementById(
+                    "metaDescription"
+                ).value
+            );
+
+
+            formData.append(
+                "canonical_url",
+                document.getElementById(
+                    "canonicalUrl"
+                ).value
+            );
+
+
+            /* =========================================
+               SOCIAL
+            ========================================== */
+
+            formData.append(
+                "og_title",
+                document.getElementById(
+                    "ogTitle"
+                ).value
+            );
+
+
+            formData.append(
+                "og_description",
+                document.getElementById(
+                    "ogDescription"
+                ).value
+            );
+
+
+            formData.append(
+                "twitter_title",
+                document.getElementById(
+                    "twitterTitle"
+                ).value
+            );
+
+
+            formData.append(
+                "twitter_description",
+                document.getElementById(
+                    "twitterDescription"
+                ).value
+            );
+
+
+            /* =========================================
+               IMAGE SEO
+            ========================================== */
+
+            formData.append(
+                "featured_image_alt",
+                document.getElementById(
+                    "featuredImageAlt"
+                ).value
+            );
+
+
+            formData.append(
+                "featured_image_caption",
+                document.getElementById(
+                    "featuredImageCaption"
+                ).value
+            );
+
+
+            /* =========================================
+               AI
+            ========================================== */
+
+            formData.append(
+                "ai_prompt",
+                document.getElementById(
+                    "aiPrompt"
+                ).value
+            );
+
+
+            /* =========================================
+               STATUS
+            ========================================== */
+
+            formData.append(
+                "status",
+                document.getElementById(
+                    "status"
+                ).value
+            );
+
+
+            /* =========================================
+               FEATURED IMAGE
+            ========================================== */
+
+            const featuredImage =
+                document.getElementById(
+                    "featuredImage"
+                ).files[0];
+
+
+            if (featuredImage) {
+
+                formData.append(
+                    "featured_image",
+                    featuredImage
+                );
+
+            }
+
+
+            /* =========================================
+               ARTICLE IMAGES
+            ========================================== */
+
+            const articleImages =
+                document.getElementById(
+                    "blogImages"
+                ).files;
+
+
+            Array.from(articleImages)
+                .forEach(function (image) {
+
+                    formData.append(
+                        "blog_images",
+                        image
+                    );
+
+                });
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        "{% url 'save_blog' %}",
+                        {
+                            method: "POST",
+                            headers: {
+                                "X-CSRFToken":
+                                    csrftoken,
+                                "X-Requested-With":
+                                    "XMLHttpRequest"
+                            },
+                            body: formData
+                        }
+                    );
+
+
+                const result =
+                    await response.json();
+
+
+                if (!response.ok ||
+                    !result.success) {
+
+                    throw new Error(
+                        result.error ||
+                        "Failed to save article."
+                    );
+                }
+
+
+                document.getElementById(
+                    "seoScore"
+                ).textContent =
+                    result.seo_score || 0;
+
+
+                showSuccess(
+                    "Blog article saved successfully."
+                );
+
+
+                setTimeout(
+                    function () {
+
+                        window.location.href =
+                            "{% url 'dashboard_blog' %}";
+
+                    },
+                    1200
+                );
+
+
+            } catch (error) {
+
+                console.error(error);
+
+                showError(
+                    error.message ||
+                    "Failed to save the article."
+                );
+
+            } finally {
+
+                saveButton.disabled =
+                    false;
+
+            }
+
+        }
+    );
+
+
+    /* =====================================================
+       INITIAL
+    ===================================================== */
+
+    updateGooglePreview();
+
+});
+</script>
+
+{% endblock %}

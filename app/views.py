@@ -10,7 +10,7 @@ from requests.auth import HTTPBasicAuth
 from decimal import Decimal
 from collections import defaultdict
 from io import BytesIO
-
+from app.services.ai_product import generate_product_content
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
@@ -396,68 +396,819 @@ def register_mpesa_urls(request):
 # ═══════════════════════════════════════════════════════════
 # PUBLIC VIEWS
 # ═══════════════════════════════════════════════════════════
-
 def index_view(request):
     now = timezone.now()
 
-    active_products_query = Product.objects.annotate(
-        expiry=ExpressionWrapper(
-            F('discount_start_time') + (
-                F('discount_duration_hours') * Value(timedelta(hours=1), output_field=DurationField())
-            ),
-            output_field=DateTimeField()
-        )
-    )
+    # ---------------------------------------------------------
+    # Get products that may have active discounts
+    # ---------------------------------------------------------
+    active_products = Product.objects.filter(
+        discount__gt=0,
+        stock__gt=0,
+        discount_start_time__isnull=False,
+    ).order_by('-discount')
 
-    # Clean up expired discounts
-    try:
-        expired_ids = list(
-            active_products_query.filter(
-                discount_start_time__isnull=False,
-                expiry__lt=now
-            ).values_list('id', flat=True)
+    # ---------------------------------------------------------
+    # Determine active/expired discounts in Python
+    # This avoids SQLite's limitation with:
+    # F(integer) * DurationField
+    # ---------------------------------------------------------
+    quick_sales = []
+
+    expired_ids = []
+
+    for product in active_products:
+        if not product.discount_start_time:
+            continue
+
+        duration_hours = product.discount_duration_hours or 0
+
+        expiry = product.discount_start_time + timedelta(
+            hours=duration_hours
         )
+
+        if expiry < now:
+            expired_ids.append(product.id)
+            continue
+
+        if expiry > now:
+            quick_sales.append(product)
+
+        if len(quick_sales) >= 8:
+            break
+
+    # ---------------------------------------------------------
+    # Clean up expired discounts
+    # ---------------------------------------------------------
+    try:
         if expired_ids:
-            Product.objects.filter(id__in=expired_ids).update(
+            Product.objects.filter(
+                id__in=expired_ids
+            ).update(
                 discount=0,
                 discount_start_time=None,
                 discount_duration_hours=0,
             )
-            logger.info("Cleared expired discounts for %d products", len(expired_ids))
-    except Exception:
-        logger.exception("Error cleaning up expired discounts")
 
+            logger.info(
+                "Cleared expired discounts for %d products",
+                len(expired_ids)
+            )
+
+    except Exception:
+        logger.exception(
+            "Error cleaning up expired discounts"
+        )
+
+    # ---------------------------------------------------------
+    # Brands
+    # ---------------------------------------------------------
     brands = Brand.objects.all()
 
-    quick_sales = list(
-        active_products_query.filter(
-            discount__gt=0,
-            stock__gt=0,
-            discount_start_time__isnull=False,
-            expiry__gt=now,
-        ).order_by('-discount')[:8]
+    # ---------------------------------------------------------
+    # Featured products
+    # ---------------------------------------------------------
+    all_featured = Product.objects.all().order_by('-id')
+
+    paginator = Paginator(
+        all_featured,
+        24
     )
 
-    all_featured = Product.objects.all().order_by('-id')
-    paginator = Paginator(all_featured, 24)
-    featured_products = paginator.get_page(request.GET.get('page'))
+    featured_products = paginator.get_page(
+        request.GET.get('page')
+    )
 
+    # ---------------------------------------------------------
+    # Cart count
+    # ---------------------------------------------------------
     cart_count = 0
+
     if request.user.is_authenticated:
-        result = CartItem.objects.filter(user=request.user).aggregate(total=Sum('quantity'))
+        result = CartItem.objects.filter(
+            user=request.user
+        ).aggregate(
+            total=Sum('quantity')
+        )
+
         cart_count = result['total'] or 0
 
-    return render(request, 'index.html', {
-        'brands': brands,
-        'quick_sales': quick_sales,
-        'featured_products': featured_products,
-        'cart_count': cart_count,
-    })
-
-
+    # ---------------------------------------------------------
+    # Render homepage
+    # ---------------------------------------------------------
+    return render(
+        request,
+        'index.html',
+        {
+            'brands': brands,
+            'quick_sales': quick_sales,
+            'featured_products': featured_products,
+            'cart_count': cart_count,
+        }
+    )
 def about(request):
     return render(request, 'about.html')
 
+    import json
+
+from django.core.files.base import ContentFile
+from django.http import JsonResponse
+from django.views.decorators.http import require_POST
+from django.contrib.admin.views.decorators import staff_member_required
+
+from .models import Product, ProductImage
+from .services.ai_image import generate_product_image
+from .services.ai_video import generate_product_video
+@staff_member_required
+@require_POST
+def generate_ai_image(request):
+
+    try:
+
+        data = json.loads(
+            request.body or "{}"
+        )
+
+        product_id = data.get(
+            "product_id"
+        )
+
+        prompt = (
+            data.get("prompt")
+            or ""
+        ).strip()
+
+        product_name = (
+            data.get("product_name")
+            or "product"
+        ).strip()
+
+        # ====================================================
+        # VALIDATION
+        # ====================================================
+
+        if not prompt:
+
+            return JsonResponse(
+                {
+                    "success": False,
+                    "error": (
+                        "An image prompt is required."
+                    )
+                },
+                status=400
+            )
+
+        # ====================================================
+        # PRODUCT
+        # ====================================================
+
+        product = None
+
+        if product_id:
+
+            try:
+
+                product = Product.objects.get(
+                    id=product_id
+                )
+
+            except Product.DoesNotExist:
+
+                return JsonResponse(
+                    {
+                        "success": False,
+                        "error": (
+                            "Product does not exist."
+                        )
+                    },
+                    status=404
+                )
+
+        # ====================================================
+        # GENERATE
+        # ====================================================
+
+        result = generate_product_image(
+            prompt=prompt,
+            product_name=(
+                product.name
+                if product
+                else product_name
+            )
+        )
+
+        # ====================================================
+        # SAVE TO PRODUCT
+        # ====================================================
+
+        if product:
+
+            image = ProductImage(
+                product=product
+            )
+
+            image.image.save(
+                result["filename"],
+                ContentFile(
+                    result["content"]
+                ),
+                save=True
+            )
+
+            # Save prompt
+            product.ai_image_prompt = prompt
+
+            # If Product.image is empty, make generated
+            # image the main product image too.
+            if not product.image:
+
+                product.image.save(
+                    result["filename"],
+                    ContentFile(
+                        result["content"]
+                    ),
+                    save=True
+                )
+
+            else:
+
+                product.save(
+                    update_fields=[
+                        "ai_image_prompt"
+                    ]
+                )
+
+            return JsonResponse(
+                {
+                    "success": True,
+                    "message": (
+                        "AI image generated "
+                        "successfully."
+                    ),
+                    "image_id": image.id,
+                    "image_url": image.image.url,
+                    "filename": result["filename"]
+                }
+            )
+
+        # ====================================================
+        # NO PRODUCT YET
+        # ====================================================
+
+        return JsonResponse(
+            {
+                "success": True,
+                "message": (
+                    "AI image generated successfully."
+                ),
+                "filename": result["filename"],
+                "image_data": (
+                    "data:image/jpeg;base64,"
+                    + __import__("base64")
+                    .b64encode(
+                        result["content"]
+                    )
+                    .decode("utf-8")
+                )
+            }
+        )
+
+    except json.JSONDecodeError:
+
+        return JsonResponse(
+            {
+                "success": False,
+                "error": "Invalid JSON request."
+            },
+            status=400
+        )
+
+    except ValueError as exc:
+
+        return JsonResponse(
+            {
+                "success": False,
+                "error": str(exc)
+            },
+            status=400
+        )
+
+    except Exception:
+
+        logger.exception(
+            "AI image generation view failed."
+        )
+
+        return JsonResponse(
+            {
+                "success": False,
+                "error": (
+                    "AI image generation failed."
+                )
+            },
+            status=500
+        )
+
+@login_required
+@require_POST
+def generate_ai_video(request):
+
+    try:
+
+        # -----------------------------------------------------
+        # Get product ID
+        # -----------------------------------------------------
+
+        product_id = request.POST.get("product_id")
+
+        if not product_id:
+            return JsonResponse({
+                "success": False,
+                "error": (
+                    "Please save the product before "
+                    "generating a video."
+                )
+            }, status=400)
+
+        # -----------------------------------------------------
+        # Get saved product
+        # -----------------------------------------------------
+
+        try:
+            product = Product.objects.get(
+                pk=int(product_id)
+            )
+        except (Product.DoesNotExist, ValueError):
+
+            return JsonResponse({
+                "success": False,
+                "error": "Saved product was not found."
+            }, status=404)
+
+        # -----------------------------------------------------
+        # Make sure AI prompt exists
+        # -----------------------------------------------------
+
+        video_prompt = getattr(
+            product,
+            "video_prompt",
+            ""
+        )
+
+        if not video_prompt:
+            return JsonResponse({
+                "success": False,
+                "error": (
+                    "This product does not have a "
+                    "video prompt yet."
+                )
+            }, status=400)
+
+        # -----------------------------------------------------
+        # YOUR VIDEO GENERATION CODE HERE
+        # -----------------------------------------------------
+
+        # video_result = ...
+
+        return JsonResponse({
+            "success": True,
+            "product_id": product.pk,
+            "message": "Video generation started."
+        })
+
+    except Exception as exc:
+
+        traceback.print_exc()
+
+        return JsonResponse({
+            "success": False,
+            "error": str(exc)
+        }, status=500)
+import json
+
+from django.contrib.auth.decorators import login_required
+from django.http import JsonResponse
+from django.views.decorators.http import require_POST
+from django.db import transaction
+
+from .models import Product, Brand, Category
+
+
+import json
+import traceback
+
+from django.contrib.auth.decorators import login_required
+from django.http import JsonResponse
+from django.views.decorators.http import require_POST
+
+from .models import Product, Category, Brand
+
+
+@login_required
+@require_POST
+def save_product_ajax(request):
+    """
+    AJAX endpoint used by the Add Product page.
+
+    Saves the product before AI image/video generation.
+
+    Supports:
+        - application/json
+        - multipart/form-data
+        - application/x-www-form-urlencoded
+    """
+
+    try:
+        # =========================================================
+        # 1. READ REQUEST DATA ONLY ONCE
+        # =========================================================
+
+        content_type = request.content_type or ""
+
+        if "application/json" in content_type:
+            try:
+                raw_body = request.body.decode("utf-8") or "{}"
+                data = json.loads(raw_body)
+
+            except (json.JSONDecodeError, UnicodeDecodeError):
+                return JsonResponse(
+                    {
+                        "success": False,
+                        "error": "Invalid JSON payload."
+                    },
+                    status=400
+                )
+
+        else:
+            # Django parses request.POST for form submissions.
+            data = request.POST.dict()
+
+        # =========================================================
+        # 2. DEBUG
+        # =========================================================
+
+        print("\n================ SAVE PRODUCT AJAX ================")
+        print("CONTENT TYPE:", content_type)
+        print("DATA:", data)
+
+        # =========================================================
+        # 3. HELPER FUNCTIONS
+        # =========================================================
+
+        def clean(value):
+            if value is None:
+                return ""
+
+            return str(value).strip()
+
+        def decimal_value(value, default="0.00"):
+            from decimal import Decimal, InvalidOperation
+
+            value = clean(value)
+
+            if not value:
+                return Decimal(default)
+
+            # Remove commas from prices such as:
+            # 45,999.00
+            value = value.replace(",", "")
+
+            try:
+                return Decimal(value)
+
+            except (InvalidOperation, ValueError, TypeError):
+                return Decimal(default)
+
+        def integer_value(value, default=0):
+            value = clean(value)
+
+            if not value:
+                return default
+
+            try:
+                return int(value)
+
+            except (ValueError, TypeError):
+                return default
+
+        # =========================================================
+        # 4. PRODUCT NAME
+        # =========================================================
+
+        name = (
+            data.get("name")
+            or data.get("product_name")
+            or data.get("title")
+            or ""
+        )
+
+        name = clean(name)
+
+        if not name:
+            return JsonResponse(
+                {
+                    "success": False,
+                    "error": "Product name is required."
+                },
+                status=400
+            )
+
+        # =========================================================
+        # 5. CATEGORY
+        # =========================================================
+
+        category_value = clean(
+            data.get("category")
+        )
+
+        if not category_value:
+            return JsonResponse(
+                {
+                    "success": False,
+                    "error": "Category is required."
+                },
+                status=400
+            )
+
+        try:
+            category = Category.objects.get(
+                pk=int(category_value)
+            )
+
+        except (Category.DoesNotExist, ValueError, TypeError):
+            return JsonResponse(
+                {
+                    "success": False,
+                    "error": f"Invalid category: {category_value}"
+                },
+                status=400
+            )
+
+        # =========================================================
+        # 6. BRAND
+        # =========================================================
+
+        brand_value = clean(
+            data.get("brand")
+        )
+
+        brand = None
+
+        if brand_value:
+            try:
+                brand = Brand.objects.get(
+                    pk=int(brand_value)
+                )
+
+            except (Brand.DoesNotExist, ValueError, TypeError):
+                return JsonResponse(
+                    {
+                        "success": False,
+                        "error": f"Invalid brand: {brand_value}"
+                    },
+                    status=400
+                )
+
+        # =========================================================
+        # 7. PRICE
+        # =========================================================
+
+        price = decimal_value(
+            data.get("price"),
+            "0.00"
+        )
+
+        if price < 0:
+            return JsonResponse(
+                {
+                    "success": False,
+                    "error": "Price cannot be negative."
+                },
+                status=400
+            )
+
+        # =========================================================
+        # 8. DISCOUNT
+        # =========================================================
+        #
+        # IMPORTANT:
+        #
+        # The Product model does NOT have:
+        #
+        #     discount_price
+        #
+        # It has:
+        #
+        #     discount
+        #
+        # which is a percentage.
+        #
+        # Therefore we accept a discount percentage here.
+        #
+
+        discount = decimal_value(
+            data.get("discount")
+            or data.get("discount_percentage"),
+            "0.00"
+        )
+
+        if discount < 0:
+            discount = decimal_value("0.00")
+
+        if discount > 100:
+            discount = decimal_value("100.00")
+
+        # =========================================================
+        # 9. STOCK
+        # =========================================================
+
+        stock = integer_value(
+            data.get("stock"),
+            0
+        )
+
+        if stock < 0:
+            stock = 0
+
+        # =========================================================
+        # 10. SHIPPING FEES
+        # =========================================================
+
+        shipping_fees = decimal_value(
+            data.get("shipping_fees"),
+            "0.00"
+        )
+
+        if shipping_fees < 0:
+            shipping_fees = decimal_value("0.00")
+
+        # =========================================================
+        # 11. DESCRIPTIONS
+        # =========================================================
+
+        short_description = clean(
+            data.get("short_description")
+        )
+
+        detailed_description = clean(
+            data.get("detailed_description")
+            or data.get("description")
+        )
+
+        specifications = clean(
+            data.get("specifications")
+        )
+
+        # =========================================================
+        # 12. SEO
+        # =========================================================
+
+        seo_title = clean(
+            data.get("seo_title")
+        )
+
+        meta_description = clean(
+            data.get("meta_description")
+            or data.get("seo_description")
+        )
+
+        focus_keyword = clean(
+            data.get("focus_keyword")
+        )
+
+        # =========================================================
+        # 13. AI MEDIA PROMPTS
+        # =========================================================
+        #
+        # The model uses:
+        #
+        #     ai_image_prompt
+        #     ai_video_prompt
+        #
+        # The frontend may still send:
+        #
+        #     image_prompt
+        #     video_prompt
+        #
+        # We translate them here.
+        #
+
+        ai_image_prompt = clean(
+            data.get("ai_image_prompt")
+            or data.get("image_prompt")
+        )
+
+        ai_video_prompt = clean(
+            data.get("ai_video_prompt")
+            or data.get("video_prompt")
+        )
+
+        # =========================================================
+        # 14. BUILD PRODUCT DATA
+        # =========================================================
+        #
+        # IMPORTANT:
+        #
+        # Every field below EXISTS on your Product model.
+        #
+
+        product_data = {
+            "name": name,
+
+            "price": price,
+
+            "discount": discount,
+
+            "shipping_fees": shipping_fees,
+
+            "stock": stock,
+
+            "category": category,
+
+            "brand": brand,
+
+            "short_description": short_description,
+
+            "detailed_description": detailed_description,
+
+            "specifications": specifications,
+
+            "seo_title": seo_title,
+
+            "meta_description": meta_description,
+
+            "focus_keyword": focus_keyword,
+
+            "ai_image_prompt": ai_image_prompt,
+
+            "ai_video_prompt": ai_video_prompt,
+        }
+
+        # =========================================================
+        # 15. CREATE PRODUCT
+        # =========================================================
+
+        product = Product.objects.create(
+            **product_data
+        )
+
+        # =========================================================
+        # 16. SUCCESS
+        # =========================================================
+
+        print("\n====================================================")
+        print("PRODUCT SAVED SUCCESSFULLY")
+        print("ID:", product.pk)
+        print("NAME:", product.name)
+        print("IMAGE PROMPT:", bool(product.ai_image_prompt))
+        print("VIDEO PROMPT:", bool(product.ai_video_prompt))
+        print("====================================================\n")
+
+        return JsonResponse(
+            {
+                "success": True,
+                "message": "Product saved successfully.",
+
+                "product_id": product.pk,
+                "id": product.pk,
+
+                "name": product.name,
+
+                "image_prompt": product.ai_image_prompt,
+                "video_prompt": product.ai_video_prompt,
+
+                # Frontend can use these to unlock
+                # the media-generation buttons.
+                "image_ready": bool(
+                    product.ai_image_prompt
+                ),
+
+                "video_ready": bool(
+                    product.ai_video_prompt
+                ),
+            }
+        )
+
+    except Exception as exc:
+
+        print(
+            "\n================ SAVE PRODUCT ERROR ================"
+        )
+
+        traceback.print_exc()
+
+        print(
+            "====================================================\n"
+        )
+
+        return JsonResponse(
+            {
+                "success": False,
+                "error": str(exc),
+            },
+            status=500
+        )
 
 def products_view(request):
     products_list = Product.objects.all().order_by('-id')
@@ -1297,70 +2048,565 @@ def mark_out_of_stock(request, pk):
     product.stock = 0
     product.save()
     return redirect('manage_products')
-
+# ============================================================
+# ADD PRODUCT
+# ============================================================
 
 @staff_member_required
 def add_product(request):
+
     create_default_categories()
-    categories = Category.objects.all()
-    brands = Brand.objects.all()
 
-    if request.method == "POST":
-        name = request.POST.get("name")
-        price = request.POST.get("price")
-        discount_val = request.POST.get("discount")
-        stock = request.POST.get("stock")
-        brand_id = request.POST.get("brand")
-        category_id = request.POST.get("category")
-        new_category = request.POST.get("new_category")
-        specifications = request.POST.get("specifications")
-        short_desc = request.POST.get('short_description')
-        duration_val = request.POST.get("discount_duration_hours")
+    categories = Category.objects.all().order_by("name")
+    brands = Brand.objects.all().order_by("name")
 
-        if not brand_id:
-            messages.error(request, "Please select a brand.")
-            return redirect("add_product")
+    # ========================================================
+    # GET
+    # ========================================================
 
-        brand = Brand.objects.get(id=brand_id)
+    if request.method != "POST":
 
-        if new_category:
-            category, _ = Category.objects.get_or_create(name=new_category)
-        else:
-            if not category_id:
-                messages.error(request, "Please select or create a category.")
-                return redirect("add_product")
-            category = Category.objects.get(id=category_id)
-
-        product = Product.objects.create(
-            name=name,
-            price=price,
-            stock=stock,
-            category=category,
-            brand=brand,
-            short_description=short_desc,
-            specifications=specifications,
+        return render(
+            request,
+            "add_product.html",
+            {
+                "categories": categories,
+                "brands": brands,
+            }
         )
 
-        discount = float(discount_val) if discount_val else 0
-        duration = int(duration_val) if duration_val and duration_val.isdigit() else 0
+    # ========================================================
+    # BASIC PRODUCT DATA
+    # ========================================================
 
-        product.discount = discount
-        product.discount_duration_hours = duration
+    name = (request.POST.get("name") or "").strip()
 
-        if discount > 0 and duration > 0:
-            product.discount_start_time = timezone.now()
+    price_value = (
+        request.POST.get("price") or ""
+    ).strip()
 
-        product.save()
+    discount_value = (
+        request.POST.get("discount") or ""
+    ).strip()
 
-        for img in request.FILES.getlist('images'):
-            ProductImage.objects.create(product=product, image=img)
+    stock_value = (
+        request.POST.get("stock") or ""
+    ).strip()
 
-        messages.success(request, f"{product.name} added successfully!")
+    brand_id = (
+        request.POST.get("brand") or ""
+    ).strip()
+
+    category_id = (
+        request.POST.get("category") or ""
+    ).strip()
+
+    new_category = (
+        request.POST.get("new_category") or ""
+    ).strip()
+
+    short_description = (
+        request.POST.get("short_description") or ""
+    ).strip()
+
+    detailed_description = (
+        request.POST.get("detailed_description") or ""
+    ).strip()
+
+    specifications = (
+        request.POST.get("specifications") or ""
+    ).strip()
+
+    duration_value = (
+        request.POST.get("discount_duration_hours") or ""
+    ).strip()
+
+    # ========================================================
+    # VALIDATION
+    # ========================================================
+
+    if not name:
+
+        messages.error(
+            request,
+            "Please enter the product name."
+        )
+
         return redirect("add_product")
 
-    return render(request, "add_product.html", {"categories": categories, "brands": brands})
+    if not price_value:
+
+        messages.error(
+            request,
+            "Please enter the product price."
+        )
+
+        return redirect("add_product")
+
+    if not stock_value:
+
+        messages.error(
+            request,
+            "Please enter the product stock."
+        )
+
+        return redirect("add_product")
+
+    if not brand_id:
+
+        messages.error(
+            request,
+            "Please select a brand."
+        )
+
+        return redirect("add_product")
+
+    # ========================================================
+    # PRICE
+    # ========================================================
+
+    try:
+
+        price = Decimal(price_value)
+
+        if price < 0:
+
+            raise InvalidOperation
+
+    except (
+        InvalidOperation,
+        ValueError
+    ):
+
+        messages.error(
+            request,
+            "Please enter a valid product price."
+        )
+
+        return redirect("add_product")
+
+    # ========================================================
+    # DISCOUNT
+    # ========================================================
+
+    try:
+
+        discount = (
+            Decimal(discount_value)
+            if discount_value
+            else Decimal("0")
+        )
+
+        if discount < 0 or discount > 100:
+
+            raise InvalidOperation
+
+    except (
+        InvalidOperation,
+        ValueError
+    ):
+
+        messages.error(
+            request,
+            "Discount must be between 0 and 100."
+        )
+
+        return redirect("add_product")
+
+    # ========================================================
+    # STOCK
+    # ========================================================
+
+    try:
+
+        stock = int(stock_value)
+
+        if stock < 0:
+
+            raise ValueError
+
+    except ValueError:
+
+        messages.error(
+            request,
+            "Please enter a valid stock quantity."
+        )
+
+        return redirect("add_product")
+
+    # ========================================================
+    # DISCOUNT DURATION
+    # ========================================================
+
+    try:
+
+        duration = (
+            int(duration_value)
+            if duration_value
+            else 0
+        )
+
+        if duration < 0:
+
+            raise ValueError
+
+    except ValueError:
+
+        messages.error(
+            request,
+            "Please enter a valid discount duration."
+        )
+
+        return redirect("add_product")
+
+    # ========================================================
+    # BRAND
+    # ========================================================
+
+    try:
+
+        brand = Brand.objects.get(
+            id=brand_id
+        )
+
+    except Brand.DoesNotExist:
+
+        messages.error(
+            request,
+            "Selected brand does not exist."
+        )
+
+        return redirect("add_product")
+
+    # ========================================================
+    # CATEGORY
+    # ========================================================
+
+    if new_category:
+
+        category, created = (
+            Category.objects.get_or_create(
+                name=new_category
+            )
+        )
+
+    else:
+
+        if not category_id:
+
+            messages.error(
+                request,
+                "Please select or create a category."
+            )
+
+            return redirect("add_product")
+
+        try:
+
+            category = Category.objects.get(
+                id=category_id
+            )
+
+        except Category.DoesNotExist:
+
+            messages.error(
+                request,
+                "Selected category does not exist."
+            )
+
+            return redirect("add_product")
+
+    # ========================================================
+    # CREATE PRODUCT
+    # ========================================================
+
+    product = Product.objects.create(
+    name=request.POST.get("name", "").strip(),
+
+    price=request.POST.get("price") or 0,
+
+    discount=request.POST.get("discount") or 0,
+
+    shipping_fees=request.POST.get("shipping_fees") or 0,
+
+    stock=request.POST.get("stock") or 0,
+
+    category=category,
+
+    brand=brand,
+
+    short_description=request.POST.get(
+        "short_description",
+        ""
+    ),
+
+    detailed_description=request.POST.get(
+        "detailed_description",
+        ""
+    ),
+
+    specifications=request.POST.get(
+        "specifications",
+        ""
+    ),
+
+    seo_title=request.POST.get(
+        "seo_title",
+        ""
+    ),
+
+    meta_description=request.POST.get(
+        "meta_description",
+        ""
+    ),
+
+    focus_keyword=request.POST.get(
+        "focus_keyword",
+        ""
+    ),
+
+    ai_image_prompt=request.POST.get(
+        "image_prompt",
+        ""
+    ),
+
+    ai_video_prompt=request.POST.get(
+        "video_prompt",
+        ""
+    ),
+)
+
+    # ========================================================
+    # DISCOUNT
+    # ========================================================
+
+    if discount > Decimal("0") and duration > 0:
+
+        product.discount_start_time = (
+            timezone.now()
+        )
+
+        product.discount_duration_hours = duration
+
+    else:
+
+        product.discount_start_time = None
+
+        product.discount_duration_hours = 0
+
+    # ========================================================
+    # SAVE
+    # ========================================================
+
+    product.save()
+
+    # ========================================================
+    # GALLERY IMAGES
+    # ========================================================
+
+    gallery_files = request.FILES.getlist(
+        "images"
+    )
+
+    image_count = 0
+
+    for image_file in gallery_files:
+
+        if not image_file:
+
+            continue
+
+        ProductImage.objects.create(
+
+            product=product,
+
+            image=image_file
+
+        )
+
+        image_count += 1
+
+    # ========================================================
+    # MESSAGES
+    # ========================================================
+
+    if image_count == 0:
+
+        messages.warning(
+            request,
+            "Product was created, but no gallery images were uploaded."
+        )
+
+    else:
+
+        messages.success(
+            request,
+            f"{image_count} product image(s) uploaded."
+        )
+
+    messages.success(
+        request,
+        f"{product.name} added successfully!"
+    )
+
+    logger.info(
+        "Product created successfully: ID=%s NAME=%s",
+        product.id,
+        product.name
+    )
+
+    return redirect("add_product")
 
 
+from django.http import JsonResponse
+from django.views.decorators.http import require_http_methods
+from django.contrib.admin.views.decorators import staff_member_required
+from .seo_ai import analyze_product_seo
+# Adjust this import to wherever your AI service module actually lives,
+# e.g. from .ai_services import generate_product_content, analyze_product_seo
+
+# REMOVE this line near the top of views.py:
+#   from app.services.ai_product import generate_product_content
+#
+# REMOVE the entire duplicate function later in the file:
+#   def generate_product_content(prompt):
+#       ... (the Google Gemini version, ~200 lines, starting with
+#            "Generate complete product content using Google Gemini.")
+#
+# ADD this import instead, near your other local imports:
+
+from .seo_ai import (
+    generate_product_content,
+    analyze_product_seo,
+    calculate_live_seo_score,
+)
+@staff_member_required
+@require_http_methods(["POST"])
+def generate_product_ai(request):
+    """
+    Generate a complete, SEO-optimized product listing using AI (Groq).
+    AI generation is independent of SEO scoring — this view simply
+    returns both together for convenience on the frontend.
+    """
+    try:
+        prompt = request.POST.get("prompt", "").strip()
+
+        if not prompt:
+            return JsonResponse(
+                {"success": False, "error": "Please provide a product prompt."},
+                status=400,
+            )
+
+        try:
+            result = generate_product_content(prompt)
+        except ValueError as exc:
+            return JsonResponse({"success": False, "error": str(exc)}, status=502)
+
+        if not result or not isinstance(result, dict):
+            return JsonResponse(
+                {"success": False, "error": "AI returned an invalid response."},
+                status=500,
+            )
+
+        seo_analysis = analyze_product_seo(result)
+
+        return JsonResponse({
+            "success": True,
+
+            "name": result["name"],
+            "short_description": result["short_description"],
+            "detailed_description": result["detailed_description"],
+            "specifications": result["specifications"],
+            "features": result["features"],
+            "benefits": result["benefits"],
+            "faq": result["faq"],
+            "buying_guide": result["buying_guide"],
+            "seo_recommendations": result["seo_recommendations"],
+
+            "seo_title": result["seo_title"],
+            "meta_description": result["meta_description"],
+            "focus_keyword": result["focus_keyword"],
+            "secondary_keywords": result["secondary_keywords"],
+            "search_phrases": result["search_phrases"],
+            "slug": result["slug"],
+            "image_alt_text": result["image_alt_text"],
+
+            "seo_analysis": seo_analysis,
+        })
+
+    except Exception:
+        logger.exception("Unexpected AI product generation error.")
+        return JsonResponse(
+            {"success": False, "error": "AI product generation failed. Please try again."},
+            status=500,
+        )
+@staff_member_required(login_url="controldash")
+@require_POST
+def dashboard_live_seo_score(request):
+    """
+    Analyzes CURRENT form data. Does NOT require the product to exist,
+    and does NOT require AI generation to have happened.
+    """
+    try:
+        data = json.loads(request.body.decode("utf-8"))
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return JsonResponse(
+            {"success": False, "error": "Invalid JSON payload."}, status=400
+        )
+
+    try:
+        result = calculate_live_seo_score(
+            name=data.get("name", ""),
+            category=data.get("category", ""),
+            brand=data.get("brand", ""),
+            short_description=data.get("short_description", ""),
+            description=data.get("description", ""),
+            focus_keyword=data.get("focus_keyword", ""),
+            seo_title=data.get("seo_title", ""),
+            meta_description=data.get("meta_description", ""),
+            slug=data.get("slug", ""),
+            has_image=bool(data.get("has_image", False)),
+            has_specifications=bool(data.get("has_specifications", False)),
+        )
+        return JsonResponse({"success": True, "data": result})
+
+    except Exception as exc:
+        logger.exception("Live SEO scoring failed.")
+        return JsonResponse({"success": False, "error": str(exc)}, status=500)
+
+@staff_member_required(login_url="controldash")
+@require_POST
+def dashboard_generate_product_seo(request):
+    """
+    Recalculates the deterministic SEO analysis for the currently entered
+    fields (same analyzer used right after AI generation).
+    """
+    try:
+        data = json.loads(request.body.decode("utf-8"))
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return JsonResponse(
+            {"success": False, "error": "Invalid JSON payload."}, status=400
+        )
+
+    try:
+        product_dict = {
+            "name": data.get("name", ""),
+            "short_description": data.get("short_description", ""),
+            "detailed_description": data.get("description", ""),
+            "specifications": data.get("specifications", ""),
+            "seo_title": data.get("seo_title", ""),
+            "meta_description": data.get("meta_description", ""),
+            "focus_keyword": data.get("focus_keyword", ""),
+            "slug": data.get("slug", ""),
+        }
+
+        result = analyze_product_seo(product_dict)
+
+        return JsonResponse({"success": True, "data": result})
+
+    except Exception as exc:
+        logger.exception("SEO generation failed.")
+        return JsonResponse({"success": False, "error": str(exc)}, status=500)
 @staff_member_required
 def most_purchased_products_view(request):
     products = Product.objects.annotate(
@@ -2356,3 +3602,656 @@ def google_onetap_callback(request):
             except Exception:
                 pass
     return redirect('userlog')
+
+
+import json
+import traceback
+
+from django.contrib.auth.decorators import login_required
+from django.http import JsonResponse
+from django.shortcuts import render, get_object_or_404
+from django.views.decorators.http import require_http_methods
+from django.utils.text import slugify
+
+from .models import (
+    BlogPost,
+    BlogCategory,
+    BlogImage
+)
+
+from .services.blog_ai import (
+    generate_blog_article
+)
+
+from .services.blog_seo import (
+    analyze_blog_seo
+)
+
+
+# =========================================================
+# DASHBOARD BLOG LIST
+# =========================================================
+
+@login_required
+def dashboard_blog(request):
+
+    posts = (
+        BlogPost.objects
+        .select_related(
+            "category",
+            "author"
+        )
+        .order_by(
+            "-created_at"
+        )
+    )
+
+    return render(
+        request,
+        "dashboard/blog/blog_list.html",
+        {
+            "posts": posts
+        }
+    )
+
+
+# =========================================================
+# ADD BLOG PAGE
+# =========================================================
+
+@login_required
+def dashboard_add_blog(request):
+
+    categories = BlogCategory.objects.all()
+
+    return render(
+        request,
+        "dashboard/blog/blog_form.html",
+        {
+            "categories": categories
+        }
+    )
+
+
+# =========================================================
+# GENERATE BLOG WITH AI
+# =========================================================
+
+@login_required
+@require_http_methods(["POST"])
+def generate_blog_ai(request):
+
+    try:
+
+        prompt = (
+            request.POST.get(
+                "prompt",
+                ""
+            )
+            .strip()
+        )
+
+        keywords_raw = (
+            request.POST.get(
+                "keywords",
+                ""
+            )
+        )
+
+        if not prompt:
+
+            return JsonResponse(
+                {
+                    "success": False,
+                    "error": (
+                        "Describe the article you want AI to create."
+                    )
+                },
+                status=400
+            )
+
+        keywords = [
+            item.strip()
+            for item in keywords_raw.split(",")
+            if item.strip()
+        ]
+
+        uploaded_images = request.FILES.getlist(
+            "blog_images"
+        )
+
+        image_context = [
+            image.name
+            for image in uploaded_images
+        ]
+
+        result = generate_blog_article(
+            prompt=prompt,
+            keywords=keywords,
+            image_context=image_context
+        )
+
+        # =====================================================
+        # NORMALIZE
+        # =====================================================
+
+        result.setdefault(
+            "title",
+            ""
+        )
+
+        result.setdefault(
+            "slug",
+            slugify(
+                result.get(
+                    "title",
+                    ""
+                )
+            )
+        )
+
+        result.setdefault(
+            "excerpt",
+            ""
+        )
+
+        result.setdefault(
+            "content",
+            ""
+        )
+
+        result.setdefault(
+            "focus_keyword",
+            ""
+        )
+
+        result.setdefault(
+            "secondary_keywords",
+            []
+        )
+
+        result.setdefault(
+            "search_intent",
+            ""
+        )
+
+        result.setdefault(
+            "seo_title",
+            ""
+        )
+
+        result.setdefault(
+            "meta_description",
+            ""
+        )
+
+        result.setdefault(
+            "og_title",
+            result.get(
+                "seo_title",
+                ""
+            )
+        )
+
+        result.setdefault(
+            "og_description",
+            result.get(
+                "meta_description",
+                ""
+            )
+        )
+
+        result.setdefault(
+            "twitter_title",
+            result.get(
+                "seo_title",
+                ""
+            )
+        )
+
+        result.setdefault(
+            "twitter_description",
+            result.get(
+                "meta_description",
+                ""
+            )
+        )
+
+        result.setdefault(
+            "featured_image_alt",
+            ""
+        )
+
+        result.setdefault(
+            "image_captions",
+            []
+        )
+
+        result.setdefault(
+            "faq",
+            []
+        )
+
+        result.setdefault(
+            "internal_link_suggestions",
+            []
+        )
+
+        result.setdefault(
+            "related_product_suggestions",
+            []
+        )
+
+        # =====================================================
+        # TEMP SEO ANALYSIS
+        # =====================================================
+
+        class TempPost:
+            pass
+
+        temp = TempPost()
+
+        temp.title = result["title"]
+        temp.slug = result["slug"]
+        temp.content = result["content"]
+        temp.focus_keyword = result["focus_keyword"]
+        temp.seo_title = result["seo_title"]
+        temp.meta_description = result["meta_description"]
+
+        analysis = analyze_blog_seo(
+            temp
+        )
+
+        result["seo_score"] = analysis["score"]
+        result["seo_analysis"] = analysis
+
+        return JsonResponse(
+            {
+                "success": True,
+                "data": result
+            }
+        )
+
+    except Exception as exc:
+
+        traceback.print_exc()
+
+        return JsonResponse(
+            {
+                "success": False,
+                "error": str(exc)
+            },
+            status=500
+        )
+
+
+# =========================================================
+# SAVE BLOG
+# =========================================================
+
+@login_required
+@require_http_methods(["POST"])
+def save_blog(request):
+
+    try:
+
+        title = request.POST.get(
+            "title",
+            ""
+        ).strip()
+
+        content = request.POST.get(
+            "content",
+            ""
+        )
+
+        if not title:
+            return JsonResponse(
+                {
+                    "success": False,
+                    "error": "Title is required."
+                },
+                status=400
+            )
+
+        category = None
+
+        category_id = request.POST.get(
+            "category"
+        )
+
+        if category_id:
+
+            try:
+                category = BlogCategory.objects.get(
+                    pk=int(category_id)
+                )
+
+            except (
+                BlogCategory.DoesNotExist,
+                ValueError,
+                TypeError
+            ):
+
+                return JsonResponse(
+                    {
+                        "success": False,
+                        "error": "Invalid blog category."
+                    },
+                    status=400
+                )
+
+        post = BlogPost.objects.create(
+
+            title=title,
+
+            slug=slugify(
+                request.POST.get(
+                    "slug"
+                )
+                or title
+            ),
+
+            category=category,
+
+            excerpt=request.POST.get(
+                "excerpt",
+                ""
+            ),
+
+            content=content,
+
+            author=request.user,
+
+            focus_keyword=request.POST.get(
+                "focus_keyword",
+                ""
+            ),
+
+            secondary_keywords=json.loads(
+                request.POST.get(
+                    "secondary_keywords",
+                    "[]"
+                )
+            ),
+
+            search_intent=request.POST.get(
+                "search_intent",
+                ""
+            ),
+
+            seo_title=request.POST.get(
+                "seo_title",
+                ""
+            ),
+
+            meta_description=request.POST.get(
+                "meta_description",
+                ""
+            ),
+
+            canonical_url=request.POST.get(
+                "canonical_url"
+            ) or None,
+
+            og_title=request.POST.get(
+                "og_title",
+                ""
+            ),
+
+            og_description=request.POST.get(
+                "og_description",
+                ""
+            ),
+
+            twitter_title=request.POST.get(
+                "twitter_title",
+                ""
+            ),
+
+            twitter_description=request.POST.get(
+                "twitter_description",
+                ""
+            ),
+
+            featured_image_alt=request.POST.get(
+                "featured_image_alt",
+                ""
+            ),
+
+            featured_image_caption=request.POST.get(
+                "featured_image_caption",
+                ""
+            ),
+
+            ai_prompt=request.POST.get(
+                "ai_prompt",
+                ""
+            ),
+
+            ai_generated=True,
+
+            status=request.POST.get(
+                "status",
+                "draft"
+            )
+        )
+
+        # =====================================================
+        # FEATURED IMAGE
+        # =====================================================
+
+        featured_image = request.FILES.get(
+            "featured_image"
+        )
+
+        if featured_image:
+
+            post.featured_image = (
+                featured_image
+            )
+
+            post.save()
+
+        # =====================================================
+        # MULTIPLE ARTICLE IMAGES
+        # =====================================================
+
+        images = request.FILES.getlist(
+            "blog_images"
+        )
+
+        captions = request.POST.getlist(
+            "image_captions"
+        )
+
+        for index, image in enumerate(images):
+
+            caption = ""
+
+            if index < len(captions):
+                caption = captions[index]
+
+            BlogImage.objects.create(
+
+                post=post,
+
+                image=image,
+
+                alt_text=(
+                    post.focus_keyword
+                    or post.title
+                ),
+
+                caption=caption,
+
+                position=index
+            )
+
+        # =====================================================
+        # SEO ANALYSIS
+        # =====================================================
+
+        analysis = analyze_blog_seo(
+            post
+        )
+
+        post.seo_score = analysis[
+            "score"
+        ]
+
+        post.seo_analysis = analysis
+
+        post.save(
+            update_fields=[
+                "seo_score",
+                "seo_analysis",
+                "word_count"
+            ]
+        )
+
+        return JsonResponse(
+            {
+                "success": True,
+                "message": "Blog post saved successfully.",
+                "post_id": post.pk,
+                "url": post.get_absolute_url(),
+                "seo_score": post.seo_score
+            }
+        )
+
+    except Exception as exc:
+
+        traceback.print_exc()
+
+        return JsonResponse(
+            {
+                "success": False,
+                "error": str(exc)
+            },
+            status=500
+        )
+
+
+from django.core.paginator import Paginator
+from django.db.models import F
+
+from django.core.paginator import Paginator
+
+
+from django.shortcuts import render, get_object_or_404
+from django.utils import timezone
+
+from .models import BlogPost
+
+
+def blog_list(request):
+    """
+    Public blog listing.
+
+    Only articles explicitly marked as published and whose
+    publication date has arrived are shown.
+    """
+
+    now = timezone.now()
+
+    posts = (
+        BlogPost.objects
+        .filter(
+            status="published",
+            published_at__isnull=False,
+            published_at__lte=now,
+        )
+        .order_by("-published_at", "-created_at")
+    )
+
+    return render(
+        request,
+        "blog/blog_list.html",
+        {
+            "posts": posts,
+        }
+    )
+
+
+def blog_detail(request, slug):
+    """
+    Public blog article page.
+
+    Only published articles can be viewed by customers.
+    """
+
+    now = timezone.now()
+
+    post = get_object_or_404(
+        BlogPost.objects.filter(
+            status="published",
+            published_at__isnull=False,
+            published_at__lte=now,
+        ),
+        slug=slug,
+    )
+
+    return render(
+        request,
+        "blog/blog_detail.html",
+        {
+            "post": post,
+        }
+    )
+
+def dashboard_blog_edit(request, pk):
+    post = get_object_or_404(BlogPost, pk=pk)
+
+    if request.method == "POST":
+        # your existing update logic here
+        ...
+
+    return render(
+        request,
+        "dashboard/blog/blog_edit.html",
+        {
+            "post": post,
+        },
+    )
+
+
+@login_required
+@require_POST
+def publish_blog(request, pk):
+    post = get_object_or_404(BlogPost, pk=pk)
+
+    post.status = "published"
+    post.published_at = timezone.now()
+
+    # Recalculate SEO before publishing
+    try:
+        analysis = analyze_blog_seo(post)
+
+        post.seo_score = analysis.get("score", 0)
+        post.seo_analysis = analysis
+
+    except Exception:
+        traceback.print_exc()
+
+    post.save()
+
+    return JsonResponse({
+        "success": True,
+        "message": "Blog published successfully.",
+        "post_id": post.pk,
+        "url": post.get_absolute_url(),
+        "seo_score": post.seo_score,
+    })
+
+import json
+
+from django.http import JsonResponse
+from django.views.decorators.http import require_POST
+from django.contrib.admin.views.decorators import staff_member_required
+
+from .seo_ai import (
+    calculate_live_seo_score,
+    generate_product_seo,
+)
+

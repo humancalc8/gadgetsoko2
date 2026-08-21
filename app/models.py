@@ -31,72 +31,267 @@ class Category(models.Model):
         return self.name
 
 
-# 3. PRODUCT
-class Product(models.Model):
-    name = models.CharField(max_length=255)
-    price = models.DecimalField(max_digits=10, decimal_places=2)
-    discount = models.DecimalField(max_digits=5, decimal_places=2, default=0)  # percentage
-    shipping_fees = models.DecimalField(max_digits=10, decimal_places=2, default=0.00)
-    stock = models.PositiveIntegerField()
-    category = models.ForeignKey('Category', on_delete=models.CASCADE, related_name="products")
-    brand = models.ForeignKey('Brand', on_delete=models.CASCADE, related_name='products', null=True, blank=True)
-    image = models.ImageField(upload_to='products/', null=True, blank=True)
-    short_description = models.TextField(max_length=300, blank=True, null=True)
-    specifications = models.TextField(blank=True, null=True)
+from decimal import Decimal
+from datetime import timedelta
 
-    discount_duration_hours = models.PositiveIntegerField(default=0)
-    discount_start_time = models.DateTimeField(null=True, blank=True)
-    views = models.PositiveIntegerField(default=0)
-    slug = models.SlugField(unique=True, blank=True, null=True)
+from django.db import models
+from django.urls import reverse
+from django.utils import timezone
+
+
+class Product(models.Model):
+    # =========================================================
+    # BASIC INFORMATION
+    # =========================================================
+
+    name = models.CharField(
+        max_length=255
+    )
+
+    price = models.DecimalField(
+        max_digits=10,
+        decimal_places=2
+    )
+
+    discount = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        default=Decimal("0.00")
+    )
+
+    shipping_fees = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=Decimal("0.00")
+    )
+
+    stock = models.PositiveIntegerField(
+        default=0
+    )
+
+    category = models.ForeignKey(
+        "Category",
+        on_delete=models.CASCADE,
+        related_name="products"
+    )
+
+    brand = models.ForeignKey(
+        "Brand",
+        on_delete=models.CASCADE,
+        related_name="products",
+        null=True,
+        blank=True
+    )
+
+    # =========================================================
+    # PRODUCT IMAGE
+    # =========================================================
+
+    image = models.ImageField(
+        upload_to="products/",
+        null=True,
+        blank=True
+    )
+
+    # =========================================================
+    # PRODUCT DESCRIPTION
+    # =========================================================
+
+    short_description = models.TextField(
+        max_length=300,
+        blank=True,
+        null=True
+    )
+
+    detailed_description = models.TextField(
+        blank=True,
+        null=True
+    )
+
+    specifications = models.TextField(
+        blank=True,
+        null=True
+    )
+
+    # =========================================================
+    # SEO
+    # =========================================================
+
+    focus_keyword = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True
+    )
+
+    seo_title = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True
+    )
+
+    meta_description = models.TextField(
+        max_length=320,
+        blank=True,
+        null=True
+    )
+
+    seo_score = models.PositiveIntegerField(
+        default=0
+    )
+
+    seo_analysis = models.JSONField(
+        default=dict,
+        blank=True
+    )
+
+    # =========================================================
+    # DISCOUNT
+    # =========================================================
+
+    discount_duration_hours = models.PositiveIntegerField(
+        default=0
+    )
+
+    discount_start_time = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
+    # =========================================================
+    # PRODUCT STATISTICS
+    # =========================================================
+
+    views = models.PositiveIntegerField(
+        default=0
+    )
+
+    # =========================================================
+    # SLUG
+    # =========================================================
+
+    slug = models.SlugField(
+        unique=True,
+        blank=True,
+        null=True
+    )
+
+    # =========================================================
+    # AI MEDIA
+    # =========================================================
+
+    ai_image_prompt = models.TextField(
+        blank=True,
+        null=True
+    )
+
+    ai_video_prompt = models.TextField(
+        blank=True,
+        null=True
+    )
+
+    ai_video = models.FileField(
+        upload_to="products/videos/",
+        blank=True,
+        null=True
+    )
+
+    # =========================================================
+    # PROPERTIES
+    # =========================================================
+
     @property
     def is_out_of_stock(self):
         return self.stock <= 0
 
-    # -------------------------------
-    # Discount Calculations
-    # -------------------------------
     @property
     def discount_expiry(self):
-        if self.discount_start_time and self.discount_duration_hours:
-            return self.discount_start_time + timedelta(hours=self.discount_duration_hours)
+        if (
+            self.discount_start_time
+            and self.discount_duration_hours
+        ):
+            return (
+                self.discount_start_time
+                + timedelta(
+                    hours=self.discount_duration_hours
+                )
+            )
+
         return None
-    def get_absolute_url(self):
-        # We use 'pk' here because your path('products/<int:pk>/'...) 
-        # specifically looks for an integer Primary Key.
-        return reverse('product_detail', kwargs={'pk': self.pk})
 
     @property
     def is_discount_active(self):
-        """Returns True if discount is currently active."""
         expiry = self.discount_expiry
+
         if expiry:
             return timezone.now() < expiry
+
         return False
 
     @property
     def discounted_price(self):
-        """Calculates price after discount (Python-safe)."""
-        if self.discount and self.discount > 0 and self.is_discount_active:
-            return self.price * (Decimal('1.0') - (self.discount / Decimal('100')))
+        if (
+            self.discount
+            and self.discount > 0
+            and self.is_discount_active
+        ):
+            return self.price * (
+                Decimal("1.00")
+                - (
+                    self.discount
+                    / Decimal("100.00")
+                )
+            )
+
         return self.price
 
     @property
     def final_price(self):
         return self.discounted_price
 
+    # =========================================================
+    # SAVINGS
+    # =========================================================
+
     def savings(self):
-        return self.price - self.discounted_price if self.discounted_price < self.price else Decimal('0.00')
+        if self.discounted_price < self.price:
+            return (
+                self.price
+                - self.discounted_price
+            )
+
+        return Decimal("0.00")
+
+    # =========================================================
+    # DISCOUNT STATUS
+    # =========================================================
 
     def update_discount_status(self):
-        """Reset discount if expired."""
-        if self.discount_expiry and timezone.now() > self.discount_expiry:
-            self.discount = Decimal('0.00')
-            self.save()
+        expiry = self.discount_expiry
+
+        if expiry and timezone.now() > expiry:
+            self.discount = Decimal("0.00")
+            self.save(
+                update_fields=["discount"]
+            )
+
+    # =========================================================
+    # URL
+    # =========================================================
+
+    def get_absolute_url(self):
+        return reverse(
+            "product_detail",
+            kwargs={
+                "pk": self.pk
+            }
+        )
+
+    # =========================================================
+    # STRING REPRESENTATION
+    # =========================================================
 
     def __str__(self):
         return self.name
-
-
 # 4. PRODUCT IMAGES
 class ProductImage(models.Model):
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='images')
@@ -300,3 +495,334 @@ def create_or_save_user_profile(sender, instance, created, **kwargs):
         UserProfile.objects.get_or_create(user=instance)
     else:
         UserProfile.objects.get_or_create(user=instance)
+
+
+from django.db import models
+from django.utils import timezone
+from django.urls import reverse
+from django.utils.text import slugify
+
+
+class BlogCategory(models.Model):
+    name = models.CharField(max_length=150, unique=True)
+
+    slug = models.SlugField(
+        max_length=180,
+        unique=True,
+        blank=True
+    )
+
+    description = models.TextField(
+        blank=True,
+        null=True
+    )
+
+    meta_title = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True
+    )
+
+    meta_description = models.TextField(
+        max_length=320,
+        blank=True,
+        null=True
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    updated_at = models.DateTimeField(
+        auto_now=True
+    )
+
+    class Meta:
+        ordering = ["name"]
+        verbose_name = "Blog Category"
+        verbose_name_plural = "Blog Categories"
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.name)
+
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.name
+
+
+class BlogPost(models.Model):
+
+    STATUS_CHOICES = (
+        ("draft", "Draft"),
+        ("published", "Published"),
+    )
+
+    # =========================================================
+    # BASIC INFORMATION
+    # =========================================================
+
+    title = models.CharField(
+        max_length=255
+    )
+
+    slug = models.SlugField(
+        max_length=280,
+        unique=True,
+        blank=True
+    )
+
+    category = models.ForeignKey(
+        BlogCategory,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="posts"
+    )
+
+    excerpt = models.TextField(
+        max_length=500,
+        blank=True,
+        null=True
+    )
+
+    content = models.TextField()
+
+    author = models.ForeignKey(
+        "auth.User",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="blog_posts"
+    )
+
+    # =========================================================
+    # FEATURED IMAGE
+    # =========================================================
+
+    featured_image = models.ImageField(
+        upload_to="blog/featured/",
+        blank=True,
+        null=True
+    )
+
+    featured_image_alt = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True
+    )
+
+    featured_image_caption = models.CharField(
+        max_length=500,
+        blank=True,
+        null=True
+    )
+
+    # =========================================================
+    # SEO
+    # =========================================================
+
+    focus_keyword = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True
+    )
+
+    secondary_keywords = models.JSONField(
+        default=list,
+        blank=True
+    )
+
+    search_intent = models.CharField(
+        max_length=100,
+        blank=True,
+        null=True
+    )
+
+    seo_title = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True
+    )
+
+    meta_description = models.TextField(
+        max_length=320,
+        blank=True,
+        null=True
+    )
+
+    canonical_url = models.URLField(
+        blank=True,
+        null=True
+    )
+
+    # =========================================================
+    # SOCIAL SEO
+    # =========================================================
+
+    og_title = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True
+    )
+
+    og_description = models.TextField(
+        max_length=320,
+        blank=True,
+        null=True
+    )
+
+    twitter_title = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True
+    )
+
+    twitter_description = models.TextField(
+        max_length=320,
+        blank=True,
+        null=True
+    )
+
+    # =========================================================
+    # AI
+    # =========================================================
+
+    ai_prompt = models.TextField(
+        blank=True,
+        null=True
+    )
+
+    ai_generated = models.BooleanField(
+        default=False
+    )
+
+    ai_generation_data = models.JSONField(
+        default=dict,
+        blank=True
+    )
+
+    # =========================================================
+    # SEO ANALYSIS
+    # =========================================================
+
+    seo_score = models.PositiveIntegerField(
+        default=0
+    )
+
+    seo_analysis = models.JSONField(
+        default=dict,
+        blank=True
+    )
+
+    readability_score = models.PositiveIntegerField(
+        default=0
+    )
+
+    word_count = models.PositiveIntegerField(
+        default=0
+    )
+
+    # =========================================================
+    # PUBLISHING
+    # =========================================================
+
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default="draft"
+    )
+
+    published_at = models.DateTimeField(
+        blank=True,
+        null=True
+    )
+
+    scheduled_at = models.DateTimeField(
+        blank=True,
+        null=True
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    updated_at = models.DateTimeField(
+        auto_now=True
+    )
+
+    # =========================================================
+    # STATS
+    # =========================================================
+
+    views = models.PositiveIntegerField(
+        default=0
+    )
+
+    # =========================================================
+    # SEO METHODS
+    # =========================================================
+
+    def save(self, *args, **kwargs):
+
+        if not self.slug:
+            self.slug = slugify(self.title)
+
+        if self.status == "published" and not self.published_at:
+            self.published_at = timezone.now()
+
+        if self.content:
+            self.word_count = len(
+                self.content.split()
+            )
+
+        super().save(*args, **kwargs)
+
+    def get_absolute_url(self):
+        return reverse(
+            "blog_detail",
+            kwargs={"slug": self.slug}
+        )
+
+    def __str__(self):
+        return self.title
+
+
+class BlogImage(models.Model):
+
+    post = models.ForeignKey(
+        BlogPost,
+        on_delete=models.CASCADE,
+        related_name="images"
+    )
+
+    image = models.ImageField(
+        upload_to="blog/images/"
+    )
+
+    alt_text = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True
+    )
+
+    caption = models.CharField(
+        max_length=500,
+        blank=True,
+        null=True
+    )
+
+    position = models.PositiveIntegerField(
+        default=0
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    class Meta:
+        ordering = ["position", "id"]
+
+    def __str__(self):
+        return f"{self.post.title} - Image {self.position}"

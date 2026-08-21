@@ -1,0 +1,637 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Page Not Found | SmartComputersKe</title>
+
+    <meta name="robots" content="noindex, nofollow">
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        :root {
+            --primary: #ff6b35;
+            --primary-dark: #e8541c;
+            --primary-light: #fff3ed;
+
+            --blue: #2563eb;
+            --dark: #0f172a;
+            --text: #334155;
+            --muted: #64748b;
+
+            --border: #e2e8f0;
+            --background: #f8fafc;
+            --white: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            min-height: 100%;
+        }
+
+        body {
+            font-family:
+                Inter,
+                -apple-system,
+                BlinkMacSystemFont,
+                "Segoe UI",
+                Roboto,
+                Arial,
+                sans-serif;
+
+            background:
+                radial-gradient(
+                    circle at 50% 0%,
+                    rgba(255, 107, 53, 0.08),
+                    transparent 35%
+                ),
+                var(--background);
+
+            color: var(--dark);
+
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* =====================================================
+           HEADER
+        ===================================================== */
+
+        .error-header {
+            height: 72px;
+
+            background: rgba(255, 255, 255, 0.96);
+
+            border-bottom: 1px solid var(--border);
+
+            display: flex;
+            align-items: center;
+
+            padding: 0 6%;
+
+            position: relative;
+            z-index: 10;
+        }
+
+        .brand {
+            text-decoration: none;
+
+            display: inline-flex;
+            align-items: center;
+
+            gap: 10px;
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+
+            border-radius: 10px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background: var(--primary);
+            color: white;
+
+            font-size: 20px;
+
+            box-shadow:
+                0 5px 14px rgba(255, 107, 53, 0.25);
+        }
+
+        .brand-name {
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+
+            color: var(--dark);
+        }
+
+        .brand-name span {
+            color: var(--primary);
+        }
+
+
+        /* =====================================================
+           MAIN
+        ===================================================== */
+
+        .error-main {
+            flex: 1;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            padding: 60px 20px 80px;
+        }
+
+        .error-container {
+            width: 100%;
+            max-width: 760px;
+
+            text-align: center;
+        }
+
+
+        /* =====================================================
+           404 NUMBER
+        ===================================================== */
+
+        .error-code {
+            position: relative;
+
+            font-size: clamp(110px, 20vw, 220px);
+
+            line-height: 0.85;
+
+            font-weight: 900;
+
+            letter-spacing: -12px;
+
+            color: transparent;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    var(--primary),
+                    #ff9a6c
+                );
+
+            -webkit-background-clip: text;
+            background-clip: text;
+
+            margin-bottom: 28px;
+
+            user-select: none;
+        }
+
+        .error-code::after {
+            content: "";
+
+            position: absolute;
+
+            left: 50%;
+            bottom: -18px;
+
+            transform: translateX(-50%);
+
+            width: 110px;
+            height: 5px;
+
+            border-radius: 10px;
+
+            background: var(--primary);
+        }
+
+
+        /* =====================================================
+           ICON
+        ===================================================== */
+
+        .error-icon {
+            width: 72px;
+            height: 72px;
+
+            margin: 0 auto 22px;
+
+            border-radius: 20px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background: var(--primary-light);
+
+            color: var(--primary);
+
+            font-size: 34px;
+
+            border: 1px solid rgba(255, 107, 53, 0.16);
+
+            box-shadow:
+                0 10px 30px rgba(255, 107, 53, 0.08);
+        }
+
+
+        /* =====================================================
+           TEXT
+        ===================================================== */
+
+        .error-title {
+            font-size: clamp(25px, 4vw, 38px);
+
+            font-weight: 800;
+
+            letter-spacing: -0.8px;
+
+            color: var(--dark);
+
+            margin-bottom: 12px;
+        }
+
+        .error-description {
+            max-width: 560px;
+
+            margin: 0 auto;
+
+            color: var(--muted);
+
+            font-size: 15px;
+
+            line-height: 1.7;
+        }
+
+
+        /* =====================================================
+           ACTIONS
+        ===================================================== */
+
+        .error-actions {
+            display: flex;
+
+            justify-content: center;
+            align-items: center;
+
+            gap: 12px;
+
+            margin-top: 30px;
+
+            flex-wrap: wrap;
+        }
+
+        .error-btn {
+            min-height: 46px;
+
+            padding: 0 20px;
+
+            border-radius: 10px;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            gap: 8px;
+
+            text-decoration: none;
+
+            font-size: 14px;
+            font-weight: 700;
+
+            transition:
+                transform 0.2s ease,
+                box-shadow 0.2s ease,
+                background 0.2s ease;
+        }
+
+        .error-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+
+            box-shadow:
+                0 8px 20px rgba(255, 107, 53, 0.20);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+
+            box-shadow:
+                0 12px 25px rgba(255, 107, 53, 0.28);
+        }
+
+        .btn-secondary {
+            background: white;
+
+            color: var(--dark);
+
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: #cbd5e1;
+
+            background: #f8fafc;
+        }
+
+
+        /* =====================================================
+           QUICK LINKS
+        ===================================================== */
+
+        .quick-links {
+            margin-top: 46px;
+
+            padding-top: 25px;
+
+            border-top: 1px solid var(--border);
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+
+            gap: 22px;
+
+            flex-wrap: wrap;
+        }
+
+        .quick-links a {
+            color: var(--muted);
+
+            text-decoration: none;
+
+            font-size: 13px;
+
+            display: inline-flex;
+            align-items: center;
+
+            gap: 6px;
+
+            transition: color 0.2s ease;
+        }
+
+        .quick-links a:hover {
+            color: var(--primary);
+        }
+
+        .quick-links i {
+            font-size: 15px;
+        }
+
+
+        /* =====================================================
+           FOOTER
+        ===================================================== */
+
+        .error-footer {
+            padding: 18px 20px;
+
+            text-align: center;
+
+            border-top: 1px solid var(--border);
+
+            background: white;
+
+            color: var(--muted);
+
+            font-size: 12px;
+        }
+
+        .error-footer strong {
+            color: var(--dark);
+        }
+
+
+        /* =====================================================
+           MOBILE
+        ===================================================== */
+
+        @media (max-width: 600px) {
+
+            .error-header {
+                height: 64px;
+                padding: 0 18px;
+            }
+
+            .brand-icon {
+                width: 36px;
+                height: 36px;
+                font-size: 18px;
+            }
+
+            .brand-name {
+                font-size: 17px;
+            }
+
+            .error-main {
+                padding:
+                    45px
+                    18px
+                    60px;
+            }
+
+            .error-code {
+                font-size: 125px;
+
+                letter-spacing: -8px;
+
+                margin-bottom: 25px;
+            }
+
+            .error-icon {
+                width: 64px;
+                height: 64px;
+
+                font-size: 29px;
+
+                border-radius: 17px;
+            }
+
+            .error-title {
+                font-size: 26px;
+            }
+
+            .error-description {
+                font-size: 14px;
+            }
+
+            .error-actions {
+                flex-direction: column;
+
+                width: 100%;
+            }
+
+            .error-btn {
+                width: 100%;
+                max-width: 320px;
+            }
+
+            .quick-links {
+                gap: 16px;
+            }
+        }
+
+
+        /* =====================================================
+           SMALL PHONES
+        ===================================================== */
+
+        @media (max-width: 380px) {
+
+            .error-code {
+                font-size: 105px;
+            }
+
+            .error-title {
+                font-size: 23px;
+            }
+
+            .quick-links {
+                flex-direction: column;
+                gap: 12px;
+            }
+        }
+
+
+        /* =====================================================
+           ACCESSIBILITY
+        ===================================================== */
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                transition: none !important;
+                animation: none !important;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- =====================================================
+         HEADER
+    ===================================================== -->
+
+    <header class="error-header">
+
+        <a href="{% url 'index' %}" class="brand">
+
+            <span class="brand-icon">
+                <i class="bi bi-laptop"></i>
+            </span>
+
+            <span class="brand-name">
+                Smart<span>ComputersKe</span>
+            </span>
+
+        </a>
+
+    </header>
+
+
+    <!-- =====================================================
+         MAIN ERROR CONTENT
+    ===================================================== -->
+
+    <main class="error-main">
+
+        <div class="error-container">
+
+            <div class="error-code">
+                404
+            </div>
+
+            <div class="error-icon">
+                <i class="bi bi-search"></i>
+            </div>
+
+            <h1 class="error-title">
+                Page Not Found
+            </h1>
+
+            <p class="error-description">
+                Sorry, the page you're looking for doesn't exist,
+                may have been moved, or the URL you entered is incorrect.
+                Don't worry — you can continue shopping from our main store.
+            </p>
+
+
+            <!-- =================================================
+                 BUTTONS
+            ================================================= -->
+
+            <div class="error-actions">
+
+                <a href="{% url 'index' %}"
+                   class="error-btn btn-primary">
+
+                    <i class="bi bi-house-door-fill"></i>
+
+                    Back to Home
+
+                </a>
+
+
+                <a href="{% url 'products' %}"
+                   class="error-btn btn-secondary">
+
+                    <i class="bi bi-grid"></i>
+
+                    Browse Products
+
+                </a>
+
+            </div>
+
+
+            <!-- =================================================
+                 QUICK LINKS
+            ================================================= -->
+
+            <div class="quick-links">
+
+                <a href="{% url 'blog' %}">
+                    <i class="bi bi-newspaper"></i>
+                    Blog
+                </a>
+
+                <a href="{% url 'about' %}">
+                    <i class="bi bi-info-circle"></i>
+                    About Us
+                </a>
+
+                <a href="{% url 'index' %}#FAQ">
+                    <i class="bi bi-question-circle"></i>
+                    FAQs
+                </a>
+
+                <a href="{% url 'index' %}#contacts">
+                    <i class="bi bi-envelope"></i>
+                    Contact
+                </a>
+
+            </div>
+
+        </div>
+
+    </main>
+
+
+    <!-- =====================================================
+         FOOTER
+    ===================================================== -->
+
+    <footer class="error-footer">
+
+        © {% now "Y" %}
+        <strong>SmartComputersKe</strong>.
+        All rights reserved.
+
+    </footer>
+
+
+</body>
+</html>

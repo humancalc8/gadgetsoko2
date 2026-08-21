@@ -1,0 +1,221 @@
+{% extends "baseadmin.html" %}
+{% load static %}
+
+{% block title %}
+Blog Management
+{% endblock %}
+
+{% block page_title %}
+Blog Management
+{% endblock %}
+
+
+{% block content %}
+
+<div class="dashboard-page">
+
+
+    <div class="page-header">
+
+        <div>
+
+            <h1>
+                Blog Articles
+            </h1>
+
+            <p>
+                Create and manage SEO-optimized articles.
+            </p>
+
+        </div>
+
+
+        <a
+            href="{% url 'dashboard_add_blog' %}"
+            class="btn btn-primary"
+        >
+
+            <i class="fas fa-wand-magic-sparkles"></i>
+
+            AI Create Article
+
+        </a>
+
+    </div>
+
+
+
+    <div class="blog-admin-table">
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>
+                        Article
+                    </th>
+
+                    <th>
+                        Focus Keyword
+                    </th>
+
+                    <th>
+                        SEO Score
+                    </th>
+
+                    <th>
+                        Status
+                    </th>
+
+                    <th>
+                        Updated
+                    </th>
+
+                    <th>
+                        Actions
+                    </th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+                {% for post in posts %}
+
+                <tr>
+
+                    <td>
+
+                        <div class="admin-blog-title">
+
+                            {% if post.featured_image %}
+
+                            <img
+                                src="{{ post.featured_image.url }}"
+                                alt="{{ post.title }}"
+                            >
+
+                            {% endif %}
+
+                            <div>
+
+                                <strong>
+                                    {{ post.title }}
+                                </strong>
+
+                                <small>
+                                    /blog/{{ post.slug }}/
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                    </td>
+
+
+                    <td>
+                        {{ post.focus_keyword|default:"—" }}
+                    </td>
+
+
+                    <td>
+
+                        <span class="seo-score">
+
+                            {{ post.seo_score }}/100
+
+                        </span>
+
+                    </td>
+
+
+                    <td>
+
+                        {% if post.is_published %}
+
+                        <span class="status published">
+                            Published
+                        </span>
+
+                        {% else %}
+
+                        <span class="status draft">
+                            Draft
+                        </span>
+
+                        {% endif %}
+
+                    </td>
+
+
+                    <td>
+                        {{ post.updated_at|date:"M d, Y" }}
+                    </td>
+
+
+                    <td>
+
+                        <div class="action-buttons">
+
+                            <a
+                                href="{% url 'dashboard_blog_edit' post.pk %}"
+                                title="Edit"
+                            >
+                                <i class="fas fa-edit"></i>
+                            </a>
+
+
+                            <a
+                                href="{% url 'blog_detail' post.slug %}"
+                                target="_blank"
+                                title="View"
+                            >
+                                <i class="fas fa-external-link-alt"></i>
+                            </a>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+
+                    <td colspan="6">
+
+                        <div class="empty-state">
+
+                            <i class="fas fa-newspaper"></i>
+
+                            <h3>
+                                No articles yet
+                            </h3>
+
+                            <p>
+                                Create your first SEO article using AI.
+                            </p>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

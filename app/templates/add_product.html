@@ -1,194 +1,4455 @@
 {% extends "baseadmin.html" %}
+{% load static %}
 
-{% block title %}Add Product | Gadget Soko Admin{% endblock %}
-{% block header %}Add Product{% endblock %}
+{% block title %}Add Product{% endblock %}
 
 {% block content %}
-{% load static %}
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    
-    <style>
-        :root { --soko-orange: #ee4d2d; --soko-black: #1a1a1a; }
-        body { font-family: 'Inter', sans-serif; background: #f9f9f9; padding: 10px; }
-        
-        form { 
-            max-width: 700px; 
-            background: #fff; 
-            padding: 20px; 
-            border-radius: 8px; 
-            box-shadow: 0 10px 30px rgba(0,0,0,0.05); 
-            margin: 20px auto; 
-        }
 
-        /* Responsive Grid Logic */
-        .form-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-        }
+<style>
 
-        @media (max-width: 600px) {
-            .form-grid {
-                grid-template-columns: 1fr; /* Stacks on mobile */
-            }
-            form { padding: 15px; }
-        }
+/* =========================================================
+   ROOT
+========================================================= */
 
-        label { font-weight: 800; text-transform: uppercase; font-size: 11px; display: block; margin-top: 15px; color: var(--soko-black); }
-        input, select, textarea { width: 100%; padding: 12px; margin-top: 5px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; font-size: 14px; }
-        
-        .upload-container { 
-            border: 2px dashed #ccc; padding: 20px; text-align: center; 
-            margin-top: 10px; cursor: pointer; transition: 0.3s; border-radius: 8px;
-        }
-        .upload-container:hover { border-color: var(--soko-orange); background: #fff8f7; }
-        
-        #image-preview-grid { 
-            display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); 
-            gap: 10px; margin-top: 15px; 
-        }
+:root {
+    --accent: #ff6b35;
+    --accent-dark: #e8541c;
 
-        .preview-wrapper { position: relative; width: 70px; height: 70px; }
-        .preview-img { width: 100%; height: 100%; object-fit: cover; border-radius: 4px; border: 1px solid #eee; }
-        .remove-btn {
-            position: absolute; top: -5px; right: -5px;
-            background: #ff4444; color: white; border-radius: 50%;
-            width: 18px; height: 18px; font-size: 10px; line-height: 18px;
-            text-align: center; cursor: pointer; font-weight: bold;
-        }
+    --blue: #2563eb;
+    --blue-dark: #1d4ed8;
 
-        .btn { 
-            background: var(--soko-orange); color: white; border: none; 
-            padding: 16px; width: 100%; font-weight: 800; margin-top: 25px; 
-            cursor: pointer; text-transform: uppercase; letter-spacing: 1px; border-radius: 4px;
-        }
+    --green: #16a34a;
+    --amber: #f59e0b;
+    --red: #dc2626;
 
-        .section-title {
-            border-left: 4px solid var(--soko-orange);
-            padding-left: 10px;
-            margin: 25px 0 10px 0;
-            font-size: 14px;
-            font-weight: 900;
-            color: var(--soko-black);
-        }
-    </style>
+    --ink: #0f172a;
+    --muted: #64748b;
+    --line: #e2e8f0;
 
-<form method="POST" enctype="multipart/form-data" id="productForm">
-    {% csrf_token %}
+    --surface: #ffffff;
+    --surface-soft: #f8fafc;
+}
 
-    <h2 style="text-align: center; font-weight: 900; text-transform: uppercase; margin-bottom: 20px;">New Product Entry</h2>
 
-    <label>Product Name</label>
-    <input type="text" name="name" placeholder="e.g. Samsung Galaxy S24" required>
+/* =========================================================
+   PAGE
+========================================================= */
 
-    <label>Short Description (Bold Highlight)</label>
-    <input type="text" name="short_description" placeholder="e.g. 12GB RAM | 512GB SSD | 5000mAh Battery" maxlength="200" required>
+* {
+    box-sizing: border-box;
+}
 
-    <div class="form-grid">
+.page {
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 20px 20px 90px;
+    color: var(--ink);
+}
+
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.page-header h1 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+}
+
+.page-header p {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+
+/* =========================================================
+   STATUS
+========================================================= */
+
+.status-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+
+    padding: 12px 16px;
+    margin-bottom: 16px;
+}
+
+.status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #94a3b8;
+    flex-shrink: 0;
+}
+
+.status-dot.loading {
+    background: var(--amber);
+    animation: pulse 1s infinite;
+}
+
+.status-dot.success {
+    background: var(--green);
+}
+
+.status-dot.error {
+    background: var(--red);
+}
+
+.status-text {
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
+}
+
+@keyframes pulse {
+    50% {
+        opacity: .4;
+    }
+}
+
+
+/* =========================================================
+   ALERTS
+========================================================= */
+
+.alert {
+    display: none;
+    padding: 13px 16px;
+    border-radius: 10px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.alert.show {
+    display: block;
+}
+
+.alert-success {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+}
+
+.alert-error {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fca5a5;
+}
+
+.alert-info {
+    background: #dbeafe;
+    color: #1e40af;
+    border: 1px solid #93c5fd;
+}
+
+
+/* =========================================================
+   LAYOUT
+========================================================= */
+
+.product-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 22px;
+    align-items: start;
+}
+
+.main-column {
+    min-width: 0;
+}
+
+.side-column {
+    position: sticky;
+    top: 20px;
+}
+
+
+/* =========================================================
+   CARDS
+========================================================= */
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 18px;
+
+    box-shadow:
+        0 2px 8px rgba(15, 23, 42, .04);
+}
+
+.card-body {
+    padding: 20px;
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 16px 20px;
+
+    border-bottom: 1px solid var(--line);
+}
+
+.section-title .bar {
+    width: 4px;
+    height: 18px;
+    border-radius: 2px;
+    background: var(--accent);
+    flex-shrink: 0;
+}
+
+.section-title h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--ink);
+}
+
+.section-title i {
+    color: var(--accent);
+    margin-right: 4px;
+}
+
+
+/* =========================================================
+   AI PROMPT
+========================================================= */
+
+.ai-prompt-wrapper {
+    width: 100%;
+    margin-bottom: 22px;
+}
+
+.ai-prompt-label {
+    display: block;
+    font-size: 14px;
+    font-weight: 800;
+    margin-bottom: 8px;
+    color: #1e293b;
+}
+
+.ai-prompt-box {
+    position: relative;
+    width: 100%;
+
+    border: 1px solid #d8dee8;
+    border-radius: 14px;
+
+    background: #fff;
+    overflow: hidden;
+
+    transition:
+        border-color .2s ease,
+        box-shadow .2s ease;
+}
+
+.ai-prompt-box:focus-within {
+    border-color: var(--blue);
+
+    box-shadow:
+        0 0 0 3px rgba(37, 99, 235, .10);
+}
+
+.ai-prompt-box textarea {
+    display: block;
+
+    width: 100%;
+    min-height: 180px;
+
+    resize: vertical;
+
+    border: 0;
+    outline: none;
+
+    padding: 17px;
+
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.65;
+
+    color: #1f2937;
+    background: transparent;
+}
+
+.ai-prompt-box textarea::placeholder {
+    color: #9ca3af;
+}
+
+
+/* =========================================================
+   AI ACTION BAR
+========================================================= */
+
+.ai-prompt-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    padding: 10px 12px;
+
+    border-top: 1px solid #eef1f5;
+    background: #fafbfc;
+}
+
+.ai-prompt-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+
+/* =========================================================
+   VOICE BUTTON
+========================================================= */
+
+.voice-dictation-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    min-height: 40px;
+
+    border: 1px solid #d7dce5;
+    background: #fff;
+
+    color: #374151;
+
+    padding: 8px 14px;
+
+    border-radius: 9px;
+
+    cursor: pointer;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    transition:
+        border-color .2s ease,
+        background .2s ease,
+        color .2s ease,
+        box-shadow .2s ease,
+        transform .15s ease;
+}
+
+.voice-dictation-btn:hover:not(:disabled) {
+    border-color: var(--blue);
+    color: var(--blue);
+    background: #f8fbff;
+    transform: translateY(-1px);
+}
+
+.voice-dictation-btn:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.voice-dictation-btn i {
+    font-size: 14px;
+}
+
+
+/* LISTENING */
+
+.voice-dictation-btn.listening {
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff;
+
+    animation: microphonePulse 1.3s infinite;
+}
+
+@keyframes microphonePulse {
+
+    0% {
+        box-shadow:
+            0 0 0 0 rgba(220, 38, 38, .35);
+    }
+
+    70% {
+        box-shadow:
+            0 0 0 8px rgba(220, 38, 38, 0);
+    }
+
+    100% {
+        box-shadow:
+            0 0 0 0 rgba(220, 38, 38, 0);
+    }
+
+}
+
+
+/* =========================================================
+   VOICE STATUS
+========================================================= */
+
+.voice-status {
+    font-size: 12px;
+    color: #6b7280;
+}
+
+.voice-status.listening {
+    color: var(--red);
+    font-weight: 700;
+}
+
+.voice-status.success {
+    color: var(--green);
+    font-weight: 600;
+}
+
+.voice-status.error {
+    color: var(--red);
+    font-weight: 600;
+}
+
+
+/* =========================================================
+   CHARACTER COUNT
+========================================================= */
+
+.prompt-character-count {
+    font-size: 12px;
+    color: #9ca3af;
+    white-space: nowrap;
+}
+
+
+/* =========================================================
+   GENERATE AI BUTTON
+========================================================= */
+
+.generate-ai-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    min-height: 40px;
+    min-width: 190px;
+
+    border: none;
+    border-radius: 9px;
+
+    padding: 9px 17px;
+
+    background: var(--blue);
+    color: #fff;
+
+    font-size: 13px;
+    font-weight: 800;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 2px 5px rgba(37, 99, 235, .18);
+
+    transition:
+        background .2s ease,
+        transform .15s ease,
+        box-shadow .2s ease;
+}
+
+.generate-ai-btn:hover:not(:disabled) {
+    background: var(--blue-dark);
+
+    transform: translateY(-1px);
+
+    box-shadow:
+        0 5px 12px rgba(37, 99, 235, .20);
+}
+
+.generate-ai-btn:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.generate-ai-btn:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+}
+
+
+/* =========================================================
+   PROMPT HELP
+========================================================= */
+
+.ai-prompt-help {
+    display: block;
+
+    margin-top: 7px;
+
+    color: #6b7280;
+
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+
+/* =========================================================
+   FORM
+========================================================= */
+
+.form-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 16px;
+}
+
+.form-group.full {
+    grid-column: 1 / -1;
+}
+
+.form-group label {
+    display: block;
+
+    margin-bottom: 6px;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    color: #334155;
+}
+
+.required {
+    color: var(--red);
+}
+
+.hint {
+    display: block;
+
+    margin-top: 6px;
+
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+
+    width: 100%;
+
+    padding: 11px 12px;
+
+    border: 1px solid #cbd5e1;
+
+    border-radius: 9px;
+
+    background: #fff;
+
+    color: var(--ink);
+
+    font: inherit;
+
+    outline: none;
+
+    transition:
+        border-color .15s,
+        box-shadow .15s;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+
+    border-color: var(--accent);
+
+    box-shadow:
+        0 0 0 3px rgba(255, 107, 53, .12);
+}
+
+
+/* =========================================================
+   EDITOR
+========================================================= */
+
+.editor {
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    overflow: hidden;
+}
+
+.editor-toolbar {
+
+    display: flex;
+    align-items: center;
+    gap: 4px;
+
+    padding: 7px 9px;
+
+    background: #f8fafc;
+
+    border-bottom: 1px solid var(--line);
+}
+
+.editor-toolbar select {
+
+    width: auto;
+
+    padding: 5px 8px;
+
+    font-size: 12px;
+
+    border-radius: 6px;
+}
+
+.editor-toolbar button {
+
+    width: 28px;
+    height: 28px;
+
+    border: none;
+
+    background: transparent;
+
+    border-radius: 6px;
+
+    color: #475569;
+
+    cursor: pointer;
+
+    font-size: 13px;
+}
+
+.editor-toolbar button:hover {
+    background: #e2e8f0;
+}
+
+.editor-body[contenteditable="true"] {
+
+    min-height: 110px;
+
+    padding: 14px;
+
+    outline: none;
+
+    font-size: 14px;
+
+    line-height: 1.55;
+}
+
+.editor-body h2 {
+    font-size: 16px;
+    margin: 4px 0 8px;
+}
+
+.editor-body h3 {
+    font-size: 14px;
+    margin: 10px 0 4px;
+}
+
+.editor-body ul {
+    margin: 6px 0 6px 18px;
+}
+
+
+/* =========================================================
+   SPECIFICATIONS
+========================================================= */
+
+.spec-box {
+
+    display: grid;
+
+    grid-template-columns:
+        1fr 34px;
+
+    gap: 8px;
+}
+
+.spec-code {
+
+    width: 100%;
+
+    min-height: 130px;
+
+    padding: 12px;
+
+    border: 1px solid #cbd5e1;
+
+    border-radius: 9px;
+
+    font-family:
+        "SFMono-Regular",
+        Consolas,
+        Menlo,
+        monospace;
+
+    font-size: 12.5px;
+    line-height: 1.5;
+
+    color: #334155;
+
+    background: #f8fafc;
+
+    resize: vertical;
+
+    outline: none;
+}
+
+.spec-controls {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 6px;
+}
+
+.spec-controls button {
+
+    width: 34px;
+    height: 34px;
+
+    border: 1px solid var(--line);
+
+    background: #fff;
+
+    border-radius: 8px;
+
+    color: #64748b;
+
+    cursor: pointer;
+}
+
+.spec-controls button:hover {
+    background: #f1f5f9;
+}
+
+.spec-controls .edit-btn {
+    margin-top: auto;
+}
+
+
+/* =========================================================
+   DROPZONE
+========================================================= */
+
+.dropzone {
+
+    border: 2px dashed #cbd5e1;
+
+    border-radius: 12px;
+
+    padding: 40px 20px;
+
+    text-align: center;
+
+    color: var(--muted);
+
+    cursor: pointer;
+
+    transition:
+        border-color .15s,
+        background .15s;
+}
+
+.dropzone:hover {
+
+    border-color: var(--accent);
+
+    background: #fff7f3;
+}
+
+.dropzone i {
+
+    font-size: 22px;
+
+    color: #94a3b8;
+
+    margin-bottom: 8px;
+
+    display: block;
+}
+
+.dropzone .small {
+
+    font-size: 12px;
+
+    margin-top: 4px;
+
+    color: #94a3b8;
+}
+
+#product-images {
+    display: none;
+}
+
+
+/* =========================================================
+   CATEGORY
+========================================================= */
+
+.new-category-row {
+    margin-top: 12px;
+}
+
+
+/* =========================================================
+   PUBLISH
+========================================================= */
+
+.publish-btn {
+
+    width: 100%;
+
+    padding: 16px;
+
+    border: none;
+
+    border-radius: 12px;
+
+    background: var(--accent);
+
+    color: #fff;
+
+    font-size: 15px;
+
+    font-weight: 800;
+
+    cursor: pointer;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 10px;
+
+    transition:
+        background .15s,
+        transform .15s;
+}
+
+.publish-btn:hover:not(:disabled) {
+
+    background: var(--accent-dark);
+
+    transform: translateY(-1px);
+}
+
+.publish-btn:disabled {
+
+    opacity: .55;
+
+    cursor: not-allowed;
+
+    transform: none;
+}
+
+.publish-hint {
+
+    text-align: center;
+
+    font-size: 12px;
+
+    color: var(--muted);
+
+    margin-top: 8px;
+}
+
+
+/* =========================================================
+   SEO
+========================================================= */
+
+.seo-card .card-body {
+    padding: 20px;
+}
+
+.seo-gauge-wrap {
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    padding-bottom: 16px;
+}
+
+.seo-gauge {
+
+    width: 118px;
+    height: 118px;
+
+    border-radius: 50%;
+
+    background:
+        conic-gradient(
+            #e2e8f0 0deg,
+            #e2e8f0 360deg
+        );
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    position: relative;
+}
+
+.seo-gauge::before {
+
+    content: "";
+
+    position: absolute;
+
+    inset: 10px;
+
+    border-radius: 50%;
+
+    background: #fff;
+}
+
+.seo-gauge-score {
+
+    position: relative;
+
+    font-size: 30px;
+
+    font-weight: 800;
+
+    color: var(--ink);
+}
+
+.seo-gauge-label {
+
+    margin-top: 10px;
+
+    font-size: 13px;
+
+    font-weight: 700;
+
+    text-align: center;
+}
+
+.seo-breakdown {
+
+    display: flex;
+
+    flex-direction: column;
+
+    max-height: 340px;
+
+    overflow-y: auto;
+}
+
+.seo-row {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 10px;
+
+    padding: 9px 0;
+
+    border-bottom: 1px solid #f1f5f9;
+
+    font-size: 12.5px;
+}
+
+.seo-row:last-child {
+    border-bottom: none;
+}
+
+.seo-row-label {
+
+    color: #334155;
+
+    font-weight: 600;
+}
+
+.seo-row-right {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+}
+
+.seo-row-score {
+
+    font-size: 11px;
+
+    font-weight: 700;
+
+    color: var(--muted);
+
+    min-width: 34px;
+
+    text-align: right;
+}
+
+.seo-bar-track {
+
+    width: 40px;
+
+    height: 6px;
+
+    border-radius: 4px;
+
+    background: #eef2f7;
+
+    overflow: hidden;
+}
+
+.seo-bar-fill {
+
+    height: 100%;
+
+    border-radius: 4px;
+}
+
+.seo-tip {
+
+    margin-top: 14px;
+
+    padding: 12px 13px;
+
+    border-radius: 10px;
+
+    background: #fff7ed;
+
+    border: 1px solid #fed7aa;
+
+    font-size: 12px;
+
+    color: #9a3412;
+
+    line-height: 1.5;
+}
+
+.seo-tip strong {
+
+    display: block;
+
+    margin-bottom: 3px;
+
+    color: #7c2d12;
+}
+
+.btn-analyze {
+
+    width: 100%;
+
+    margin-top: 14px;
+
+    padding: 11px;
+
+    border-radius: 9px;
+
+    border: 1px solid var(--line);
+
+    background: #f8fafc;
+
+    color: #334155;
+
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+.btn-analyze:hover {
+    background: #eef2f7;
+}
+
+.btn-analyze:disabled {
+
+    opacity: .6;
+
+    cursor: not-allowed;
+}
+
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 1100px) {
+
+    .product-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .side-column {
+        position: static;
+    }
+}
+
+
+@media (max-width: 700px) {
+
+    .page {
+        padding:
+            12px 10px 60px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .form-group.full {
+        grid-column: auto;
+    }
+
+    .spec-box {
+        grid-template-columns: 1fr;
+    }
+
+    .spec-controls {
+        flex-direction: row;
+    }
+
+    .spec-controls .edit-btn {
+        margin-top: 0;
+    }
+
+    .ai-prompt-actions {
+
+        align-items: stretch;
+
+        flex-direction: column;
+    }
+
+    .ai-prompt-left {
+
+        width: 100%;
+
+        flex-wrap: wrap;
+    }
+
+    .generate-ai-btn {
+
+        width: 100%;
+    }
+
+    .voice-dictation-btn {
+        flex: 0 0 auto;
+    }
+
+    .prompt-character-count {
+        align-self: flex-end;
+    }
+}
+
+</style>
+
+
+<div class="page">
+
+    <!-- =====================================================
+         HEADER
+    ====================================================== -->
+
+    <div class="page-header">
+
         <div>
-            <label>Brand</label>
-            <select name="brand" required>
-                <option value="">Select Brand</option>
-                {% for brand in brands %}
-                    <option value="{{ brand.id }}">{{ brand.name }}</option>
-                {% endfor %}
-            </select>
+
+            <h1>
+                <i class="fas fa-box-open"></i>
+                Add Product
+            </h1>
+
+            <p>
+                Type product information manually or use AI voice dictation
+                to generate the product automatically.
+            </p>
+
         </div>
-        <div>
-            <label>Stock Quantity</label>
-            <input type="number" name="stock" required>
-        </div>
+
     </div>
 
-    <div class="section-title">PRICING & SHIPPING</div>
-    
-    <div class="form-grid">
-        <div>
-            <label>Base Price (KES)</label>
-            <input type="number" name="price" required step="0.01">
-        </div>
-        <div>
-            <label>Shipping Fee (KES)</label>
-            <input type="number" name="shipping_fee" value="0" step="0.01">
-        </div>
+
+    <!-- =====================================================
+         STATUS
+    ====================================================== -->
+
+    <div class="status-bar">
+
+        <span
+            id="status-dot"
+            class="status-dot"
+        ></span>
+
+        <span
+            id="status-text"
+            class="status-text"
+        >
+            Ready to create a product.
+        </span>
+
     </div>
 
-    <div class="section-title">FLASH SALE SETTINGS</div>
-    
-    <div class="form-grid">
-        <div>
-            <label>Discount (%)</label>
-            <input type="number" name="discount" value="0" step="0.01" placeholder="e.g. 10">
+
+    <!-- =====================================================
+         GLOBAL ALERT
+    ====================================================== -->
+
+    <div
+        id="global-alert"
+        class="alert"
+    ></div>
+
+
+    <div class="product-layout">
+
+
+        <!-- =================================================
+             MAIN COLUMN
+        ================================================= -->
+
+        <div class="main-column">
+
+
+            <form
+                id="product-form"
+                method="POST"
+                enctype="multipart/form-data"
+            >
+
+                {% csrf_token %}
+
+                <input
+                    type="hidden"
+                    id="saved-product-id"
+                    name="product_id"
+                    value=""
+                >
+
+
+                <!-- ==========================================
+                     AI PROMPT
+                =========================================== -->
+
+                <div class="ai-prompt-wrapper">
+
+                    <label
+                        for="aiPrompt"
+                        class="ai-prompt-label"
+                    >
+                        <i class="fas fa-wand-magic-sparkles"></i>
+                        Product Information
+                    </label>
+
+
+                    <div class="ai-prompt-box">
+
+                        <textarea
+                            id="aiPrompt"
+                            name="prompt"
+                            rows="8"
+                            maxlength="7000"
+                            spellcheck="true"
+                            autocomplete="off"
+                            placeholder="Enter product information here...
+
+Example:
+
+HP EliteBook 840 G8 laptop, Intel Core i5 processor,
+16GB RAM, 512GB SSD, 14-inch display, refurbished,
+available in Kenya. Include charger. Good condition.
+
+You can type this information or click Dictate and speak."
+                        ></textarea>
+
+
+                        <!-- ==================================
+                             AI ACTION BAR
+                        =================================== -->
+
+                        <div class="ai-prompt-actions">
+
+
+                            <div class="ai-prompt-left">
+
+
+                                <!-- MICROPHONE -->
+
+                                <button
+                                    type="button"
+                                    id="voiceDictationBtn"
+                                    class="voice-dictation-btn"
+                                    title="Start voice dictation"
+                                    aria-label="Start voice dictation"
+                                >
+
+                                    <i
+                                        id="voiceDictationIcon"
+                                        class="fas fa-microphone"
+                                    ></i>
+
+                                    <span
+                                        id="voiceDictationText"
+                                    >
+                                        Dictate
+                                    </span>
+
+                                </button>
+
+
+                                <!-- VOICE STATUS -->
+
+                                <span
+                                    id="voiceStatus"
+                                    class="voice-status"
+                                    aria-live="polite"
+                                ></span>
+
+
+                            </div>
+
+
+                            <!-- CHARACTER COUNT -->
+
+                            <span
+                                id="promptCharacterCount"
+                                class="prompt-character-count"
+                            >
+                                0 / 7000
+                            </span>
+
+
+                            <!-- GENERATE BUTTON -->
+
+                            <button
+                                type="button"
+                                id="generate-ai-btn"
+                                class="generate-ai-btn"
+                            >
+
+                                <i class="fas fa-wand-magic-sparkles"></i>
+
+                                <span>
+                                    Generate Product
+                                </span>
+
+                            </button>
+
+
+                        </div>
+
+                    </div>
+
+
+                    <small class="ai-prompt-help">
+
+                        <i class="fas fa-circle-info"></i>
+
+                        Type manually or click
+                        <strong>Dictate</strong>
+                        and speak. Your speech will be converted to text,
+                        which you can edit before clicking
+                        <strong>Generate Product</strong>.
+
+                    </small>
+
+                </div>
+
+
+                <!-- =================================================
+                     BASIC INFORMATION
+                ================================================== -->
+
+                <div class="card">
+
+                    <div class="section-title">
+
+                        <span class="bar"></span>
+
+                        <h2>
+                            <i class="fas fa-info-circle"></i>
+                            Basic Information
+                        </h2>
+
+                    </div>
+
+
+                    <div class="card-body">
+
+                        <div class="form-grid">
+
+
+                            <div class="form-group full">
+
+                                <label for="name">
+
+                                    Product Name
+
+                                    <span class="required">*</span>
+
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="name"
+                                    name="name"
+                                    required
+                                    placeholder="Product name"
+                                >
+
+                            </div>
+
+
+                            <div class="form-group">
+
+                                <label for="brand">
+
+                                    Brand
+
+                                    <span class="required">*</span>
+
+                                </label>
+
+                                <select
+                                    id="brand"
+                                    name="brand"
+                                    required
+                                >
+
+                                    <option value="">
+                                        Select Brand
+                                    </option>
+
+                                    {% for brand in brands %}
+
+                                        <option value="{{ brand.pk }}">
+                                            {{ brand.name }}
+                                        </option>
+
+                                    {% endfor %}
+
+                                </select>
+
+                            </div>
+
+
+                            <div class="form-group">
+
+                                <label for="stock">
+
+                                    Stock Quantity
+
+                                    <span class="required">*</span>
+
+                                </label>
+
+                                <input
+                                    type="number"
+                                    id="stock"
+                                    name="stock"
+                                    min="0"
+                                    value="0"
+                                    required
+                                >
+
+                            </div>
+
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================================
+                     DESCRIPTIONS
+                ================================================== -->
+
+                <div class="card">
+
+                    <div class="section-title">
+
+                        <span class="bar"></span>
+
+                        <h2>
+                            <i class="fas fa-align-left"></i>
+                            Product Descriptions
+                        </h2>
+
+                    </div>
+
+
+                    <div class="card-body">
+
+
+                        <!-- SHORT DESCRIPTION -->
+
+                        <div class="form-group full">
+
+                            <label for="short_description">
+
+                                Short Description
+
+                                <span class="required">*</span>
+
+                            </label>
+
+
+                            <div class="editor">
+
+                                <div class="editor-toolbar">
+
+                                    <button
+                                        type="button"
+                                        data-cmd="bold"
+                                        title="Bold"
+                                    >
+                                        <i class="fas fa-bold"></i>
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        data-cmd="italic"
+                                        title="Italic"
+                                    >
+                                        <i class="fas fa-italic"></i>
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        data-cmd="createLink"
+                                        title="Link"
+                                    >
+                                        <i class="fas fa-link"></i>
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        data-cmd="insertUnorderedList"
+                                        title="List"
+                                    >
+                                        <i class="fas fa-list-ul"></i>
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        data-cmd="undo"
+                                        title="Undo"
+                                    >
+                                        <i class="fas fa-rotate-left"></i>
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        data-cmd="redo"
+                                        title="Redo"
+                                    >
+                                        <i class="fas fa-rotate-right"></i>
+                                    </button>
+
+                                </div>
+
+
+                                <div
+                                    id="short_description_editor"
+                                    class="editor-body"
+                                    contenteditable="true"
+                                ></div>
+
+                            </div>
+
+
+                            <textarea
+                                id="short_description"
+                                name="short_description"
+                                style="display:none;"
+                            ></textarea>
+
+                        </div>
+
+
+                        <!-- DETAILED DESCRIPTION -->
+
+                        <div
+                            class="form-group full"
+                            style="margin-top:16px;"
+                        >
+
+                            <label for="description">
+
+                                Detailed Description
+
+                                <span class="required">*</span>
+
+                            </label>
+
+
+                            <div class="editor">
+
+                                <div class="editor-toolbar">
+
+                                    <select data-cmd="formatBlock">
+
+                                        <option value="p">
+                                            Paragraph
+                                        </option>
+
+                                        <option value="h2">
+                                            Heading
+                                        </option>
+
+                                        <option value="h3">
+                                            Subheading
+                                        </option>
+
+                                    </select>
+
+
+                                    <button
+                                        type="button"
+                                        data-cmd="bold"
+                                    >
+                                        <i class="fas fa-bold"></i>
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        data-cmd="italic"
+                                    >
+                                        <i class="fas fa-italic"></i>
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        data-cmd="createLink"
+                                    >
+                                        <i class="fas fa-link"></i>
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        data-cmd="insertUnorderedList"
+                                    >
+                                        <i class="fas fa-list-ul"></i>
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        data-cmd="undo"
+                                    >
+                                        <i class="fas fa-rotate-left"></i>
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        data-cmd="redo"
+                                    >
+                                        <i class="fas fa-rotate-right"></i>
+                                    </button>
+
+                                </div>
+
+
+                                <div
+                                    id="description_editor"
+                                    class="editor-body"
+                                    contenteditable="true"
+                                ></div>
+
+                            </div>
+
+
+                            <textarea
+                                id="description"
+                                name="description"
+                                style="display:none;"
+                            ></textarea>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================================
+                     PRICING
+                ================================================== -->
+
+                <div class="card">
+
+                    <div class="section-title">
+
+                        <span class="bar"></span>
+
+                        <h2>
+                            <i class="fas fa-money-bill-wave"></i>
+                            Pricing &amp; Shipping
+                        </h2>
+
+                    </div>
+
+
+                    <div class="card-body">
+
+                        <div class="form-grid">
+
+                            <div class="form-group">
+
+                                <label for="price">
+
+                                    Base Price (KES)
+
+                                    <span class="required">*</span>
+
+                                </label>
+
+                                <input
+                                    type="number"
+                                    id="price"
+                                    name="price"
+                                    step="0.01"
+                                    min="0"
+                                    required
+                                    placeholder="0.00"
+                                >
+
+                            </div>
+
+
+                            <div class="form-group">
+
+                                <label for="shipping_fees">
+
+                                    Shipping Fee (KES)
+
+                                </label>
+
+                                <input
+                                    type="number"
+                                    id="shipping_fees"
+                                    name="shipping_fees"
+                                    step="0.01"
+                                    min="0"
+                                    value="0"
+                                >
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================================
+                     FLASH SALE
+                ================================================== -->
+
+                <div class="card">
+
+                    <div class="section-title">
+
+                        <span class="bar"></span>
+
+                        <h2>
+                            <i class="fas fa-bolt"></i>
+                            Flash Sale Settings
+                        </h2>
+
+                    </div>
+
+
+                    <div class="card-body">
+
+                        <div class="form-grid">
+
+                            <div class="form-group">
+
+                                <label for="discount">
+                                    Discount (%)
+                                </label>
+
+                                <input
+                                    type="number"
+                                    id="discount"
+                                    name="discount"
+                                    min="0"
+                                    max="90"
+                                    value="0"
+                                >
+
+                            </div>
+
+
+                            <div class="form-group">
+
+                                <label for="discount_duration_hours">
+                                    Sale Duration (Hours)
+                                </label>
+
+                                <input
+                                    type="number"
+                                    id="discount_duration_hours"
+                                    name="discount_duration_hours"
+                                    min="0"
+                                    value="0"
+                                >
+
+                            </div>
+
+
+                            <div class="form-group full">
+
+                                <span class="hint">
+
+                                    The sale starts immediately after
+                                    publishing unless a duration greater
+                                    than zero is supplied.
+
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================================
+                     CATEGORY
+                ================================================== -->
+
+                <div class="card">
+
+                    <div class="section-title">
+
+                        <span class="bar"></span>
+
+                        <h2>
+                            <i class="fas fa-tags"></i>
+                            Categorization
+                        </h2>
+
+                    </div>
+
+
+                    <div class="card-body">
+
+                        <div class="form-group full">
+
+                            <label for="category">
+
+                                Category
+
+                                <span class="required">*</span>
+
+                            </label>
+
+                            <select
+                                id="category"
+                                name="category"
+                                required
+                            >
+
+                                <option value="">
+                                    Select Category
+                                </option>
+
+                                {% for category in categories %}
+
+                                    <option value="{{ category.pk }}">
+                                        {{ category.name }}
+                                    </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                        </div>
+
+
+                        <div
+                            class="form-group full new-category-row"
+                        >
+
+                            <label for="new_category">
+                                Or Create New Category
+                            </label>
+
+                            <input
+                                type="text"
+                                id="new_category"
+                                name="new_category"
+                                placeholder="Type a new category name"
+                            >
+
+                            <span class="hint">
+
+                                Creating a new category here bypasses
+                                live SEO's category check until you save
+                                and reselect it.
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================================
+                     MEDIA
+                ================================================== -->
+
+                <div class="card">
+
+                    <div class="section-title">
+
+                        <span class="bar"></span>
+
+                        <h2>
+                            <i class="fas fa-images"></i>
+                            Product Media
+                        </h2>
+
+                    </div>
+
+
+                    <div class="card-body">
+
+                        <label
+                            style="
+                                font-size:13px;
+                                font-weight:700;
+                                color:#334155;
+                                display:block;
+                                margin-bottom:8px;
+                            "
+                        >
+                            Product Gallery
+                        </label>
+
+
+                        <div
+                            class="dropzone"
+                            id="dropzone"
+                        >
+
+                            <i class="fas fa-cloud-arrow-up"></i>
+
+                            Click to upload product images
+
+                            <div class="small">
+
+                                First image also becomes
+                                the main product image
+
+                            </div>
+
+                        </div>
+
+
+                        <input
+                            type="file"
+                            id="product-images"
+                            name="images"
+                            accept="image/*"
+                            multiple
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================================
+                     SPECIFICATIONS
+                ================================================== -->
+
+                <div class="card">
+
+                    <div class="section-title">
+
+                        <span class="bar"></span>
+
+                        <h2>
+                            <i class="fas fa-list-check"></i>
+                            Specifications
+                        </h2>
+
+                    </div>
+
+
+                    <div class="card-body">
+
+                        <label
+                            for="specifications"
+                            style="
+                                font-size:13px;
+                                font-weight:700;
+                                color:#334155;
+                                display:block;
+                                margin-bottom:8px;
+                            "
+                        >
+                            Product Specifications
+                        </label>
+
+
+                        <div class="spec-box">
+
+                            <textarea
+                                id="specifications"
+                                name="specifications"
+                                class="spec-code"
+                                placeholder="<table>...</table>"
+                            ></textarea>
+
+
+                            <div class="spec-controls">
+
+                                <button
+                                    type="button"
+                                    title="Move up"
+                                >
+                                    <i class="fas fa-chevron-up"></i>
+                                </button>
+
+                                <button
+                                    type="button"
+                                    title="Move down"
+                                >
+                                    <i class="fas fa-chevron-down"></i>
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="edit-btn"
+                                    title="Preview"
+                                    id="specs-edit-btn"
+                                >
+                                    <i class="fas fa-pen"></i>
+                                </button>
+
+                            </div>
+
+                        </div>
+
+
+                        <span class="hint">
+
+                            AI generates this as an HTML table.
+                            Edit the raw markup directly if needed.
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================================
+                     HIDDEN AI FIELDS
+                ================================================== -->
+
+                <input
+                    type="hidden"
+                    id="features"
+                    name="features"
+                >
+
+                <input
+                    type="hidden"
+                    id="benefits"
+                    name="benefits"
+                >
+
+                <input
+                    type="hidden"
+                    id="faq"
+                    name="faq"
+                >
+
+                <input
+                    type="hidden"
+                    id="buying_guide"
+                    name="buying_guide"
+                >
+
+                <input
+                    type="hidden"
+                    id="seo_recommendations"
+                    name="seo_recommendations"
+                >
+
+                <input
+                    type="hidden"
+                    id="seo_title"
+                    name="seo_title"
+                >
+
+                <input
+                    type="hidden"
+                    id="meta_description"
+                    name="meta_description"
+                >
+
+                <input
+                    type="hidden"
+                    id="focus_keyword"
+                    name="focus_keyword"
+                >
+
+                <input
+                    type="hidden"
+                    id="secondary_keywords"
+                    name="secondary_keywords"
+                >
+
+                <input
+                    type="hidden"
+                    id="search_phrases"
+                    name="search_phrases"
+                >
+
+                <input
+                    type="hidden"
+                    id="slug"
+                    name="slug"
+                >
+
+                <input
+                    type="hidden"
+                    id="image_alt_text"
+                    name="image_alt_text"
+                >
+
+
+            </form>
+
+
+            <!-- =====================================================
+                 PUBLISH
+            ====================================================== -->
+
+            <button
+                type="button"
+                id="publish-btn"
+                class="publish-btn"
+            >
+
+                <i class="fas fa-check"></i>
+
+                Confirm &amp; Publish Product
+
+            </button>
+
+
+            <div class="publish-hint">
+
+                You can publish once required fields are filled.
+                A strong SEO score is recommended but not required.
+
+            </div>
+
+
         </div>
-        <div>
-            <label>Sale Duration (Hours)</label>
-            <input type="number" name="discount_duration_hours" value="0" placeholder="e.g. 24">
-        </div>
+
+
+        <!-- =====================================================
+             SEO SIDEBAR
+        ====================================================== -->
+
+        <aside class="side-column">
+
+            <div class="card seo-card">
+
+                <div class="section-title">
+
+                    <span
+                        class="bar"
+                        id="seo-header-bar"
+                    ></span>
+
+                    <h2>
+
+                        <i class="fas fa-magnifying-glass-chart"></i>
+
+                        SEO Score
+
+                    </h2>
+
+                </div>
+
+
+                <div class="card-body">
+
+
+                    <div class="seo-gauge-wrap">
+
+                        <div
+                            class="seo-gauge"
+                            id="seo-gauge"
+                        >
+
+                            <span
+                                class="seo-gauge-score"
+                                id="seo-gauge-score"
+                            >
+                                —
+                            </span>
+
+                        </div>
+
+
+                        <div
+                            class="seo-gauge-label"
+                            id="seo-gauge-label"
+                        >
+                            Start typing to see a live SEO score
+                        </div>
+
+                    </div>
+
+
+                    <div
+                        class="seo-breakdown"
+                        id="seo-breakdown"
+                    ></div>
+
+
+                    <div
+                        class="seo-tip"
+                        id="seo-tip"
+                        style="display:none;"
+                    >
+
+                        <strong>
+                            SEO Tip
+                        </strong>
+
+                        <span
+                            id="seo-tip-text"
+                        ></span>
+
+                    </div>
+
+
+                    <button
+                        type="button"
+                        id="analyze-seo-btn"
+                        class="btn-analyze"
+                    >
+
+                        <i class="fas fa-magnifying-glass"></i>
+
+                        Analyze SEO Now
+
+                    </button>
+
+
+                </div>
+
+            </div>
+
+        </aside>
+
     </div>
-    <p style="font-size: 11px; color: #777; margin-top: 5px;">* Note: The sale starts immediately upon saving if hours > 0.</p>
 
-    <div class="section-title">CATEGORIZATION</div>
-    <label>Category</label>
-    <select name="category">
-        <option value="">-- Select Existing Category --</option>
-        {% for cat in categories %}
-            <option value="{{ cat.id }}">{{ cat.name }}</option>
-        {% endfor %}
-    </select>
-    <input type="text" name="new_category" placeholder="Or type a new category name..." style="margin-top: 10px;">
+</div>
 
-    <div class="section-title">MEDIA & DETAILS</div>
-    <label><i class="fas fa-images"></i> Product Gallery</label>
-    <div class="upload-container" onclick="document.getElementById('file-input').click()">
-        <i class="fas fa-cloud-upload-alt" style="font-size: 30px; color: #ccc;"></i>
-        <p style="font-size: 12px; color: #777;">Tap to upload photos</p>
-        <input type="file" id="file-input" name="images" multiple style="display: none;" onchange="handleFileSelect(event)">
-        <div id="image-preview-grid"></div>
-    </div>
-
-    <label>Specifications</label>
-    <textarea name="specifications" rows="4" placeholder="Display: 6.8 inch... RAM: 12GB..."></textarea>
-
-    <button type="submit" class="btn">Confirm & Publish</button>
-</form>
 
 <script>
-    let fileBuffer = [];
-    function handleFileSelect(event) {
-        const previewGrid = document.getElementById('image-preview-grid');
-        const files = Array.from(event.target.files);
-        files.forEach(file => {
-            if (!file.type.startsWith('image/')) return;
-            fileBuffer.push(file);
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const wrapper = document.createElement('div');
-                wrapper.className = 'preview-wrapper';
-                const img = document.createElement('img');
-                img.src = e.target.result;
-                img.className = 'preview-img';
-                const removeBtn = document.createElement('div');
-                removeBtn.innerHTML = '&times;';
-                removeBtn.className = 'remove-btn';
-                removeBtn.onclick = function(ex) {
-                    ex.stopPropagation();
-                    wrapper.remove();
-                    fileBuffer = fileBuffer.filter(f => f !== file);
-                    updateInput();
-                };
-                wrapper.appendChild(img);
-                wrapper.appendChild(removeBtn);
-                previewGrid.appendChild(wrapper);
-            };
-            reader.readAsDataURL(file);
-        });
-        updateInput();
+"use strict";
+
+/* =========================================================
+   URLS
+========================================================= */
+
+const GENERATE_AI_URL =
+    "{% url 'generate_product_ai' %}";
+
+const LIVE_SEO_URL =
+    "{% url 'dashboard_live_seo_score' %}";
+
+const SAVE_PRODUCT_URL =
+    "{% url 'save_product_ajax' %}";
+
+
+/* =========================================================
+   STATE
+========================================================= */
+
+let PRODUCT_SAVED = false;
+let SAVED_PRODUCT_ID = null;
+
+let LAST_LIVE_SEO = null;
+
+let seoRequestInFlight = false;
+let seoDebounceTimer = null;
+
+
+/* =========================================================
+   ELEMENTS
+========================================================= */
+
+const form =
+    document.getElementById("product-form");
+
+const aiPrompt =
+    document.getElementById("aiPrompt");
+
+const generateAIButton =
+    document.getElementById("generate-ai-btn");
+
+const publishButton =
+    document.getElementById("publish-btn");
+
+const analyzeButton =
+    document.getElementById("analyze-seo-btn");
+
+const statusDot =
+    document.getElementById("status-dot");
+
+const statusText =
+    document.getElementById("status-text");
+
+const globalAlert =
+    document.getElementById("global-alert");
+
+
+/* =========================================================
+   SAFETY CHECK
+========================================================= */
+
+if (!aiPrompt) {
+    console.error(
+        "AI prompt textarea #aiPrompt was not found."
+    );
+}
+
+if (!generateAIButton) {
+    console.error(
+        "Generate AI button #generate-ai-btn was not found."
+    );
+}
+
+
+/* =========================================================
+   CSRF
+========================================================= */
+
+function getCookie(name) {
+
+    let value = null;
+
+    if (document.cookie) {
+
+        document.cookie
+            .split(";")
+            .forEach(c => {
+
+                c = c.trim();
+
+                if (
+                    c.startsWith(
+                        name + "="
+                    )
+                ) {
+
+                    value =
+                        decodeURIComponent(
+                            c.substring(
+                                name.length + 1
+                            )
+                        );
+
+                }
+
+            });
+
     }
-    function updateInput() {
-        const fileInput = document.getElementById('file-input');
-        const dataTransfer = new DataTransfer();
-        fileBuffer.forEach(file => dataTransfer.items.add(file));
-        fileInput.files = dataTransfer.files;
+
+    return value;
+}
+
+
+function csrfToken() {
+
+    return (
+        getCookie("csrftoken") ||
+        (
+            document.querySelector(
+                'meta[name="csrf-token"]'
+            ) || {}
+        ).content ||
+        ""
+    );
+
+}
+
+
+/* =========================================================
+   STATUS
+========================================================= */
+
+function setStatus(
+    message,
+    state = ""
+) {
+
+    statusText.textContent =
+        message;
+
+    statusDot.className =
+        "status-dot" +
+        (
+            state
+                ? " " + state
+                : ""
+        );
+
+}
+
+
+/* =========================================================
+   ALERT
+========================================================= */
+
+function showAlert(
+    message,
+    type = "info"
+) {
+
+    globalAlert.textContent =
+        message;
+
+    globalAlert.className =
+        "alert alert-" +
+        type +
+        " show";
+
+}
+
+
+function hideAlert() {
+
+    globalAlert.className =
+        "alert";
+
+}
+
+
+/* =========================================================
+   RICH TEXT EDITORS
+========================================================= */
+
+document
+    .querySelectorAll(
+        ".editor-toolbar [data-cmd]"
+    )
+    .forEach(control => {
+
+        const handler = () => {
+
+            const editor =
+                control
+                    .closest(".editor")
+                    .querySelector(
+                        ".editor-body"
+                    );
+
+            editor.focus();
+
+            const cmd =
+                control.dataset.cmd;
+
+
+            if (cmd === "createLink") {
+
+                const url =
+                    window.prompt(
+                        "Link URL:"
+                    );
+
+                if (url) {
+
+                    document.execCommand(
+                        cmd,
+                        false,
+                        url
+                    );
+
+                }
+
+            } else if (
+                control.tagName === "SELECT"
+            ) {
+
+                document.execCommand(
+                    cmd,
+                    false,
+                    control.value
+                );
+
+            } else {
+
+                document.execCommand(
+                    cmd,
+                    false,
+                    null
+                );
+
+            }
+
+            syncEditor(editor);
+
+        };
+
+
+        control.addEventListener(
+            control.tagName === "SELECT"
+                ? "change"
+                : "click",
+            handler
+        );
+
+    });
+
+
+function syncEditor(editorEl) {
+
+    const targetId =
+        editorEl.id.replace(
+            "_editor",
+            ""
+        );
+
+    const target =
+        document.getElementById(
+            targetId
+        );
+
+    if (target) {
+
+        target.value =
+            editorEl.innerHTML.trim();
+
+        scheduleLiveSeo();
+
     }
+
+}
+
+
+document
+    .querySelectorAll(".editor-body")
+    .forEach(el => {
+
+        el.addEventListener(
+            "input",
+            () => syncEditor(el)
+        );
+
+    });
+
+
+function setEditorField(
+    id,
+    html
+) {
+
+    const editor =
+        document.getElementById(
+            id + "_editor"
+        );
+
+    const target =
+        document.getElementById(id);
+
+    if (editor) {
+
+        editor.innerHTML =
+            html || "";
+
+    }
+
+    if (target) {
+
+        target.value =
+            html || "";
+
+    }
+
+}
+
+
+function setField(
+    id,
+    value
+) {
+
+    const el =
+        document.getElementById(id);
+
+    if (!el) return;
+
+    el.value =
+        value ?? "";
+
+}
+
+
+function plainText(html) {
+
+    const div =
+        document.createElement(
+            "div"
+        );
+
+    div.innerHTML =
+        html || "";
+
+    return (
+        div.textContent ||
+        div.innerText ||
+        ""
+    ).trim();
+
+}
+
+
+function selectedText(selectEl) {
+
+    if (
+        !selectEl ||
+        selectEl.selectedIndex < 0
+    ) {
+
+        return "";
+
+    }
+
+    const opt =
+        selectEl.options[
+            selectEl.selectedIndex
+        ];
+
+    return opt
+        ? opt.text.trim()
+        : "";
+
+}
+
+
+/* =========================================================
+   DROPZONE
+========================================================= */
+
+const dropzone =
+    document.getElementById(
+        "dropzone"
+    );
+
+const imagesInput =
+    document.getElementById(
+        "product-images"
+    );
+
+
+dropzone.addEventListener(
+    "click",
+    () => imagesInput.click()
+);
+
+
+imagesInput.addEventListener(
+    "change",
+    () => {
+
+        const count =
+            imagesInput.files.length;
+
+        if (count > 0) {
+
+            dropzone.innerHTML =
+
+                '<i class="fas fa-check-circle" ' +
+                'style="color:#16a34a;"></i>' +
+
+                count +
+
+                (
+                    count === 1
+                        ? " image selected"
+                        : " images selected"
+                ) +
+
+                '<div class="small">' +
+                'Click to change selection' +
+                '</div>';
+
+        }
+
+        scheduleLiveSeo();
+
+    }
+);
+
+
+/* =========================================================
+   LIVE SEO
+========================================================= */
+
+function collectLiveSeoPayload() {
+
+    return {
+
+        name:
+            document
+                .getElementById("name")
+                .value
+                .trim(),
+
+        category:
+            selectedText(
+                document.getElementById(
+                    "category"
+                )
+            ),
+
+        brand:
+            selectedText(
+                document.getElementById(
+                    "brand"
+                )
+            ),
+
+        short_description:
+            plainText(
+                document.getElementById(
+                    "short_description"
+                ).value
+            ),
+
+        description:
+            plainText(
+                document.getElementById(
+                    "description"
+                ).value
+            ),
+
+        focus_keyword:
+            document.getElementById(
+                "focus_keyword"
+            ).value.trim(),
+
+        seo_title:
+            document.getElementById(
+                "seo_title"
+            ).value.trim(),
+
+        meta_description:
+            document.getElementById(
+                "meta_description"
+            ).value.trim(),
+
+        slug:
+            document.getElementById(
+                "slug"
+            ).value.trim(),
+
+        has_image:
+            imagesInput.files.length > 0,
+
+        has_specifications:
+            document
+                .getElementById(
+                    "specifications"
+                )
+                .value
+                .trim()
+                .length >= 20
+
+    };
+
+}
+
+
+async function fetchLiveSeo() {
+
+    if (seoRequestInFlight) {
+        return;
+    }
+
+    seoRequestInFlight = true;
+
+    try {
+
+        const response =
+            await fetch(
+                LIVE_SEO_URL,
+                {
+
+                    method: "POST",
+
+                    headers: {
+
+                        "Content-Type":
+                            "application/json",
+
+                        "X-CSRFToken":
+                            csrfToken(),
+
+                        "X-Requested-With":
+                            "XMLHttpRequest"
+
+                    },
+
+                    body:
+                        JSON.stringify(
+                            collectLiveSeoPayload()
+                        )
+
+                }
+            );
+
+
+        const result =
+            await response.json();
+
+
+        if (
+            response.ok &&
+            result.success
+        ) {
+
+            renderSeoScore(
+                result.data
+            );
+
+        } else {
+
+            console.error(
+                "Live SEO error:",
+                result
+            );
+
+        }
+
+    } catch (error) {
+
+        console.error(
+            "Live SEO request failed:",
+            error
+        );
+
+    } finally {
+
+        seoRequestInFlight =
+            false;
+
+    }
+
+}
+
+
+function scheduleLiveSeo() {
+
+    clearTimeout(
+        seoDebounceTimer
+    );
+
+    seoDebounceTimer =
+        setTimeout(
+            fetchLiveSeo,
+            900
+        );
+
+}
+
+
+/* =========================================================
+   SEO INPUT LISTENERS
+========================================================= */
+
+[
+    "name",
+    "brand",
+    "category",
+    "price",
+    "focus_keyword",
+    "seo_title",
+    "meta_description",
+    "slug",
+    "specifications"
+]
+.forEach(id => {
+
+    const el =
+        document.getElementById(id);
+
+    if (!el) return;
+
+    el.addEventListener(
+        "input",
+        scheduleLiveSeo
+    );
+
+    el.addEventListener(
+        "change",
+        scheduleLiveSeo
+    );
+
+});
+
+
+analyzeButton.addEventListener(
+    "click",
+    () => {
+
+        clearTimeout(
+            seoDebounceTimer
+        );
+
+        fetchLiveSeo();
+
+    }
+);
+
+
+/* =========================================================
+   RENDER SEO
+========================================================= */
+
+function renderSeoScore(data) {
+
+    LAST_LIVE_SEO =
+        data || null;
+
+    if (!data) return;
+
+
+    const total =
+        data.score || 0;
+
+    const checks =
+        data.checks || [];
+
+
+    const gauge =
+        document.getElementById(
+            "seo-gauge"
+        );
+
+
+    const color =
+        total >= 80
+            ? "#16a34a"
+            : total >= 50
+                ? "#f59e0b"
+                : "#dc2626";
+
+
+    const deg =
+        Math.round(
+            (total / 100) * 360
+        );
+
+
+    gauge.style.background =
+        `conic-gradient(
+            ${color} ${deg}deg,
+            #e2e8f0 ${deg}deg 360deg
+        )`;
+
+
+    document
+        .getElementById(
+            "seo-gauge-score"
+        )
+        .textContent =
+        total;
+
+
+    document
+        .getElementById(
+            "seo-gauge-score"
+        )
+        .style.color =
+        color;
+
+
+    document
+        .getElementById(
+            "seo-header-bar"
+        )
+        .style.background =
+        color;
+
+
+    const label =
+        document.getElementById(
+            "seo-gauge-label"
+        );
+
+
+    label.textContent =
+        data.rating ||
+        (
+            total >= 80
+                ? "Excellent SEO optimization"
+                : total >= 60
+                    ? "Good SEO optimization"
+                    : total >= 40
+                        ? "Needs improvement"
+                        : "Poor SEO optimization"
+        );
+
+
+    label.style.color =
+        color;
+
+
+    const breakdown =
+        document.getElementById(
+            "seo-breakdown"
+        );
+
+
+    breakdown.innerHTML = "";
+
+
+    checks.forEach(c => {
+
+        const rowColor =
+            c.passed
+                ? "#16a34a"
+                : "#dc2626";
+
+
+        const pct =
+            c.passed
+                ? 100
+                : 0;
+
+
+        const row =
+            document.createElement(
+                "div"
+            );
+
+
+        row.className =
+            "seo-row";
+
+
+        row.innerHTML = `
+
+            <span class="seo-row-label">
+                ${c.label}
+            </span>
+
+            <span class="seo-row-right">
+
+                <span class="seo-bar-track">
+
+                    <span
+                        class="seo-bar-fill"
+                        style="
+                            width:${pct}%;
+                            background:${rowColor};
+                        "
+                    ></span>
+
+                </span>
+
+                <span class="seo-row-score">
+                    ${c.points}
+                </span>
+
+            </span>
+
+        `;
+
+
+        breakdown.appendChild(row);
+
+    });
+
+
+    const tipBox =
+        document.getElementById(
+            "seo-tip"
+        );
+
+    const tipText =
+        document.getElementById(
+            "seo-tip-text"
+        );
+
+
+    const rec =
+        (
+            data.recommendations &&
+            data.recommendations[0]
+        );
+
+
+    if (rec) {
+
+        tipText.textContent =
+            rec;
+
+        tipBox.style.display =
+            "block";
+
+    } else {
+
+        tipBox.style.display =
+            "none";
+
+    }
+
+}
+
+
+/* =========================================================
+   AI PRODUCT GENERATION
+========================================================= */
+
+generateAIButton.addEventListener(
+    "click",
+    generateAIProduct
+);
+
+
+async function generateAIProduct() {
+
+    const prompt =
+        aiPrompt.value.trim();
+
+
+    if (!prompt) {
+
+        showAlert(
+            "Please describe the product first.",
+            "error"
+        );
+
+        aiPrompt.focus();
+
+        return;
+
+    }
+
+
+    generateAIButton.disabled =
+        true;
+
+
+    generateAIButton.innerHTML =
+        '<i class="fas fa-spinner fa-spin"></i>' +
+        '<span>Generating...</span>';
+
+
+    setStatus(
+        "AI is generating the product...",
+        "loading"
+    );
+
+
+    hideAlert();
+
+
+    try {
+
+        const formData =
+            new FormData();
+
+
+        formData.append(
+            "prompt",
+            prompt
+        );
+
+
+        const response =
+            await fetch(
+                GENERATE_AI_URL,
+                {
+
+                    method: "POST",
+
+                    headers: {
+
+                        "X-CSRFToken":
+                            csrfToken(),
+
+                        "X-Requested-With":
+                            "XMLHttpRequest"
+
+                    },
+
+                    body:
+                        formData
+
+                }
+            );
+
+
+        let result;
+
+        try {
+
+            result =
+                await response.json();
+
+        } catch (jsonError) {
+
+            throw new Error(
+                "The server returned an invalid response. Check your Django console."
+            );
+
+        }
+
+
+        if (
+            !response.ok ||
+            !result.success
+        ) {
+
+            throw new Error(
+                result.error ||
+                "AI product generation failed."
+            );
+
+        }
+
+
+        /* ================================================
+           FILL PRODUCT FIELDS
+        ================================================= */
+
+        setField(
+            "name",
+            result.name
+        );
+
+
+        setEditorField(
+            "short_description",
+            result.short_description
+        );
+
+
+        setEditorField(
+            "description",
+            result.detailed_description
+        );
+
+
+        setField(
+            "specifications",
+            result.specifications
+        );
+
+
+        setField(
+            "features",
+            result.features
+        );
+
+
+        setField(
+            "benefits",
+            result.benefits
+        );
+
+
+        setField(
+            "faq",
+            result.faq
+        );
+
+
+        setField(
+            "buying_guide",
+            result.buying_guide
+        );
+
+
+        setField(
+            "seo_recommendations",
+            result.seo_recommendations
+        );
+
+
+        setField(
+            "seo_title",
+            result.seo_title
+        );
+
+
+        setField(
+            "meta_description",
+            result.meta_description
+        );
+
+
+        setField(
+            "focus_keyword",
+            result.focus_keyword
+        );
+
+
+        setField(
+            "secondary_keywords",
+            result.secondary_keywords
+        );
+
+
+        setField(
+            "search_phrases",
+            result.search_phrases
+        );
+
+
+        setField(
+            "slug",
+            result.slug
+        );
+
+
+        setField(
+            "image_alt_text",
+            result.image_alt_text
+        );
+
+
+        /* ================================================
+           SUCCESS
+        ================================================= */
+
+        setStatus(
+            "AI product generated. Review it before publishing.",
+            "success"
+        );
+
+
+        showAlert(
+            "AI product generated successfully. Review the fields before publishing.",
+            "success"
+        );
+
+
+        scheduleLiveSeo();
+
+
+    } catch (error) {
+
+        console.error(
+            "AI GENERATION ERROR:",
+            error
+        );
+
+
+        setStatus(
+            "AI generation failed.",
+            "error"
+        );
+
+
+        showAlert(
+            error.message ||
+            "AI generation failed.",
+            "error"
+        );
+
+
+    } finally {
+
+        generateAIButton.disabled =
+            false;
+
+
+        generateAIButton.innerHTML =
+            '<i class="fas fa-wand-magic-sparkles"></i>' +
+            '<span>Generate Product</span>';
+
+    }
+
+}
+
+
+/* =========================================================
+   SPECIFICATIONS PREVIEW
+========================================================= */
+
+document
+    .getElementById(
+        "specs-edit-btn"
+    )
+    .addEventListener(
+        "click",
+        () => {
+
+            const box =
+                document.getElementById(
+                    "specifications"
+                );
+
+
+            const win =
+                window.open(
+                    "",
+                    "_blank",
+                    "width=650,height=500"
+                );
+
+
+            if (!win) {
+
+                alert(
+                    "Please allow popups to preview specifications."
+                );
+
+                return;
+
+            }
+
+
+            win.document.write(
+
+                "<html>" +
+
+                "<head>" +
+
+                "<title>Specifications preview</title>" +
+
+                "</head>" +
+
+                "<body style=\"" +
+
+                "font-family:sans-serif;" +
+                "padding:20px;" +
+
+                "\">" +
+
+                box.value +
+
+                "</body>" +
+
+                "</html>"
+
+            );
+
+            win.document.close();
+
+        }
+    );
+
+
+/* =========================================================
+   PUBLISH
+========================================================= */
+
+publishButton.addEventListener(
+    "click",
+    publishProduct
+);
+
+
+async function publishProduct() {
+
+    if (
+        PRODUCT_SAVED &&
+        SAVED_PRODUCT_ID
+    ) {
+
+        showAlert(
+            `Product is already published. Product ID: ${SAVED_PRODUCT_ID}`,
+            "info"
+        );
+
+        return;
+
+    }
+
+
+    if (!form.checkValidity()) {
+
+        form.reportValidity();
+
+        showAlert(
+            "Please complete all required fields.",
+            "error"
+        );
+
+        return;
+
+    }
+
+
+    publishButton.disabled =
+        true;
+
+
+    publishButton.innerHTML =
+        '<i class="fas fa-spinner fa-spin"></i>' +
+        ' Publishing...';
+
+
+    setStatus(
+        "Publishing product...",
+        "loading"
+    );
+
+
+    hideAlert();
+
+
+    try {
+
+        const formData =
+            new FormData(form);
+
+
+        formData.delete(
+            "product_id"
+        );
+
+
+        const response =
+            await fetch(
+                SAVE_PRODUCT_URL,
+                {
+
+                    method: "POST",
+
+                    headers: {
+
+                        "X-CSRFToken":
+                            csrfToken(),
+
+                        "X-Requested-With":
+                            "XMLHttpRequest"
+
+                    },
+
+                    body:
+                        formData
+
+                }
+            );
+
+
+        const result =
+            await response.json();
+
+
+        if (
+            !response.ok ||
+            !result.success
+        ) {
+
+            throw new Error(
+                result.error ||
+                "Product could not be published."
+            );
+
+        }
+
+
+        SAVED_PRODUCT_ID =
+            result.product_id ||
+            result.id;
+
+
+        PRODUCT_SAVED =
+            true;
+
+
+        publishButton.innerHTML =
+            '<i class="fas fa-check"></i>' +
+            ' Product Published';
+
+
+        setStatus(
+            `Product published successfully. ID: ${SAVED_PRODUCT_ID}`,
+            "success"
+        );
+
+
+        showAlert(
+            `Product "${result.name || document.getElementById("name").value}" was published successfully.`,
+            "success"
+        );
+
+
+    } catch (error) {
+
+        console.error(
+            "PUBLISH ERROR:",
+            error
+        );
+
+
+        setStatus(
+            "Product could not be published.",
+            "error"
+        );
+
+
+        showAlert(
+            error.message ||
+            "Could not publish product.",
+            "error"
+        );
+
+
+        publishButton.disabled =
+            false;
+
+
+        publishButton.innerHTML =
+            '<i class="fas fa-check"></i>' +
+            ' Confirm &amp; Publish Product';
+
+    }
+
+}
+
+
+/* =========================================================
+   ENTER KEY GUARD
+========================================================= */
+
+form.addEventListener(
+    "keydown",
+    e => {
+
+        if (
+            e.key === "Enter" &&
+            e.target.tagName !== "TEXTAREA" &&
+            !e.target.isContentEditable
+        ) {
+
+            e.preventDefault();
+
+        }
+
+    }
+);
+
+
+/* =========================================================
+   UNSAVED PRODUCT WARNING
+========================================================= */
+
+window.addEventListener(
+    "beforeunload",
+    e => {
+
+        if (
+            !PRODUCT_SAVED &&
+            document
+                .getElementById("name")
+                .value
+                .trim()
+        ) {
+
+            e.preventDefault();
+
+            e.returnValue =
+                "You have an unpublished product.";
+
+        }
+
+    }
+);
+
 </script>
+
+
+<!-- =========================================================
+     VOICE DICTATION
+========================================================= -->
+
+<script>
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+
+
+        /* =====================================================
+           ELEMENTS
+        ===================================================== */
+
+        const textarea =
+            document.getElementById(
+                "aiPrompt"
+            );
+
+
+        const voiceButton =
+            document.getElementById(
+                "voiceDictationBtn"
+            );
+
+
+        const voiceButtonText =
+            document.getElementById(
+                "voiceDictationText"
+            );
+
+
+        const voiceButtonIcon =
+            document.getElementById(
+                "voiceDictationIcon"
+            );
+
+
+        const voiceStatus =
+            document.getElementById(
+                "voiceStatus"
+            );
+
+
+        const characterCount =
+            document.getElementById(
+                "promptCharacterCount"
+            );
+
+
+        if (
+            !textarea ||
+            !voiceButton
+        ) {
+
+            console.error(
+                "Voice dictation elements were not found."
+            );
+
+            return;
+
+        }
+
+
+        /* =====================================================
+           BROWSER SUPPORT
+        ===================================================== */
+
+        const SpeechRecognition =
+            window.SpeechRecognition ||
+            window.webkitSpeechRecognition;
+
+
+        if (!SpeechRecognition) {
+
+            voiceButton.disabled =
+                true;
+
+
+            voiceButtonText.textContent =
+                "Voice unavailable";
+
+
+            voiceStatus.textContent =
+                "Voice dictation is not supported by this browser. Use Chrome or Edge.";
+
+
+            voiceStatus.className =
+                "voice-status error";
+
+
+            return;
+
+        }
+
+
+        /* =====================================================
+           CREATE RECOGNITION
+        ===================================================== */
+
+        const recognition =
+            new SpeechRecognition();
+
+
+        /* =====================================================
+           SPEECH SETTINGS
+        ===================================================== */
+
+        /*
+         * Kenyan English is preferred.
+         *
+         * Chrome may still use Google's speech engine,
+         * depending on browser/platform.
+         */
+
+        recognition.lang =
+            "en-KE";
+
+
+        /*
+         * Keep listening while the user speaks naturally.
+         */
+
+        recognition.continuous =
+            true;
+
+
+        /*
+         * Show words while they are being spoken.
+         */
+
+        recognition.interimResults =
+            true;
+
+
+        /*
+         * Ask for several possible interpretations
+         * of each spoken phrase.
+         */
+
+        recognition.maxAlternatives =
+            1;
+
+
+        /* =====================================================
+           STATE
+        ===================================================== */
+
+        let isListening =
+            false;
+
+
+        let confirmedTranscript =
+            "";
+
+
+        let existingText =
+            "";
+
+
+        let manuallyStopped =
+            false;
+
+
+        /* =====================================================
+           CHARACTER COUNTER
+        ===================================================== */
+
+        function updateCharacterCount() {
+
+            const length =
+                textarea.value.length;
+
+
+            characterCount.textContent =
+                `${length} / 7000`;
+
+        }
+
+
+        textarea.addEventListener(
+            "input",
+            updateCharacterCount
+        );
+
+
+        updateCharacterCount();
+
+
+        /* =====================================================
+           STATUS
+        ===================================================== */
+
+        function setVoiceStatus(
+            message,
+            type = ""
+        ) {
+
+            voiceStatus.textContent =
+                message;
+
+
+            voiceStatus.className =
+                "voice-status";
+
+
+            if (type) {
+
+                voiceStatus.classList.add(
+                    type
+                );
+
+            }
+
+        }
+
+
+        /* =====================================================
+           START
+        ===================================================== */
+
+        function startListening() {
+
+            /*
+             * Preserve whatever the user typed.
+             */
+
+            existingText =
+                textarea.value.trim();
+
+
+            /*
+             * Start this dictation session
+             * with the existing text.
+             */
+
+            confirmedTranscript =
+                existingText
+                    ? existingText + " "
+                    : "";
+
+
+            manuallyStopped =
+                false;
+
+
+            try {
+
+                recognition.start();
+
+            } catch (error) {
+
+                console.warn(
+                    "Speech recognition could not start:",
+                    error
+                );
+
+            }
+
+        }
+
+
+        /* =====================================================
+           STOP
+        ===================================================== */
+
+        function stopListening() {
+
+            manuallyStopped =
+                true;
+
+
+            try {
+
+                recognition.stop();
+
+            } catch (error) {
+
+                console.warn(
+                    "Speech recognition could not stop:",
+                    error
+                );
+
+            }
+
+        }
+
+
+        /* =====================================================
+           BUTTON
+        ===================================================== */
+
+        voiceButton.addEventListener(
+            "click",
+            function () {
+
+                if (isListening) {
+
+                    stopListening();
+
+                } else {
+
+                    startListening();
+
+                }
+
+            }
+        );
+
+
+        /* =====================================================
+           RECOGNITION START
+        ===================================================== */
+
+        recognition.onstart =
+            function () {
+
+                isListening =
+                    true;
+
+
+                voiceButton.classList.add(
+                    "listening"
+                );
+
+
+                voiceButton.setAttribute(
+                    "aria-label",
+                    "Stop voice dictation"
+                );
+
+
+                voiceButton.title =
+                    "Stop voice dictation";
+
+
+                voiceButtonText.textContent =
+                    "Stop";
+
+
+                voiceButtonIcon.className =
+                    "fas fa-stop";
+
+
+                setVoiceStatus(
+                    "Listening... speak clearly.",
+                    "listening"
+                );
+
+            };
+
+
+        /* =====================================================
+           SPEECH RESULTS
+        ===================================================== */
+
+        recognition.onresult =
+            function (event) {
+
+                let interimTranscript =
+                    "";
+
+
+                /*
+                 * Process every new result.
+                 */
+
+                for (
+                    let i = event.resultIndex;
+                    i < event.results.length;
+                    i++
+                ) {
+
+                    const result =
+                        event.results[i];
+
+
+                    const transcript =
+                        result[0]
+                            .transcript
+                            .trim();
+
+
+                    if (!transcript) {
+                        continue;
+                    }
+
+
+                    if (
+                        result.isFinal
+                    ) {
+
+                        /*
+                         * Confirmed speech.
+                         */
+
+                        confirmedTranscript +=
+                            transcript + " ";
+
+                    } else {
+
+                        /*
+                         * Temporary speech.
+                         */
+
+                        interimTranscript +=
+                            transcript + " ";
+
+                    }
+
+                }
+
+
+                /*
+                 * Display confirmed +
+                 * temporary speech.
+                 */
+
+                let combined =
+                    confirmedTranscript +
+                    interimTranscript;
+
+
+                /*
+                 * Limit to 7000 characters.
+                 */
+
+                if (
+                    combined.length >
+                    7000
+                ) {
+
+                    combined =
+                        combined.substring(
+                            0,
+                            7000
+                        );
+
+
+                    textarea.value =
+                        combined;
+
+
+                    updateCharacterCount();
+
+
+                    stopListening();
+
+
+                    setVoiceStatus(
+                        "Prompt limit reached. You can edit the text.",
+                        "success"
+                    );
+
+
+                    return;
+
+                }
+
+
+                textarea.value =
+                    combined;
+
+
+                updateCharacterCount();
+
+
+                /*
+                 * Keep cursor at the end.
+                 */
+
+                textarea.focus();
+
+
+                textarea.selectionStart =
+                    textarea.value.length;
+
+
+                textarea.selectionEnd =
+                    textarea.value.length;
+
+
+                /*
+                 * Trigger live SEO after
+                 * voice input changes.
+                 */
+
+                if (
+                    typeof scheduleLiveSeo ===
+                    "function"
+                ) {
+
+                    scheduleLiveSeo();
+
+                }
+
+            };
+
+
+        /* =====================================================
+           SPEECH END
+        ===================================================== */
+
+        recognition.onend =
+            function () {
+
+                isListening =
+                    false;
+
+
+                voiceButton.classList.remove(
+                    "listening"
+                );
+
+
+                voiceButton.setAttribute(
+                    "aria-label",
+                    "Start voice dictation"
+                );
+
+
+                voiceButton.title =
+                    "Start voice dictation";
+
+
+                voiceButtonText.textContent =
+                    "Dictate";
+
+
+                voiceButtonIcon.className =
+                    "fas fa-microphone";
+
+
+                /*
+                 * Chrome sometimes ends recognition
+                 * automatically even when continuous=true.
+                 *
+                 * If the user did not explicitly press Stop,
+                 * restart it automatically.
+                 */
+
+                if (
+                    !manuallyStopped &&
+                    textarea.value.trim()
+                ) {
+
+                    setVoiceStatus(
+                        "Reconnecting microphone...",
+                        "listening"
+                    );
+
+
+                    setTimeout(
+                        function () {
+
+                            if (
+                                !manuallyStopped
+                            ) {
+
+                                try {
+
+                                    recognition.start();
+
+                                } catch (error) {
+
+                                    console.warn(
+                                        "Recognition restart failed:",
+                                        error
+                                    );
+
+                                }
+
+                            }
+
+                        },
+                        250
+                    );
+
+
+                    return;
+
+                }
+
+
+                if (
+                    textarea.value.trim()
+                ) {
+
+                    setVoiceStatus(
+                        "Dictation complete. You can edit the text.",
+                        "success"
+                    );
+
+                } else {
+
+                    setVoiceStatus(
+                        ""
+                    );
+
+                }
+
+
+                updateCharacterCount();
+
+
+                if (
+                    typeof scheduleLiveSeo ===
+                    "function"
+                ) {
+
+                    scheduleLiveSeo();
+
+                }
+
+            };
+
+
+        /* =====================================================
+           ERRORS
+        ===================================================== */
+
+        recognition.onerror =
+            function (event) {
+
+                console.error(
+                    "Speech recognition error:",
+                    event.error
+                );
+
+
+                /*
+                 * "no-speech" is not a fatal
+                 * browser problem.
+                 */
+
+                if (
+                    event.error ===
+                    "no-speech"
+                ) {
+
+                    if (
+                        isListening &&
+                        !manuallyStopped
+                    ) {
+
+                        setVoiceStatus(
+                            "No speech detected. Keep speaking...",
+                            "listening"
+                        );
+
+                    } else {
+
+                        setVoiceStatus(
+                            "No speech detected. Try again.",
+                            "error"
+                        );
+
+                    }
+
+                    return;
+
+                }
+
+
+                isListening =
+                    false;
+
+
+                voiceButton.classList.remove(
+                    "listening"
+                );
+
+
+                voiceButtonText.textContent =
+                    "Dictate";
+
+
+                voiceButtonIcon.className =
+                    "fas fa-microphone";
+
+
+                switch (
+                    event.error
+                ) {
+
+
+                    case "not-allowed":
+
+                        setVoiceStatus(
+                            "Microphone permission was denied. Allow microphone access in your browser.",
+                            "error"
+                        );
+
+                        break;
+
+
+                    case "audio-capture":
+
+                        setVoiceStatus(
+                            "No microphone was detected.",
+                            "error"
+                        );
+
+                        break;
+
+
+                    case "network":
+
+                        setVoiceStatus(
+                            "Speech recognition network error. Check your internet connection.",
+                            "error"
+                        );
+
+                        break;
+
+
+                    case "aborted":
+
+                        setVoiceStatus(
+                            "Dictation stopped.",
+                            ""
+                        );
+
+                        break;
+
+
+                    case "service-not-allowed":
+
+                        setVoiceStatus(
+                            "Speech recognition service is unavailable.",
+                            "error"
+                        );
+
+                        break;
+
+
+                    default:
+
+                        setVoiceStatus(
+                            "Voice dictation failed. Try again.",
+                            "error"
+                        );
+
+                }
+
+            };
+
+
+    }
+);
+
+</script>
+
 {% endblock %}
