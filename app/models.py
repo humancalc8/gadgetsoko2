@@ -19,17 +19,41 @@ class Brand(models.Model):
     def __str__(self):
         return self.name
 
-
-# 2. CATEGORY
 class Category(models.Model):
-    name = models.CharField(max_length=100, unique=True)
+    name = models.CharField(
+        max_length=100,
+        unique=True
+    )
+
+    show_on_homepage = models.BooleanField(
+        default=False,
+        verbose_name="Show on homepage"
+    )
+
+    homepage_priority = models.PositiveIntegerField(
+        default=0,
+        verbose_name="Homepage display priority",
+        help_text="Lower numbers appear first. For example, 1 appears before 2."
+    )
+
+    homepage_description = models.CharField(
+        max_length=200,
+        blank=True,
+        verbose_name="Homepage section description",
+        help_text="Optional short description displayed below the section heading."
+    )
+
+    homepage_product_limit = models.PositiveIntegerField(
+        default=4,
+        verbose_name="Products to display",
+        help_text="Maximum number of products shown in this homepage section."
+    )
 
     class Meta:
         verbose_name_plural = "Categories"
 
     def __str__(self):
         return self.name
-
 
 from decimal import Decimal
 from datetime import timedelta
@@ -460,40 +484,79 @@ from django.db.models.signals import post_save
 from django.dispatch import receiver
 
 
+from django.db import models
+from django.contrib.auth.models import User
+from django.db.models.signals import post_save
+from django.dispatch import receiver
+
+
 class UserProfile(models.Model):
-    user            = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile')
-    avatar          = models.ImageField(upload_to='avatars/', null=True, blank=True)
-    phone           = models.CharField(max_length=15, blank=True, null=True)
-    # mirrors checkout fields so they can autofill
-    region          = models.CharField(
+    user = models.OneToOneField(
+        User,
+        on_delete=models.CASCADE,
+        related_name='profile'
+    )
+
+    avatar = models.ImageField(
+        upload_to='avatars/',
+        null=True,
+        blank=True
+    )
+
+    phone = models.CharField(
+        max_length=15,
+        blank=True,
+        null=True
+    )
+
+    region = models.CharField(
         max_length=20,
-        choices=[('nairobi', 'Nairobi'), ('outside', 'Upcountry')],
+        choices=[
+            ('nairobi', 'Nairobi'),
+            ('outside', 'Upcountry')
+        ],
         default='nairobi'
     )
-    nairobi_area    = models.CharField(max_length=100, blank=True, null=True)
-    upcountry_county= models.CharField(max_length=100, blank=True, null=True)
-    upcountry_town  = models.CharField(max_length=100, blank=True, null=True)
-    address_notes   = models.TextField(blank=True, null=True)
+
+    nairobi_area = models.CharField(
+        max_length=100,
+        blank=True,
+        null=True
+    )
+
+    upcountry_county = models.CharField(
+        max_length=100,
+        blank=True,
+        null=True
+    )
+
+    upcountry_town = models.CharField(
+        max_length=100,
+        blank=True,
+        null=True
+    )
+
+    address_notes = models.TextField(
+        blank=True,
+        null=True
+    )
+
+    def get_avatar_url(self):
+        try:
+            if self.avatar and self.avatar.name:
+                return self.avatar.url
+        except (ValueError, OSError):
+            pass
+
+        return None
 
     def __str__(self):
         return f"{self.user.username}'s profile"
 
-    def get_avatar_url(self):
-        """Safe URL — falls back to None so template can use initials instead."""
-        try:
-            if self.avatar and self.avatar.name:
-                return self.avatar.url
-        except Exception:
-            pass
-        return None
 
-
-# Auto-create / auto-save profile whenever a User is saved
 @receiver(post_save, sender=User)
 def create_or_save_user_profile(sender, instance, created, **kwargs):
     if created:
-        UserProfile.objects.get_or_create(user=instance)
-    else:
         UserProfile.objects.get_or_create(user=instance)
 
 

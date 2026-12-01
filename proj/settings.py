@@ -6,8 +6,8 @@ from decimal import Decimal
 # Define BASE_DIR first, then load .env
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-load_dotenv(os.path.join(BASE_DIR, ".env"))
-
+#Aload_dotenv(os.path.join(BASE_DIR, ".env"))
+DEBUG = True
 # ---------------------------------------------------------------------------
 # SECURITY
 # ---------------------------------------------------------------------------
@@ -63,6 +63,7 @@ INSTALLED_APPS = [
     'allauth.socialaccount.providers.google',
     'app',
     'django.contrib.sitemaps',
+    'product_importer',
 ]
 
 MIDDLEWARE = [

@@ -1,0 +1,51 @@
+﻿.\app\templates\about.html:1  {% extends 'base_site.html' %}
+.\app\templates\activity.html:1  {% extends "baseadmin.html" %}
+.\app\templates\add_admin.html:1  {% extends "baseadmin.html" %}
+.\app\templates\add_product.html:1  {% extends "baseadmin.html" %}
+.\app\templates\admin_login_template.html:1  {% extends 'base_site.html' %}
+.\app\templates\analytics.html:2  {% extends "baseadmin.html" %}
+.\app\templates\cart.html:1  {% extends 'base_site.html' %}
+.\app\templates\change_password.html:1  {% extends "baseadmin.html" %}
+.\app\templates\customers.html:1  {% extends 'baseadmin.html' %}
+.\app\templates\customer_detail.html:1  {% extends 'baseadmin.html' %}
+.\app\templates\dashboard.html:1  {% extends "baseadmin.html" %}
+.\app\templates\edit_profile.html:1  {% extends 'base_site.html' %}
+.\app\templates\index.html:2  {% extends 'base_site.html' %}
+.\app\templates\index.html:1579  {% include "partials/_homepage_product_card.html" with product=product %}
+.\app\templates\index.html:1613  {% include "partials/_homepage_product_card.html" with product=product %}
+.\app\templates\index.html:1647  {% include "partials/_homepage_product_card.html" with product=product %}
+.\app\templates\index.html:1692  {% include "partials/_homepage_product_card.html" with product=product %}
+.\app\templates\index.html:1822  {% include "partials/_homepage_product_card.html" with product=product %}
+.\app\templates\index.html:1856  {% include "partials/_homepage_product_card.html" with product=product %}
+.\app\templates\login.html:1  {% extends 'base_site.html' %}
+.\app\templates\manage_orders.html:1  {% extends "baseadmin.html" %}
+.\app\templates\manage_products.html:1  {% extends "baseadmin.html" %}
+.\app\templates\market_product.html:1  {% extends 'baseadmin.html' %}
+.\app\templates\my_orders.html:1  {% extends 'base_site.html' %}   {# swap for your actual base template name #}
+.\app\templates\my_orders.html:349  {% include 'partials/_order_card.html' %}
+.\app\templates\my_orders.html:353  {% include 'partials/_order_card.html' %}
+.\app\templates\my_orders.html:357  {% include 'partials/_order_card.html' %}
+.\app\templates\my_orders.html:362  {% include 'partials/_order_card.html' %}
+.\app\templates\products.html:1  {% extends 'base_site.html' %}
+.\app\templates\product_detail.html:1  {% extends 'base_site.html' %}
+.\app\templates\search_results.html:1  {% extends 'base_site.html' %}
+.\app\templates\settings.html:1  {% extends "baseadmin.html" %}
+.\app\templates\signup.html:1  {% extends 'base_site.html' %}
+.\app\templates\verify_otp.html:1  {% extends 'base_site.html' %}
+.\app\templates\auth\password_reset.html:2  {% extends 'base_site.html' %}
+.\app\templates\auth\password_reset_complete.html:2  {% extends 'base_site.html' %}
+.\app\templates\auth\password_reset_confirm.html:1  {% extends 'base_site.html' %}
+.\app\templates\auth\password_reset_done.html:2  {% extends 'base_site.html' %}
+.\app\templates\blog\blog_detail.html:2  {% extends "base_site.html" %}
+.\app\templates\blog\blog_list.html:2  {% extends "base_site.html" %}
+.\app\templates\dashboard\blog\add_blog.html:1  {% extends "baseadmin.html" %}
+.\app\templates\dashboard\blog\blog_edit.html:1  {% extends "baseadmin.html" %}
+.\app\templates\dashboard\blog\blog_form.html:1  {% extends "baseadmin.html" %}
+.\app\templates\dashboard\blog\blog_list.html:1  {% extends "baseadmin.html" %}
+.\app\templates\partials\_homepage_product_card.html:2  {% extends 'base_site.html' %}
+.\app\templates\partials\_homepage_product_card.html:1252  {% include 'partials/_homepage_product_card.html' with product=product %}
+.\app\templates\partials\_homepage_product_card.html:1281  {% include 'partials/_homepage_product_card.html' with product=product %}
+.\app\templates\partials\_homepage_product_card.html:1310  {% include 'partials/_homepage_product_card.html' with product=product %}
+.\app\templates\partials\_homepage_product_card.html:1339  {% include 'partials/_homepage_product_card.html' with product=product %}
+.\app\templates\partials\_homepage_product_card.html:1407  {% include 'partials/_homepage_product_card.html' with product=product %}
+.\app\templates\partials\_homepage_product_card.html:1436  {% include 'partials/_homepage_product_card.html' with product=product %}

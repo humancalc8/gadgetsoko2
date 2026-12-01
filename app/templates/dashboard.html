@@ -35,7 +35,91 @@
         font-weight: bold; 
         font-size: 0.9rem;
     }
+.importer-section {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 24px;
+    margin-bottom: 30px;
+}
 
+.importer-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.importer-heading h2 {
+    margin: 0 0 6px;
+    color: #14243b;
+}
+
+.importer-heading p {
+    margin: 0;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.importer-primary {
+    background: #174ea6;
+    color: #fff;
+    padding: 11px 17px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.importer-links {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.importer-link {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 18px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    text-decoration: none;
+    color: #14243b;
+    transition: border-color .2s, background .2s;
+}
+
+.importer-link:hover {
+    border-color: #174ea6;
+    background: #f8faff;
+}
+
+.importer-link span {
+    color: #174ea6;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.importer-link strong {
+    font-size: 16px;
+}
+
+.importer-link small {
+    color: #64748b;
+    line-height: 1.5;
+}
+
+@media (max-width: 700px) {
+    .importer-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .importer-links {
+        grid-template-columns: 1fr;
+    }
+}
     /* Cards & Layout */
     .cards {
         display: grid;
@@ -107,7 +191,37 @@
     <a href="/admin/" class="btn-nav btn-admin">⚙️ Manage Brands & Categories</a>
     <a href="{% url 'index' %}" class="btn-nav btn-site">🏠 Back to Site</a>
 </div>
+<section class="importer-section">
+    <div class="importer-heading">
+        <div>
+            <h2>Product Importer</h2>
+            <p>Import products from authorised supplier websites and review them before adding them to your store.</p>
+        </div>
+        <a href="{% url 'admin:product_importer_importjob_add' %}" class="importer-primary">
+            + New Import
+        </a>
+    </div>
 
+    <div class="importer-links">
+        <a href="{% url 'admin:product_importer_importsource_changelist' %}" class="importer-link">
+            <span>01</span>
+            <strong>Import Sources</strong>
+            <small>Manage supplier websites and sources</small>
+        </a>
+
+        <a href="{% url 'admin:product_importer_importjob_changelist' %}" class="importer-link">
+            <span>02</span>
+            <strong>Import Jobs</strong>
+            <small>Create and monitor product imports</small>
+        </a>
+
+        <a href="{% url 'admin:product_importer_importitem_changelist' %}" class="importer-link">
+            <span>03</span>
+            <strong>Product Review</strong>
+            <small>Check extracted products before publishing</small>
+        </a>
+    </div>
+</section>
 <div class="cards">
     <div class="card"><h3>Products</h3><p>{{ products_count|default:"0" }}</p></div>
     <div class="card"><h3>Orders</h3><p>{{ orders_count|default:"0" }}</p></div>

@@ -393,14 +393,16 @@ def register_mpesa_urls(request):
         return JsonResponse({"error": "Registration failed"}, status=500)
 
 
+from django.db.models import Sum, Prefetch
 # ═══════════════════════════════════════════════════════════
 # PUBLIC VIEWS
 # ═══════════════════════════════════════════════════════════
+
 def index_view(request):
     now = timezone.now()
 
     # ---------------------------------------------------------
-    # Get products that may have active discounts
+    # ACTIVE DISCOUNTS
     # ---------------------------------------------------------
     active_products = Product.objects.filter(
         discount__gt=0,
@@ -408,37 +410,26 @@ def index_view(request):
         discount_start_time__isnull=False,
     ).order_by('-discount')
 
-    # ---------------------------------------------------------
-    # Determine active/expired discounts in Python
-    # This avoids SQLite's limitation with:
-    # F(integer) * DurationField
-    # ---------------------------------------------------------
     quick_sales = []
-
     expired_ids = []
 
     for product in active_products:
-        if not product.discount_start_time:
-            continue
-
         duration_hours = product.discount_duration_hours or 0
 
         expiry = product.discount_start_time + timedelta(
             hours=duration_hours
         )
 
-        if expiry < now:
+        if expiry <= now:
             expired_ids.append(product.id)
             continue
 
-        if expiry > now:
+        # Only display the first 8 active discounted products.
+        if len(quick_sales) < 8:
             quick_sales.append(product)
 
-        if len(quick_sales) >= 8:
-            break
-
     # ---------------------------------------------------------
-    # Clean up expired discounts
+    # CLEAN UP EXPIRED DISCOUNTS
     # ---------------------------------------------------------
     try:
         if expired_ids:
@@ -461,12 +452,55 @@ def index_view(request):
         )
 
     # ---------------------------------------------------------
-    # Brands
+    # BRANDS
     # ---------------------------------------------------------
     brands = Brand.objects.all()
 
     # ---------------------------------------------------------
-    # Featured products
+    # HOMEPAGE CATEGORY SECTIONS
+    # ---------------------------------------------------------
+    homepage_categories = (
+        Category.objects.filter(
+            show_on_homepage=True
+        )
+        .order_by(
+            'homepage_priority',
+            'name'
+        )
+        .prefetch_related(
+            Prefetch(
+                'products',
+                queryset=Product.objects.filter(
+                    stock__gt=0
+                ).order_by('-id'),
+                to_attr='homepage_products'
+            )
+        )
+    )
+
+    homepage_sections = []
+
+    for category in homepage_categories:
+        product_limit = category.homepage_product_limit
+
+        if product_limit <= 0:
+            continue
+
+        category_products = category.homepage_products[
+            :product_limit
+        ]
+
+        # Do not display empty category sections.
+        if not category_products:
+            continue
+
+        homepage_sections.append({
+            'category': category,
+            'products': category_products,
+        })
+
+    # ---------------------------------------------------------
+    # FEATURED PRODUCTS
     # ---------------------------------------------------------
     all_featured = Product.objects.all().order_by('-id')
 
@@ -480,7 +514,7 @@ def index_view(request):
     )
 
     # ---------------------------------------------------------
-    # Cart count
+    # CART COUNT
     # ---------------------------------------------------------
     cart_count = 0
 
@@ -494,7 +528,7 @@ def index_view(request):
         cart_count = result['total'] or 0
 
     # ---------------------------------------------------------
-    # Render homepage
+    # RENDER HOMEPAGE
     # ---------------------------------------------------------
     return render(
         request,
@@ -503,13 +537,15 @@ def index_view(request):
             'brands': brands,
             'quick_sales': quick_sales,
             'featured_products': featured_products,
+            'homepage_sections': homepage_sections,
             'cart_count': cart_count,
         }
     )
+
 def about(request):
     return render(request, 'about.html')
 
-    import json
+import json
 
 from django.core.files.base import ContentFile
 from django.http import JsonResponse
@@ -1149,8 +1185,32 @@ def save_product_ajax(request):
         # 15. CREATE PRODUCT
         # =========================================================
 
+        # =========================================================
+# 15. SAVE UPLOADED PRODUCT IMAGE
+# =========================================================
+
+# The frontend sends files using:
+# name="images"
+
+            # =========================================================
+        # 15. SAVE UPLOADED PRODUCT IMAGE
+        # =========================================================
+
+        uploaded_images = request.FILES.getlist("images")
+
+        primary_image = (
+            uploaded_images[0]
+            if uploaded_images
+            else None
+        )
+
+        # =========================================================
+        # 16. CREATE PRODUCT
+        # =========================================================
+
         product = Product.objects.create(
-            **product_data
+            **product_data,
+            image=primary_image
         )
 
         # =========================================================
@@ -1341,37 +1401,172 @@ def shop_view(request):
         'selected_brand': brand_id,
         'selected_category': category_id,
     })
+import json
+from types import SimpleNamespace
+
+from django.db.models import Sum
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404, render
+from django.views.decorators.http import require_POST
+# ═══════════════════════════════════════════════════════════
+# CART SYSTEM
+# Supports authenticated database carts and anonymous session carts
+# ═══════════════════════════════════════════════════════════
+
+
+def _get_guest_cart(request):
+    """
+    Return the guest cart from the current Django session.
+
+    Format:
+    {
+        "12": {"quantity": 2},
+        "15": {"quantity": 1}
+    }
+    """
+    cart = request.session.get('cart', {})
+
+    if not isinstance(cart, dict):
+        cart = {}
+
+    cleaned_cart = {}
+
+    for product_id, item in cart.items():
+        try:
+            product_id = str(int(product_id))
+
+            if isinstance(item, dict):
+                quantity = int(item.get('quantity', 0))
+            else:
+                # Supports older session carts that stored quantities directly.
+                quantity = int(item)
+
+            if quantity > 0:
+                cleaned_cart[product_id] = {'quantity': quantity}
+
+        except (TypeError, ValueError):
+            continue
+
+    request.session['cart'] = cleaned_cart
+    return cleaned_cart
+
+
+def _save_guest_cart(request, cart):
+    """Save the guest cart and mark the session as modified."""
+    request.session['cart'] = cart
+    request.session.modified = True
+
+
+def _guest_cart_count(cart):
+    """Calculate the total number of products in a guest cart."""
+    return sum(
+        int(item.get('quantity', 0))
+        for item in cart.values()
+    )
+
+
+def _product_image_url(product):
+    """Get a product image with a safe fallback."""
+    first_image = product.images.first()
+
+    if first_image:
+        return first_image.image.url
+
+    if product.image:
+        return product.image.url
+
+    return '/static/images/default.png'
+
+
+def _guest_cart_items(request):
+    """
+    Convert session cart entries into objects compatible with templates
+    that use item.product and item.quantity.
+    """
+    cart = _get_guest_cart(request)
+    items = []
+    total = 0
+    changed = False
+
+    for product_id, cart_data in list(cart.items()):
+        try:
+            product = Product.objects.get(id=int(product_id))
+        except (Product.DoesNotExist, ValueError):
+            cart.pop(product_id, None)
+            changed = True
+            continue
+
+        quantity = int(cart_data.get('quantity', 0))
+
+        # Remove unavailable products.
+        if not product.stock or product.stock <= 0:
+            cart.pop(product_id, None)
+            changed = True
+            continue
+
+        # Keep quantities within available stock.
+        if quantity > product.stock:
+            quantity = product.stock
+            cart[product_id] = {'quantity': quantity}
+            changed = True
+
+        # The guest item's ID is its product ID.
+        item = SimpleNamespace(
+            id=product.id,
+            product=product,
+            quantity=quantity,
+        )
+
+        items.append(item)
+        total += quantity * product.final_price
+
+    if changed:
+        _save_guest_cart(request, cart)
+
+    return items, total, _guest_cart_count(cart)
 
 
 # ═══════════════════════════════════════════════════════════
-# CART
+# VIEW CART
 # ═══════════════════════════════════════════════════════════
 
-@login_required
 def view_cart(request):
-    cart_items = CartItem.objects.filter(user=request.user).select_related('product')
-    total = sum(item.quantity * item.product.final_price for item in cart_items)
-    cart_count = sum(item.quantity for item in cart_items)
+    if request.user.is_authenticated:
+        cart_items = list(
+            CartItem.objects
+            .filter(user=request.user)
+            .select_related('product')
+        )
+
+        total = sum(
+            item.quantity * item.product.final_price
+            for item in cart_items
+        )
+
+        cart_count = sum(item.quantity for item in cart_items)
+
+    else:
+        cart_items, total, cart_count = _guest_cart_items(request)
 
     if request.GET.get('ajax'):
         items = []
+
         for item in cart_items:
             product = item.product
-            first_image = product.images.first()
-            if first_image:
-                image_url = first_image.image.url
-            elif product.image:
-                image_url = product.image.url
-            else:
-                image_url = '/static/images/default.png'
+
             items.append({
                 'id': item.id,
                 'price': float(product.final_price),
                 'name': product.name,
                 'quantity': item.quantity,
-                'image': image_url,
+                'image': _product_image_url(product),
             })
-        return JsonResponse({'items': items, 'total': float(total), 'cart_count': cart_count})
+
+        return JsonResponse({
+            'items': items,
+            'total': float(total),
+            'cart_count': cart_count,
+        })
 
     return render(request, 'cart.html', {
         'cart_items': cart_items,
@@ -1380,102 +1575,446 @@ def view_cart(request):
     })
 
 
-@login_required
+# ═══════════════════════════════════════════════════════════
+# ADD TO CART
+# ═══════════════════════════════════════════════════════════
+
 @require_POST
 def add_to_cart(request, product_id):
     product = get_object_or_404(Product, id=product_id)
 
     if not product.stock or product.stock <= 0:
-        return JsonResponse({"success": False, "message": "Product is out of stock."})
+        return JsonResponse({
+            'success': False,
+            'error': 'This product is currently out of stock.',
+            'message': 'This product is currently out of stock.',
+        })
 
-    cart_item, created = CartItem.objects.get_or_create(
-        user=request.user, product=product, defaults={'quantity': 1}
-    )
+    # LOGGED-IN CUSTOMER: use database cart.
+    if request.user.is_authenticated:
 
-    if not created:
-        if cart_item.quantity + 1 > product.stock:
-            return JsonResponse({"success": False, "message": "Not enough stock available."})
-        cart_item.quantity += 1
-        cart_item.save()
+        cart_item, created = CartItem.objects.get_or_create(
+            user=request.user,
+            product=product,
+            defaults={'quantity': 1},
+        )
 
-    cart_count = (
-        CartItem.objects.filter(user=request.user).aggregate(total=Sum('quantity'))['total'] or 0
-    )
-    return JsonResponse({"success": True, "cart_count": cart_count})
+        if not created:
+            if cart_item.quantity + 1 > product.stock:
+                return JsonResponse({
+                    'success': False,
+                    'error': 'Not enough stock available.',
+                    'message': 'Not enough stock available.',
+                })
+
+            cart_item.quantity += 1
+            cart_item.save(update_fields=['quantity'])
+
+        cart_count = (
+            CartItem.objects
+            .filter(user=request.user)
+            .aggregate(total=Sum('quantity'))['total'] or 0
+        )
+
+    # GUEST CUSTOMER: use Django session.
+    else:
+        cart = _get_guest_cart(request)
+        key = str(product.id)
+
+        current_quantity = cart.get(key, {}).get('quantity', 0)
+
+        if current_quantity + 1 > product.stock:
+            return JsonResponse({
+                'success': False,
+                'error': 'Not enough stock available.',
+                'message': 'Not enough stock available.',
+            })
+
+        cart[key] = {
+            'quantity': current_quantity + 1
+        }
+
+        _save_guest_cart(request, cart)
+        cart_count = _guest_cart_count(cart)
+
+    return JsonResponse({
+        'success': True,
+        'cart_count': cart_count,
+        'message': 'Product added to your bag.',
+    })
 
 
-@login_required
+# ═══════════════════════════════════════════════════════════
+# INCREASE CART QUANTITY
+# ═══════════════════════════════════════════════════════════
+
+@require_POST
 def increase_cart(request, item_id):
-    item = get_object_or_404(CartItem, id=item_id, user=request.user)
-    item.quantity += 1
-    item.save()
-    return JsonResponse({"success": True, "quantity": item.quantity})
+
+    # LOGGED-IN CUSTOMER
+    if request.user.is_authenticated:
+        item = get_object_or_404(
+            CartItem,
+            id=item_id,
+            user=request.user,
+        )
+
+        if item.quantity + 1 > item.product.stock:
+            return JsonResponse({
+                'success': False,
+                'error': 'Not enough stock available.',
+            })
+
+        item.quantity += 1
+        item.save(update_fields=['quantity'])
+
+        cart_count = (
+            CartItem.objects
+            .filter(user=request.user)
+            .aggregate(total=Sum('quantity'))['total'] or 0
+        )
+
+        return JsonResponse({
+            'success': True,
+            'quantity': item.quantity,
+            'cart_count': cart_count,
+        })
+
+    # GUEST CUSTOMER: item_id is the product ID.
+    cart = _get_guest_cart(request)
+    key = str(item_id)
+
+    if key not in cart:
+        return JsonResponse({
+            'success': False,
+            'error': 'This item is no longer in your bag.',
+        }, status=404)
+
+    product = get_object_or_404(Product, id=item_id)
+
+    current_quantity = cart[key]['quantity']
+
+    if not product.stock or current_quantity + 1 > product.stock:
+        return JsonResponse({
+            'success': False,
+            'error': 'Not enough stock available.',
+        })
+
+    cart[key]['quantity'] = current_quantity + 1
+    _save_guest_cart(request, cart)
+
+    return JsonResponse({
+        'success': True,
+        'quantity': cart[key]['quantity'],
+        'cart_count': _guest_cart_count(cart),
+    })
 
 
-@login_required
+# ═══════════════════════════════════════════════════════════
+# DECREASE CART QUANTITY
+# ═══════════════════════════════════════════════════════════
+
+@require_POST
 def decrease_cart(request, item_id):
-    item = get_object_or_404(CartItem, id=item_id, user=request.user)
-    if item.quantity > 1:
-        item.quantity -= 1
-        item.save()
-        return JsonResponse({"success": True, "quantity": item.quantity})
-    item.delete()
-    return JsonResponse({"success": True, "quantity": 0, "removed": True})
+
+    # LOGGED-IN CUSTOMER
+    if request.user.is_authenticated:
+        item = get_object_or_404(
+            CartItem,
+            id=item_id,
+            user=request.user,
+        )
+
+        if item.quantity > 1:
+            item.quantity -= 1
+            item.save(update_fields=['quantity'])
+
+            return JsonResponse({
+                'success': True,
+                'quantity': item.quantity,
+                'cart_count': (
+                    CartItem.objects
+                    .filter(user=request.user)
+                    .aggregate(total=Sum('quantity'))['total'] or 0
+                ),
+            })
+
+        item.delete()
+
+        cart_count = (
+            CartItem.objects
+            .filter(user=request.user)
+            .aggregate(total=Sum('quantity'))['total'] or 0
+        )
+
+        return JsonResponse({
+            'success': True,
+            'quantity': 0,
+            'removed': True,
+            'cart_count': cart_count,
+        })
+
+    # GUEST CUSTOMER
+    cart = _get_guest_cart(request)
+    key = str(item_id)
+
+    if key not in cart:
+        return JsonResponse({
+            'success': False,
+            'error': 'This item is no longer in your bag.',
+        }, status=404)
+
+    current_quantity = cart[key]['quantity']
+
+    if current_quantity > 1:
+        cart[key]['quantity'] = current_quantity - 1
+        _save_guest_cart(request, cart)
+
+        return JsonResponse({
+            'success': True,
+            'quantity': cart[key]['quantity'],
+            'cart_count': _guest_cart_count(cart),
+        })
+
+    cart.pop(key, None)
+    _save_guest_cart(request, cart)
+
+    return JsonResponse({
+        'success': True,
+        'quantity': 0,
+        'removed': True,
+        'cart_count': _guest_cart_count(cart),
+    })
 
 
-@login_required
+# ═══════════════════════════════════════════════════════════
+# REMOVE CART ITEM
+# ═══════════════════════════════════════════════════════════
+
+@require_POST
 def remove_cart(request, item_id):
-    item = get_object_or_404(CartItem, id=item_id, user=request.user)
-    item.delete()
-    return JsonResponse({"success": True})
+
+    # LOGGED-IN CUSTOMER: item_id is CartItem.id.
+    if request.user.is_authenticated:
+        item = get_object_or_404(
+            CartItem,
+            id=item_id,
+            user=request.user,
+        )
+        item.delete()
+
+        cart_count = (
+            CartItem.objects
+            .filter(user=request.user)
+            .aggregate(total=Sum('quantity'))['total'] or 0
+        )
+
+        return JsonResponse({
+            'success': True,
+            'cart_count': cart_count,
+        })
+
+    # GUEST CUSTOMER: item_id is Product.id.
+    cart = _get_guest_cart(request)
+    cart.pop(str(item_id), None)
+    _save_guest_cart(request, cart)
+
+    return JsonResponse({
+        'success': True,
+        'cart_count': _guest_cart_count(cart),
+    })
 
 
+# ═══════════════════════════════════════════════════════════
+# REMOVE FROM CART BY PRODUCT ID
+# ═══════════════════════════════════════════════════════════
+
+@require_POST
 def remove_from_cart(request, product_id):
-    """Session-based cart removal (guest users)."""
-    cart = request.session.get('cart', {})
-    product_id = str(product_id)
-    if product_id in cart:
-        del cart[product_id]
-    request.session['cart'] = cart
-    return JsonResponse({'cart_count': sum(item['quantity'] for item in cart.values())})
+
+    if request.user.is_authenticated:
+        CartItem.objects.filter(
+            user=request.user,
+            product_id=product_id,
+        ).delete()
+
+        cart_count = (
+            CartItem.objects
+            .filter(user=request.user)
+            .aggregate(total=Sum('quantity'))['total'] or 0
+        )
+
+    else:
+        cart = _get_guest_cart(request)
+        cart.pop(str(product_id), None)
+        _save_guest_cart(request, cart)
+        cart_count = _guest_cart_count(cart)
+
+    return JsonResponse({
+        'success': True,
+        'cart_count': cart_count,
+    })
 
 
+# ═══════════════════════════════════════════════════════════
+# UPDATE CART
+# ═══════════════════════════════════════════════════════════
+
+@require_POST
 def update_cart(request):
-    if request.method != 'POST':
-        return JsonResponse({'error': 'Invalid method'}, status=405)
 
-    data = json.loads(request.body)
+    try:
+        data = json.loads(request.body)
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return JsonResponse({
+            'success': False,
+            'error': 'Invalid request data.',
+        }, status=400)
+
     product_id = data.get('id')
     action = data.get('action')
 
+    if not product_id or action not in ('add', 'remove', 'delete'):
+        return JsonResponse({
+            'success': False,
+            'error': 'Invalid cart action.',
+        }, status=400)
+
     product = get_object_or_404(Product, id=product_id)
-    cart_item, created = CartItem.objects.get_or_create(user=request.user, product=product)
+
+    if request.user.is_authenticated:
+        cart_item, created = CartItem.objects.get_or_create(
+            user=request.user,
+            product=product,
+            defaults={'quantity': 0},
+        )
+
+        if action == 'add':
+            if not product.stock or cart_item.quantity + 1 > product.stock:
+                if created:
+                    cart_item.delete()
+
+                return JsonResponse({
+                    'success': False,
+                    'error': 'Not enough stock available.',
+                })
+
+            cart_item.quantity += 1
+
+        elif action == 'remove':
+            cart_item.quantity -= 1
+
+        elif action == 'delete':
+            cart_item.delete()
+
+            return JsonResponse({
+                'success': True,
+                'status': 'deleted',
+            })
+
+        if cart_item.quantity <= 0:
+            cart_item.delete()
+
+            return JsonResponse({
+                'success': True,
+                'status': 'deleted',
+            })
+
+        cart_item.save(update_fields=['quantity'])
+
+        return JsonResponse({
+            'success': True,
+            'status': 'updated',
+            'quantity': cart_item.quantity,
+        })
+
+    # GUEST CUSTOMER
+    cart = _get_guest_cart(request)
+    key = str(product.id)
+    current_quantity = cart.get(key, {}).get('quantity', 0)
 
     if action == 'add':
-        cart_item.quantity += 1
+        if not product.stock or current_quantity + 1 > product.stock:
+            return JsonResponse({
+                'success': False,
+                'error': 'Not enough stock available.',
+            })
+
+        cart[key] = {
+            'quantity': current_quantity + 1
+        }
+
     elif action == 'remove':
-        cart_item.quantity -= 1
+        if current_quantity <= 1:
+            cart.pop(key, None)
+        else:
+            cart[key] = {
+                'quantity': current_quantity - 1
+            }
 
-    if action == 'delete' or cart_item.quantity <= 0:
-        cart_item.delete()
-        return JsonResponse({'status': 'deleted'})
+    elif action == 'delete':
+        cart.pop(key, None)
 
-    cart_item.save()
-    return JsonResponse({'status': 'updated', 'quantity': cart_item.quantity})
+    _save_guest_cart(request, cart)
 
+    if key not in cart:
+        return JsonResponse({
+            'success': True,
+            'status': 'deleted',
+            'cart_count': _guest_cart_count(cart),
+        })
+
+    return JsonResponse({
+        'success': True,
+        'status': 'updated',
+        'quantity': cart[key]['quantity'],
+        'cart_count': _guest_cart_count(cart),
+    })
+
+
+# ═══════════════════════════════════════════════════════════
+# GET CART DATA
+# ═══════════════════════════════════════════════════════════
 
 def get_cart(request):
-    items = CartItem.objects.filter(user=request.user)
-    cart_data = [{
-        'id': item.product.id,
-        'name': item.product.name,
-        'price': item.product.price,
-        'image': item.product.image.url,
-        'quantity': item.quantity,
-    } for item in items]
-    return JsonResponse({'cart': cart_data})
 
+    if request.user.is_authenticated:
+        cart_items = (
+            CartItem.objects
+            .filter(user=request.user)
+            .select_related('product')
+        )
 
+        cart_data = [{
+            'id': item.product.id,
+            'name': item.product.name,
+            'price': float(item.product.final_price),
+            'image': _product_image_url(item.product),
+            'quantity': item.quantity,
+        } for item in cart_items]
+
+    else:
+        cart = _get_guest_cart(request)
+        cart_data = []
+
+        for product_id, item in cart.items():
+            try:
+                product = Product.objects.get(id=int(product_id))
+            except (Product.DoesNotExist, ValueError):
+                continue
+
+            cart_data.append({
+                'id': product.id,
+                'name': product.name,
+                'price': float(product.final_price),
+                'image': _product_image_url(product),
+                'quantity': item['quantity'],
+            })
+
+    return JsonResponse({
+        'cart': cart_data,
+        'cart_count': sum(item['quantity'] for item in cart_data),
+    })
 # ═══════════════════════════════════════════════════════════
 # CHECKOUT
 # ═══════════════════════════════════════════════════════════

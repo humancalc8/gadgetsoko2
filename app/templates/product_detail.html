@@ -1867,4 +1867,26 @@ document.addEventListener(
 
 </script>
 
+
+<style>
+/* GADGET SOKO — page-specific premium finish */
+{% comment %}Visual layer only: all Django tags, forms, URLs and data bindings remain untouched.{% endcomment %}
+main{width:100%}
+body:has(.shop-wrapper),body:has(.stage-box),body:has(.banner-wrapper){background:#f5f7fa}
+.shop-wrapper{max-width:1440px;padding-top:26px;padding-bottom:55px;gap:22px}
+.sidebar{width:270px}
+.sidebar-card{padding:18px}
+.main-content{min-width:0}
+.product-grid{grid-template-columns:repeat(auto-fill,minmax(205px,1fr))}
+.stage-box{border-radius:16px;border:1px solid #e8edf3;background:linear-gradient(145deg,#fff,#f7f9fb);box-shadow:0 8px 24px rgba(20,43,74,.04)}
+.p-title{font-weight:800;letter-spacing:-.04em;color:#172c48}
+.p-short-desc{background:#fff7f1;border-left-color:#f26a21;border-radius:8px}
+.thumb-btn{border-radius:9px;border-color:#e5eaf0}
+.thumb-btn.active{border-color:#f26a21}
+.rich-text{color:#526176}
+#categories h2,.section-heading h2{color:#172c48}
+.banner-wrapper{margin:18px auto 24px}
+@media(max-width:767px){.shop-wrapper{padding:14px 4% 35px}.sidebar{width:100%}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+
 {% endblock %}

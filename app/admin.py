@@ -26,14 +26,53 @@ class BrandAdmin(admin.ModelAdmin):
     brand_logo_preview.short_description = 'Logo'
 
 
-# ─────────────────────────────────────────────────────────────────
-# CATEGORY
-# ─────────────────────────────────────────────────────────────────
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
-    list_display = ('name',)
+    list_display = (
+        'name',
+        'show_on_homepage',
+        'homepage_priority',
+        'homepage_product_limit',
+    )
 
+    list_editable = (
+        'show_on_homepage',
+        'homepage_priority',
+        'homepage_product_limit',
+    )
 
+    list_filter = (
+        'show_on_homepage',
+    )
+
+    search_fields = (
+        'name',
+    )
+
+    ordering = (
+        'homepage_priority',
+        'name',
+    )
+
+    fieldsets = (
+        ('Category Information', {
+            'fields': (
+                'name',
+            )
+        }),
+        ('Homepage Section Settings', {
+            'fields': (
+                'show_on_homepage',
+                'homepage_priority',
+                'homepage_description',
+                'homepage_product_limit',
+            ),
+            'description': (
+                'Control whether this category appears on the homepage '
+                'and where its section is positioned.'
+            )
+        }),
+    )
 # ─────────────────────────────────────────────────────────────────
 # PRODUCT
 # ─────────────────────────────────────────────────────────────────

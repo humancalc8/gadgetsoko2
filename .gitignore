@@ -1,27 +1,50 @@
-# Django database
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Databases
 db.sqlite3
 *.sqlite3
 
-# Environment variables
-.env
-
-# Media uploads
+# User uploads
 media/
+uploads/
 
 # Python
 __pycache__/
 *.py[cod]
+*.pyo
 
-# Virtual environment
+# Virtual environments
 venv/
 .venv/
 
-# Django generated static files
+# Django generated files
 staticfiles/
 
 # Logs
 *.log
 
+# IDE and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+
 # AI test files
 test-ai-image.jpg
 test-ai-video.mp4
+
+# Accidental empty files
+/0
+/1
+/26.2.1
+/3
+/800

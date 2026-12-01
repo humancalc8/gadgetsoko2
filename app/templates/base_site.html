@@ -1,10 +1,13 @@
+
 {% load static %}
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}GadgetSoko{% endblock %}</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="description" content="{% block meta_description %}Shop quality electronics, phones, computers, accessories and smart technology at Gadget Soko Kenya.{% endblock %}">
+    <title>{% block title %}Gadget Soko | Elite Market for the Bold{% endblock %}</title>
 
     <script type="application/ld+json">
     {
@@ -12,7 +15,14 @@
       "@type": "Organization",
       "name": "Gadget Soko Kenya",
       "url": "https://gadgetsoko.com/",
-      "logo": "https://gadgetsoko.com/static/images/favicon-32x32.png"
+      "logo": "https://gadgetsoko.com/static/images/FF.png",
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "telephone": "+254-759-829-235",
+        "contactType": "customer service",
+        "areaServed": "KE",
+        "availableLanguage": "English"
+      }
     }
     </script>
 
@@ -21,1314 +31,1839 @@
     <link rel="icon" type="image/png" sizes="16x16" href="{% static 'images/favicon-16x16.png' %}">
     <link rel="manifest" href="{% static 'site.webmanifest' %}">
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inria+Serif:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Jost:ital,wght@0,100..900;1,100..900&family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
-
     <style>
-
-        /* ── FONT VARIABLES ── */
         :root {
-            --font-heading: 'Jost', sans-serif;
-            --font-body:    'Open Sans', sans-serif;
-            --font-serif:   'Inria Serif', serif;
-            --font-ui:      'Inter', sans-serif;
+            --font-heading:"Inter",system-ui,sans-serif;
+            --font-body:"Inter",system-ui,sans-serif;
+            --primary:#d71920;
+            --primary-hover:#b51219;
+            --ink:#14243b;
+            --blue:#174ea6;
+            --blue-dark:#123d83;
+            --blue-soft:#eef3fb;
+            --navy:#14243b;
+            --navy-deep:#0e1a2c;
+            --success:#16834a;
+            --bg-light:#f4f5f7;
+            --white:#fff;
+            --text-main:#1f2937;
+            --text-muted:#6b7686;
+            --border:#e5e8ed;
+            --radius:8px;
+            --shadow-sm:0 1px 3px rgba(20,36,59,.06);
+            --shadow-md:0 8px 24px rgba(20,36,59,.12);
+            --page-width:1360px;
+            --bottom-nav-h:60px;
+            --safe-bottom:env(safe-area-inset-bottom,0px);
 
-            --primary:       #f4330c;
-            --primary-hover: #d73d1f;
-            --navy:          #0b3a63;
-            --success:       #00a650;
-            --bg-light:      #f4f6f8;
-            --white:         #ffffff;
-            --text-main:     #1e293b;
-            --text-muted:    #64748b;
-            --border:        #e2e8f0;
-            --shadow-sm:     0 2px 8px rgba(0,0,0,0.06);
-            --shadow-md:     0 10px 25px rgba(0,0,0,0.1);
-            --radius-sm:     8px;
-            --radius-md:     14px;
-            --transition:    all 0.3s cubic-bezier(0.4,0,0.2,1);
-
-            --admin-bg:      rgba(255,215,0,0.18);
-            --admin-border:  rgba(255,215,0,0.55);
-            --admin-text:    #ffd700;
-            --admin-hover:   rgba(255,215,0,0.30);
+            /* Legacy aliases */
+            --gs-orange:#d71920;
+            --gs-navy:#14243b;
+            --gs-green:#16a34a;
+            --admin-text:#f2c94c;
+            --text-main-legacy:#1f2937;
+            --transition:.18s ease;
+            --radius-sm:6px;
+            --radius-md:12px;
         }
 
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-        html { scroll-behavior: smooth; }
+        *,*::before,*::after { box-sizing:border-box; }
+
+        html {
+            scroll-behavior:smooth;
+            scroll-padding-top:140px;
+        }
 
         body {
-            font-family: var(--font-body);
-            background: var(--bg-light);
-            color: var(--text-main);
-            line-height: 1.6;
-            overflow-x: hidden;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-/* ── Hide Google one-tap signin button ── */
-#g_id_onload,
-.g_id_signin,
-iframe[src*="accounts.google.com/gsi"] {
-    display: none !important;
-    visibility: hidden !important;
-    pointer-events: none !important;
-}
-        a { text-decoration: none; color: inherit; transition: var(--transition); }
-        button { cursor: pointer; transition: var(--transition); }
-
-        /* ── NAVBAR ── */
-        .gs-navbar {
-            background: var(--primary) !important;
-            position: sticky; top: 0; z-index: 1000;
-            box-shadow: 0 2px 10px rgba(238,77,45,0.3);
-            margin-bottom: 0 !important;
+            margin:0;
+            min-height:100vh;
+            display:flex;
+            flex-direction:column;
+            background:var(--bg-light);
+            color:var(--text-main);
+            font:400 14px/1.55 var(--font-body);
+            overflow-x:hidden;
+            -webkit-font-smoothing:antialiased;
         }
 
-        .gs-logo img { height: 42px; display: block; }
+        body,button,input { font-family:var(--font-body); }
 
-        /* ── NAV LINK: IN16HUB-style bottom bar grows upward ── */
-        .gs-nav-link {
-            position: relative;
-            color: rgba(255,255,255,0.92) !important;
-            font-family: var(--font-heading);
-            font-weight: 600;
-            font-size: 14px;
-            letter-spacing: 0.3px;
-            padding: 7px 11px !important;
-            border-radius: var(--radius-sm);
-            white-space: nowrap;
-            overflow: hidden;
-        }
-        .gs-nav-link::after {
-            content: "";
-            position: absolute;
-            bottom: 0;
-            left: 7px;
-            right: 7px;
-            height: 2px;
-            background: #fff;
-            transform: scaleY(0);
-            transform-origin: bottom center;
-            transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-        .gs-nav-link:hover::after,
-        .gs-nav-link.active::after {
-            transform: scaleY(1);
-        }
-        .gs-nav-link::before {
-            content: none;
+        h1,h2,h3,h4,h5,h6 {
+            font-family:var(--font-heading);
+            letter-spacing:-.02em;
+            color:var(--ink);
         }
 
-        /* ── ADMIN TRIGGER — clean pill, no squish, no pulse ring ── */
-        .gs-admin-trigger {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            background: var(--admin-bg);
-            border: 1.5px solid var(--admin-border);
-            border-radius: 50px;
-            padding: 6px 14px 6px 10px;
-            color: var(--admin-text) !important;
-            font-size: 13px;
-            font-weight: 700;
-            font-family: var(--font-heading);
-            white-space: nowrap;
-            backdrop-filter: blur(4px);
-            transition: var(--transition);
-            letter-spacing: 0.3px;
-            cursor: pointer;
-        }
-        .gs-admin-trigger:hover,
-        .gs-dropdown-wrap.open .gs-admin-trigger {
-            background: var(--admin-hover);
-            border-color: gold;
-            color: #fff !important;
-            box-shadow: 0 0 14px rgba(255,215,0,0.28);
-        }
-        .gs-admin-trigger .shield-icon {
-            font-size: 15px;
-            filter: drop-shadow(0 0 4px rgba(255,215,0,0.6));
-        }
-        .gs-admin-trigger .lock-dot {
-            width: 7px; height: 7px;
-            border-radius: 50%;
-            background: gold;
-            flex-shrink: 0;
-            animation: lockBlink 2s ease-in-out infinite;
-            box-shadow: 0 0 6px rgba(255,215,0,0.8);
-        }
-        @keyframes lockBlink {
-            0%,100% { opacity: 1; transform: scale(1); }
-            50%      { opacity: 0.35; transform: scale(0.7); }
+        a {
+            color:inherit;
+            text-decoration:none;
+            transition:color var(--transition),background var(--transition),border-color var(--transition);
         }
 
-        /* Mobile admin link inside sidebar */
-        .mobile-admin-link {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            background: rgba(255,215,0,0.15);
-            border: 1px solid rgba(255,215,0,0.4);
-            border-radius: 8px;
-            padding: 10px 14px;
-            color: gold !important;
-            font-family: var(--font-heading);
-            font-weight: 700;
-            font-size: 14px;
-            margin-bottom: 6px;
-        }
-        .mobile-admin-link:hover {
-            background: rgba(255,215,0,0.25) !important;
-            color: #fff !important;
-            padding-left: 14px !important;
+        button { cursor:pointer; }
+        img { max-width:100%; }
+
+        :focus-visible {
+            outline:2px solid var(--blue);
+            outline-offset:2px;
         }
 
-        /* ── NAV DROPDOWNS ── */
-        .gs-dropdown-wrap {
-            position: relative;
-        }
-        .gs-dropdown-trigger {
-            background: transparent;
-            border: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            cursor: pointer;
-        }
-        .gs-chev {
-            font-size: 11px;
-            transition: transform 0.25s ease;
-            opacity: 0.75;
-        }
-        .gs-dropdown-wrap.open .gs-chev { transform: rotate(180deg); }
-
-        .gs-nav-badge {
-            background: #fff;
-            color: var(--primary);
-            font-size: 9px;
-            font-weight: 800;
-            font-family: var(--font-ui);
-            width: 16px;
-            height: 16px;
-            border-radius: 50%;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            margin-left: 1px;
-            animation: pulseBadge 1.8s ease-in-out infinite;
-        }
-        @keyframes pulseBadge {
-            0%,100% { box-shadow: 0 0 0 0 rgba(255,255,255,0.5); }
-            50%      { box-shadow: 0 0 0 5px rgba(255,255,255,0); }
-        }
-        .gs-dropdown {
-            display: none;
-            position: absolute;
-            top: calc(100% + 10px);
-            left: 0;
-            min-width: 190px;
-            background: #fff;
-            border-radius: 12px;
-            box-shadow: 0 12px 40px rgba(0,0,0,0.14);
-            overflow: hidden;
-            z-index: 500;
-            border: 1px solid var(--border);
-        }
-        .gs-dropdown-wrap.open .gs-dropdown {
-            display: block;
-            animation: dropIn 0.2s cubic-bezier(0.4,0,0.2,1);
-        }
-        @keyframes dropIn {
-            from { opacity: 0; transform: translateY(-8px); }
-            to   { opacity: 1; transform: translateY(0); }
-        }
-        .gs-drop-header {
-            padding: 10px 15px 8px;
-            font-size: 10px;
-            font-weight: 800;
-            font-family: var(--font-ui);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: var(--text-muted);
-            border-bottom: 1px solid var(--border);
-        }
-        .gs-dropdown-item {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 11px 15px;
-            font-size: 13px;
-            font-weight: 600;
-            font-family: var(--font-heading);
-            color: var(--text-main) !important;
-            transition: background 0.15s, padding-left 0.2s;
-            text-decoration: none;
-            border-bottom: 1px solid #f8fafc;
-        }
-        .gs-dropdown-item:last-child { border-bottom: none; }
-        .gs-dropdown-item:hover {
-            background: var(--bg-light);
-            padding-left: 20px;
-            color: var(--navy) !important;
-        }
-        .gs-dropdown-item i {
-            color: var(--primary);
-            font-size: 14px;
-            flex-shrink: 0;
-            width: 16px;
-        }
-        .gs-drop-badge {
-            margin-left: auto;
-            background: var(--primary);
-            color: #fff;
-            font-size: 9px;
-            font-weight: 800;
-            font-family: var(--font-ui);
-            padding: 2px 7px;
-            border-radius: 20px;
-        }
-        /* Admin dropdown: dark navy header */
-        .gs-dropdown-admin .gs-drop-header {
-            background: var(--navy);
-            color: rgba(255,215,0,0.9);
-            border-bottom-color: rgba(255,255,255,0.08);
-        }
-        .gs-dropdown-admin .gs-dropdown-item i { color: var(--navy); }
-        .gs-dropdown-admin .gs-dropdown-item:hover {
-            background: #f0f7ff;
-            color: var(--navy) !important;
+        .gs-wrap {
+            width:100%;
+            max-width:var(--page-width);
+            margin:0 auto;
+            padding-left:clamp(14px,3vw,32px);
+            padding-right:clamp(14px,3vw,32px);
         }
 
-        /* ── USER GREETING BADGE ── */
-        .gs-user-greeting {
-            display: flex;
-            align-items: center;
-            gap: 7px;
-            background: rgba(255,255,255,0.15);
-            border: 1.5px solid rgba(255,255,255,0.35);
-            border-radius: 50px;
-            padding: 5px 13px 5px 8px;
-            color: #fff;
-            font-size: 13px;
-            font-weight: 600;
-            font-family: var(--font-heading);
-            white-space: nowrap;
-            backdrop-filter: blur(4px);
-            transition: var(--transition);
-            text-decoration: none;
-        }
-        .gs-user-greeting:hover {
-            background: rgba(255,255,255,0.28);
-            border-color: rgba(255,255,255,0.6);
-            color: #fff;
-        }
-        .gs-user-greeting .avatar-circle {
-            width: 26px; height: 26px;
-            border-radius: 50%;
-            background: rgba(255,255,255,0.3);
-            display: flex; align-items: center; justify-content: center;
-            font-size: 13px;
-            border: 1.5px solid rgba(255,255,255,0.6);
-            flex-shrink: 0;
-        }
-        .gs-user-greeting .hi-text { line-height: 1; }
-        .gs-user-greeting .hi-text small {
-            display: block;
-            font-size: 10px;
-            font-weight: 400;
-            font-family: var(--font-ui);
-            opacity: 0.8;
-            line-height: 1;
-        }
-        .gs-user-greeting .hi-text strong {
-            font-size: 13px;
-            font-weight: 700;
-            font-family: var(--font-heading);
+        .gs-main {
+            flex:1;
+            width:100%;
+            max-width:var(--page-width);
+            margin:0 auto;
+            padding:20px clamp(14px,3vw,32px) 40px;
+            min-height:55vh;
         }
 
-        /* Logout link */
-        .gs-logout-link {
-            color: rgba(255,255,255,0.85);
-            font-size: 12px;
-            font-weight: 500;
-            font-family: var(--font-ui);
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            transition: var(--transition);
+        .btn-primary {
+            background:var(--primary);
+            border-color:var(--primary);
+            border-radius:var(--radius);
+            font-weight:600;
         }
-        .gs-logout-link:hover { color: #fff; }
+
+        .btn-primary:hover {
+            background:var(--primary-hover);
+            border-color:var(--primary-hover);
+        }
+
+        #g_id_onload,
+        .g_id_signin,
+        iframe[src*="accounts.google.com/gsi"] {
+            display:none!important;
+            visibility:hidden!important;
+            pointer-events:none!important;
+        }
+
+        /* Header */
+        .gs-header {
+            position:sticky;
+            top:0;
+            z-index:1000;
+            padding-top:env(safe-area-inset-top,0px);
+            background:#fff;
+            border-bottom:1px solid var(--border);
+            transition:box-shadow .2s ease;
+        }
+
+        .gs-header.scrolled {
+            box-shadow:0 2px 12px rgba(20,36,59,.08);
+        }
+
+        .gs-top {
+            display:grid;
+            grid-template-columns:1fr auto 1fr;
+            align-items:center;
+            gap:24px;
+            min-height:76px;
+            padding-top:12px;
+            padding-bottom:12px;
+        }
+
+        .gs-top-left {
+            display:flex;
+            align-items:center;
+            justify-self:start;
+            width:100%;
+            min-width:0;
+        }
+
+        .gs-top-right {
+            justify-self:end;
+            display:flex;
+            align-items:center;
+            gap:6px;
+        }
+
+        .gs-logo {
+            display:inline-flex;
+            justify-self:center;
+        }
+
+        .gs-logo img {
+            display:block;
+            width:auto;
+            height:48px;
+            max-width:210px;
+            object-fit:contain;
+        }
 
         /* Search */
         .gs-search {
-            display: flex; align-items: center;
-            background: rgba(255,255,255,0.15);
-            border-radius: 50px; overflow: hidden; position: relative;
-            border: 1.5px solid rgba(255,255,255,0.45);
-            backdrop-filter: blur(4px);
-            transition: background 0.25s, border-color 0.25s, box-shadow 0.25s;
-            min-width: 0;
+            position:relative;
+            display:flex;
+            align-items:center;
+            gap:10px;
+            width:100%;
+            max-width:400px;
+            height:46px;
+            padding:0 5px 0 18px;
+            border:1px solid #d3d9e1;
+            border-radius:999px;
+            background:var(--bg-light);
+            transition:border-color .18s,background .18s,box-shadow .18s;
         }
+
+        .gs-search:hover { border-color:#b9c2ce; }
+
         .gs-search:focus-within {
-            background: var(--white);
-            border-color: var(--white);
-            box-shadow: 0 4px 18px rgba(0,0,0,0.18);
+            border-color:var(--ink);
+            background:#fff;
+            box-shadow:0 0 0 3px rgba(20,36,59,.08);
         }
+
         .gs-search input {
-            flex: 1; padding: 8px 6px 8px 14px;
-            border: none; outline: none; font-size: 13px;
-            font-family: var(--font-body);
-            background: transparent;
-            color: var(--white); min-width: 0; width: 100%;
+            flex:1;
+            min-width:0;
+            height:40px;
+            border:0;
+            outline:0;
+            background:transparent;
+            color:var(--text-main);
+            font-size:13px;
         }
-        .gs-search input::placeholder { color: rgba(255,255,255,0.75); font-family: var(--font-body); }
-        .gs-search:focus-within input { color: var(--text-main); }
-        .gs-search:focus-within input::placeholder { color: var(--text-muted); }
+
+        .gs-search input::placeholder { color:#8a94a3; }
+
+        .gs-search input::-webkit-search-cancel-button {
+            -webkit-appearance:none;
+        }
+
+        .gs-search-kbd {
+            flex:none;
+            display:grid;
+            place-items:center;
+            width:22px;
+            height:22px;
+            border:1px solid #d3d9e1;
+            border-radius:5px;
+            background:#fff;
+            color:#8a94a3;
+            font:500 11px var(--font-body);
+        }
+
+        .gs-search:focus-within .gs-search-kbd { display:none; }
+
         .gs-search-btn {
-            background: transparent; border: none;
-            color: rgba(255,255,255,0.9); padding: 0 13px;
-            font-size: 15px; height: 38px;
-            display: flex; align-items: center;
-            border-left: 1px solid rgba(255,255,255,0.25);
-            flex-shrink: 0;
+            flex:none;
+            display:grid;
+            place-items:center;
+            width:36px;
+            height:36px;
+            border:0;
+            border-radius:50%;
+            background:var(--ink);
+            color:#fff;
+            font-size:14px;
+            transition:background .18s;
         }
-        .gs-search-btn:hover { background: rgba(255,255,255,0.15); }
-        .gs-search:focus-within .gs-search-btn { color: var(--primary); border-left-color: var(--border); }
+
+        .gs-search-btn:hover { background:var(--primary); }
+
         .search-dropdown {
-            position: absolute; top: calc(100% + 8px); left: 0; width: 100%;
-            background: var(--white); z-index: 200;
-            box-shadow: var(--shadow-md); border-radius: var(--radius-sm);
-            display: none; overflow: hidden;
-            font-family: var(--font-body);
+            display:none;
+            position:absolute;
+            top:calc(100% + 8px);
+            left:0;
+            width:100%;
+            min-width:280px;
+            max-height:380px;
+            overflow:auto;
+            z-index:1200;
+            background:#fff;
+            border:1px solid var(--border);
+            border-radius:var(--radius);
+            box-shadow:var(--shadow-md);
         }
 
-        /* Cart icon */
-        .gs-cart-icon {
-            position: relative; color: var(--white);
-            font-size: 22px; cursor: pointer; padding: 4px 6px; flex-shrink: 0;
+        .sd-pop { padding:14px 16px 16px; }
+
+        .sd-pop p {
+            margin:0 0 10px;
+            color:var(--text-muted);
+            font-size:11px;
+            font-weight:600;
         }
+
+        .sd-chips {
+            display:flex;
+            flex-wrap:wrap;
+            gap:7px;
+        }
+
+        .sd-chips a {
+            padding:6px 12px;
+            border:1px solid var(--border);
+            border-radius:999px;
+            background:#fff;
+            color:var(--text-main);
+            font-size:12px;
+            font-weight:500;
+        }
+
+        .sd-chips a:hover {
+            border-color:var(--ink);
+            background:var(--ink);
+            color:#fff;
+        }
+
+        /* Header links and account */
+        .gs-links {
+            display:none;
+            align-items:center;
+            gap:26px;
+            margin-right:18px;
+        }
+
+        .gs-links a {
+            padding:6px 0;
+            border-bottom:2px solid transparent;
+            color:var(--text-main);
+            font-size:13px;
+            font-weight:500;
+        }
+
+        .gs-links a:hover { color:var(--primary); }
+
+        .gs-links a.active {
+            color:var(--primary);
+            border-bottom-color:var(--primary);
+        }
+
+        .gs-icon-btn {
+            position:relative;
+            display:grid;
+            place-items:center;
+            width:40px;
+            height:40px;
+            border:0;
+            border-radius:50%;
+            background:transparent;
+            color:var(--ink);
+            font-size:20px;
+        }
+
+        .gs-icon-btn:hover {
+            background:var(--bg-light);
+            color:var(--primary);
+        }
+
         .cart-count {
-            position: absolute; top: -4px; right: -8px;
-            background: var(--white); color: var(--primary);
-            font-size: 10px; font-weight: 700;
-            font-family: var(--font-ui);
-            width: 18px; height: 18px; border-radius: 50%;
-            display: flex; align-items: center; justify-content: center;
+            position:absolute;
+            top:1px;
+            right:0;
+            min-width:17px;
+            height:17px;
+            padding:0 4px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            border-radius:20px;
+            background:var(--primary);
+            color:#fff;
+            font:700 9px var(--font-body);
         }
 
-        /* ── MOBILE SIDEBAR ── */
-        .mobile-sidebar {
-            position: fixed; top: 0; left: -300px;
-            width: 280px; height: 100vh;
-            background: #f4330c; z-index: 3000;
-            transition: var(--transition);
-            padding: 25px 20px;
-            box-shadow: 5px 0 15px rgba(0,0,0,0.2);
-            overflow-y: auto;
-        }
-        .mobile-sidebar.active { left: 0; }
-        .sidebar-overlay {
-            position: fixed; inset: 0;
-            background: rgba(0,0,0,0.6); display: none;
-            z-index: 2999; backdrop-filter: blur(3px);
-        }
-        .sidebar-overlay.active { display: block; }
-        .mobile-links { list-style: none; padding: 0; }
-        .mobile-links li a {
-            color: white;
-            font-size: 15px;
-            font-weight: 500;
-            font-family: var(--font-heading);
-            display: block; padding: 12px 0;
-            border-bottom: 1px solid rgba(255,255,255,0.05);
-        }
-        .mobile-links li a:hover { color: gold; padding-left: 10px; }
-
-        /* Mobile Orders link */
-        .mobile-orders-link {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            background: rgba(255,255,255,0.12);
-            border: 1px solid rgba(255,255,255,0.3);
-            border-radius: 8px;
-            padding: 10px 14px;
-            color: #fff !important;
-            font-family: var(--font-heading);
-            font-weight: 700;
-            font-size: 14px;
-            margin-bottom: 6px;
-            text-decoration: none;
-        }
-        .mobile-orders-link:hover {
-            background: rgba(255,255,255,0.22) !important;
-            color: #fff !important;
-            padding-left: 14px !important;
-        }
-        .mobile-orders-badge {
-            margin-left: auto;
-            background: #fff;
-            color: var(--primary);
-            font-size: 9px;
-            font-weight: 800;
-            font-family: var(--font-ui);
-            width: 18px; height: 18px;
-            border-radius: 50%;
-            display: flex; align-items: center; justify-content: center;
-            animation: pulseBadge 1.8s ease-in-out infinite;
-        }
-
-        /* Mobile user greeting in sidebar */
-        .mobile-user-greeting {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            background: rgba(255,255,255,0.15);
-            border-radius: 10px;
-            padding: 10px 14px;
-            margin-bottom: 16px;
-            border: 1px solid rgba(255,255,255,0.25);
-        }
-        .mobile-user-greeting .m-avatar {
-            width: 36px; height: 36px;
-            border-radius: 50%;
-            background: rgba(255,255,255,0.25);
-            display: flex; align-items: center; justify-content: center;
-            font-size: 16px; color: #fff;
-            border: 2px solid rgba(255,255,255,0.5);
-            flex-shrink: 0;
-        }
-        .mobile-user-greeting .m-info small {
-            display: block;
-            color: rgba(255,255,255,0.75);
-            font-size: 11px;
-            font-family: var(--font-ui);
-        }
-        .mobile-user-greeting .m-info strong {
-            color: #fff;
-            font-size: 14px;
-            font-family: var(--font-heading);
-        }
-
-        /* ── CART SIDEBAR ── */
-        .cart-sidebar {
-            position: fixed; top: 0; right: -420px;
-            width: 380px; height: 100%;
-            background: var(--white);
-            box-shadow: -5px 0 20px rgba(0,0,0,0.15);
-            z-index: 2000; transition: right 0.4s ease;
-            display: flex; flex-direction: column;
-        }
-        .cart-sidebar.active { right: 0; }
-        .cart-overlay {
-            position: fixed; inset: 0;
-            background: rgba(0,0,0,0.45);
-            display: none; z-index: 1999;
-        }
-        .cart-overlay.active { display: block; }
-        .cart-header {
-            padding: 18px 20px;
-            background: var(--bg-light);
-            display: flex; justify-content: space-between; align-items: center;
-            border-bottom: 1px solid var(--border);
-            flex-shrink: 0;
-        }
-        .cart-header h3 {
-            font-size: 17px;
-            color: var(--navy);
-            font-family: var(--font-heading);
-            font-weight: 700;
-            margin: 0;
-        }
-        .cart-header small {
-            color: var(--text-muted);
-            font-size: 12px;
-            font-family: var(--font-ui);
-        }
-        .close-cart {
-            background: none; border: none;
-            font-size: 28px; color: var(--text-muted); line-height: 1;
-        }
-        .cart-items-container { flex: 1; overflow-y: auto; padding: 0; }
-        .cart-item-row {
-            display: flex; align-items: center; gap: 10px;
-            padding: 14px 16px;
-            border-bottom: 1px solid var(--border);
-        }
-        .cart-item-row img {
-            width: 55px; height: 55px;
-            object-fit: cover; border-radius: 8px;
-            border: 1px solid var(--border); flex-shrink: 0;
-        }
-        .cart-item-row .item-info { flex: 1; min-width: 0; }
-        .cart-item-row .item-info b {
-            font-size: 13px; display: block;
-            font-family: var(--font-body);
-            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-        }
-        .cart-item-row .item-info small {
-            color: var(--text-muted);
-            font-size: 11px;
-            font-family: var(--font-ui);
-        }
-        .cart-item-subtotal {
-            font-weight: 700; color: var(--primary);
-            font-size: 13px; white-space: nowrap;
-            font-family: var(--font-heading);
-            flex-shrink: 0;
-        }
-        .qty-controls { display: flex; align-items: center; gap: 6px; margin-top: 5px; }
-        .qty-btn {
-            width: 24px; height: 24px;
-            border: 1px solid var(--border);
-            background: var(--bg-light); border-radius: 6px;
-            font-weight: bold; font-size: 14px; line-height: 1;
-            display: flex; align-items: center; justify-content: center;
-        }
-        .qty-btn:hover { background: var(--primary); color: white; border-color: var(--primary); }
-        .qty-num {
-            min-width: 22px; text-align: center;
-            font-size: 13px; font-weight: 700;
-            font-family: var(--font-ui);
-        }
-        .remove-btn {
-            background: transparent; border: none;
-            font-size: 18px; color: #ccc; flex-shrink: 0;
-        }
-        .remove-btn:hover { color: #e53935; }
-        .cart-empty {
-            display: flex; flex-direction: column;
-            align-items: center; justify-content: center;
-            padding: 60px 20px; color: #bbb; text-align: center;
-            font-family: var(--font-body);
-        }
-        .cart-empty i { font-size: 48px; margin-bottom: 15px; }
-        .cart-empty p { font-size: 14px; }
-        .cart-footer-panel {
-            padding: 18px 20px;
-            border-top: 1px solid var(--border);
-            background: var(--white);
-            flex-shrink: 0;
-        }
-        .cart-footer-panel .total-row {
-            display: flex; justify-content: space-between;
-            font-weight: 700; margin-bottom: 14px; font-size: 15px;
-            font-family: var(--font-heading);
-        }
-        .cart-footer-panel .total-row span:last-child { color: var(--primary); font-size: 18px; }
-        .checkout-btn {
-            display: block; width: 100%;
-            background: var(--primary); color: var(--white) !important;
-            text-align: center; padding: 13px;
-            border-radius: var(--radius-sm);
-            font-weight: 700; font-size: 15px;
-            font-family: var(--font-heading);
-            letter-spacing: 0.3px;
-        }
-        .checkout-btn:hover { background: var(--primary-hover); }
-
-        /* ── MAIN ── */
-        .gs-main { flex: 1; padding: 10px 8% 25px; }
-        @media (max-width: 767.98px) { .gs-main { padding: 5px 3% 15px; } }
-
-        /* ── PRODUCT GRID ── */
-        .product-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-            gap: 20px;
-        }
-        .product-card, .product {
-            background: var(--white); border-radius: var(--radius-md);
-            border: 1px solid var(--border); overflow: hidden;
-            display: flex; flex-direction: column;
-            transition: var(--transition); position: relative;
-        }
-        .product-card:hover, .product:hover {
-            transform: translateY(-5px); box-shadow: var(--shadow-md);
-        }
-        .img-container {
-            width: 100%; height: 160px;
-            display: flex; align-items: center; justify-content: center;
-            background: #fafafa; border-bottom: 1px solid var(--border);
-            padding: 12px; overflow: hidden;
-        }
-        .img-container img {
-            max-width: 100%; max-height: 100%; object-fit: contain;
-            transition: transform 0.4s ease;
-        }
-        .product-card:hover .img-container img { transform: scale(1.06); }
-        .product-info { padding: 10px 14px 4px; }
-        .product-info h3 {
-            font-size: 13px; font-weight: 600;
-            font-family: var(--font-body);
-            line-height: 1.35;
-            display: -webkit-box; -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical; overflow: hidden;
-            min-height: 36px; color: var(--text-main);
-        }
-        .product-actions {
-            display: flex; gap: 8px;
-            padding: 8px 12px 14px; margin-top: auto;
-        }
-        .btn-view, .btn-add {
-            flex: 1; padding: 9px 6px;
-            font-size: 12px; font-weight: 700;
-            font-family: var(--font-heading);
-            border-radius: var(--radius-sm);
-            text-align: center;
-            display: flex; align-items: center;
-            justify-content: center; gap: 5px;
-        }
-        .btn-view {
-            background: var(--bg-light); color: var(--navy);
-            border: 1px solid var(--border);
-        }
-        .btn-view:hover { background: var(--navy); color: var(--white); border-color: var(--navy); }
-        .btn-add { background: var(--primary); color: var(--white); border: none; }
-        .btn-add:hover { background: var(--primary-hover); }
-        .btn-add.added { background: var(--success) !important; }
-
-        /* ── GLOBAL TOAST MESSAGES ── */
-        #toast-container {
-            position: fixed; top: 75px; right: 20px;
-            z-index: 9000; display: flex; flex-direction: column; gap: 10px;
-            max-width: 340px;
-        }
-        .gs-toast {
-            display: flex; align-items: center; gap: 12px;
-            padding: 13px 18px; border-radius: 12px; font-size: 13px;
-            font-weight: 600;
-            font-family: var(--font-ui);
-            color: #fff;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
-            animation: toastIn .4s cubic-bezier(0.175,0.885,0.32,1.275);
-            cursor: pointer;
-        }
-        @keyframes toastIn { from{opacity:0;transform:translateX(60px)} to{opacity:1;transform:translateX(0)} }
-        .gs-toast.toast-success { background: #00a650; }
-        .gs-toast.toast-error   { background: #ee4d2d; }
-        .gs-toast.toast-info    { background: #0b3a63; }
-        .gs-toast.toast-warning { background: #f39c12; }
-        .gs-toast i             { font-size: 17px; flex-shrink: 0; }
-        .gs-toast .toast-close  { margin-left: auto; opacity: .7; font-size: 16px; }
-        .gs-toast:empty,
-        .gs-toast span:empty { display: none !important; }
-
-        @media (max-width: 767.98px) {
-            .gs-logo img { height: 36px; }
-            .product-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
-            .img-container { height: 130px; padding: 8px; }
-            .cart-sidebar { width: 88%; max-width: 340px; right: -100%; }
-            .gs-user-greeting .hi-text small { display: none; }
-            .gs-user-greeting { padding: 5px 10px 5px 7px; }
-        }
-
-        /* ── FOOTER ── */
-        .gs-footer {
-            background: #08243c;
-            color: #ffffff;
-            padding: 70px 5% 30px;
-            font-family: var(--font-body);
-        }
-        .footer-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 40px;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-        .footer-column h3 {
-            color: var(--gs-orange, #ee4d2d);
-            font-size: 14px;
-            font-weight: 900;
-            font-family: var(--font-heading);
-            text-transform: uppercase;
-            letter-spacing: 1.2px;
-            margin-bottom: 25px;
-        }
-        .footer-column p {
-            font-size: 14px;
-            line-height: 1.7;
-            font-family: var(--font-body);
-            color: #e0e0e0;
-            margin-bottom: 12px;
-        }
-        .footer-column i { margin-right: 10px; color: var(--gs-orange, #ee4d2d); }
-        .footer-column a {
-            display: block;
-            color: #d1d1d1;
-            text-decoration: none;
-            font-size: 14px;
-            font-family: var(--font-body);
-            margin-bottom: 12px;
-            transition: 0.3s;
-        }
-        .footer-column a:hover {
-            color: var(--gs-orange, #ee4d2d);
-            transform: translateX(8px);
-        }
-        .footer-social { margin-top: 20px; display: flex; gap: 15px; }
-        .footer-social a {
-            display: flex; align-items: center; justify-content: center;
-            width: 42px; height: 42px;
-            background: rgba(255,255,255,0.05);
-            border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 50%; color: #fff;
-            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .footer-social a:hover {
-            background: #ffffff;
-            color: var(--gs-orange, #ee4d2d);
-            transform: rotate(360deg);
-        }
-        .footer-bottom {
-            border-top: 1px solid rgba(255,255,255,0.1);
-            margin-top: 50px;
-            padding-top: 30px;
-            text-align: center;
-            font-size: 13px;
-            font-family: var(--font-ui);
-            color: #888;
-        }
-        .footer-bottom strong { color: #fff; font-family: var(--font-heading); }
-        @media (max-width: 768px) {
-            .footer-container { text-align: center; }
-            .footer-social { justify-content: center; }
-            .footer-column img { margin: 0 auto 15px; }
-        }
-
-        /* ── NAV AVATAR ── */
-        .nav-avatar-img {
-            width: 26px; height: 26px; border-radius: 50%;
-            object-fit: cover; border: 1.5px solid rgba(255,255,255,0.7);
-            display: block; flex-shrink: 0;
-        }
-        .nav-avatar-initials {
-            width: 26px; height: 26px; border-radius: 50%;
-            background: rgba(255,255,255,0.3);
-            border: 1.5px solid rgba(255,255,255,0.6);
-            display: flex; align-items: center; justify-content: center;
-            font-size: 11px; font-weight: 800; color: #fff; flex-shrink: 0;
-            font-family: var(--font-heading); text-transform: uppercase;
-        }
-        .nav-avatar-img-sm {
-            width: 22px; height: 22px; border-radius: 50%;
-            object-fit: cover; border: 1.5px solid rgba(255,255,255,0.7); display: block;
-        }
+        .nav-avatar-initials,
         .nav-avatar-initials-sm {
-            width: 22px; height: 22px; border-radius: 50%;
-            background: rgba(255,255,255,0.3);
-            border: 1.5px solid rgba(255,255,255,0.6);
-            display: flex; align-items: center; justify-content: center;
-            font-size: 10px; font-weight: 800; color: #fff;
-            font-family: var(--font-heading); text-transform: uppercase;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            width:30px;
+            height:30px;
+            border-radius:50%;
+            background:var(--ink);
+            color:#fff;
+            font:600 12px var(--font-heading);
+            text-transform:uppercase;
         }
 
-        /* ── AUTH LOADER ── */
+        .nav-avatar-initials-sm {
+            width:28px;
+            height:28px;
+            font-size:11px;
+        }
+
+        .nav-avatar-img {
+            width:30px;
+            height:30px;
+            border-radius:50%;
+            object-fit:cover;
+        }
+
+        .nav-avatar-img-sm {
+            width:28px;
+            height:28px;
+            border-radius:50%;
+            object-fit:cover;
+        }
+
+        .gs-dropdown-wrap { position:relative; }
+
+        .gs-dropdown {
+            display:none;
+            position:absolute;
+            top:calc(100% + 8px);
+            left:0;
+            min-width:220px;
+            overflow:hidden;
+            z-index:1200;
+            background:#fff;
+            border:1px solid var(--border);
+            border-radius:var(--radius);
+            box-shadow:var(--shadow-md);
+        }
+
+        .gs-dropdown-right {
+            left:auto;
+            right:0;
+        }
+
+        .gs-dropdown-wrap.open .gs-dropdown { display:block; }
+
+        .gs-dropdown-head {
+            padding:12px 14px;
+            background:var(--bg-light);
+            border-bottom:1px solid var(--border);
+            line-height:1.3;
+        }
+
+        .gs-dropdown-head small {
+            display:block;
+            color:var(--text-muted);
+            font-size:10px;
+        }
+
+        .gs-dropdown-head strong { font-size:13px; }
+
+        .gs-dropdown-item {
+            display:flex;
+            align-items:center;
+            gap:10px;
+            padding:11px 14px;
+            border-bottom:1px solid #f0f2f5;
+            color:var(--text-main)!important;
+            font-size:12px;
+            font-weight:500;
+        }
+
+        .gs-dropdown-item:last-child { border:0; }
+
+        .gs-dropdown-item i {
+            width:16px;
+            color:var(--text-muted);
+        }
+
+        .gs-dropdown-item:hover { background:var(--bg-light); }
+        .gs-dropdown-item.admin i { color:#b8860b; }
+
+        .gs-drop-badge {
+            margin-left:auto;
+            display:inline-flex;
+            align-items:center;
+            justify-content:center;
+            min-width:18px;
+            height:18px;
+            padding:0 5px;
+            border-radius:20px;
+            background:var(--primary);
+            color:#fff;
+            font:700 9px var(--font-body);
+        }
+
+        /* Category bar */
+        .gs-cats { border-top:1px solid var(--border); }
+
+        .gs-cats-inner {
+            display:grid;
+            grid-template-columns:1fr auto 1fr;
+            align-items:center;
+            gap:20px;
+            min-height:62px;
+        }
+
+        .gs-cats-list {
+            grid-column:2;
+            display:flex;
+            align-items:center;
+            gap:clamp(16px,2.2vw,32px);
+            overflow-x:auto;
+            scrollbar-width:none;
+        }
+
+        .gs-cats-list::-webkit-scrollbar { display:none; }
+
+        .gs-cat {
+            position:relative;
+            display:flex;
+            flex:none;
+            align-items:center;
+            gap:9px;
+            padding:9px 0;
+            color:var(--text-main);
+            font-size:13px;
+            font-weight:500;
+            white-space:nowrap;
+        }
+
+        .gs-cat-photo {
+            display:block;
+            width:38px;
+            height:38px;
+            flex:none;
+            border-radius:50%;
+            background:var(--bg-light);
+            object-fit:cover;
+            box-shadow:0 0 0 2px #fff,0 0 0 3px var(--border);
+            transition:box-shadow .18s ease,transform .18s ease;
+        }
+
+        .gs-cat::after {
+            content:"";
+            position:absolute;
+            left:0;
+            right:0;
+            bottom:-1px;
+            height:2px;
+            background:var(--primary);
+            transform:scaleX(0);
+            transition:transform .18s ease;
+        }
+
+        .gs-cat:hover,
+        .gs-cat.active { color:var(--primary); }
+
+        .gs-cat:hover .gs-cat-photo,
+        .gs-cat.active .gs-cat-photo {
+            box-shadow:0 0 0 2px #fff,0 0 0 3px var(--primary);
+            transform:scale(1.05);
+        }
+
+        .gs-cat:hover::after,
+        .gs-cat.active::after { transform:scaleX(1); }
+
+        .gs-cat.sale { color:var(--primary); }
+
+        .gs-cats-meta {
+            grid-column:3;
+            justify-self:end;
+            display:flex;
+            align-items:center;
+            gap:6px;
+            color:var(--text-muted);
+            font-size:12px;
+            white-space:nowrap;
+        }
+
+        /* Mobile search, bottom navigation and sheets */
+        .gs-mobile-search-row { display:none; padding:0 14px 12px; }
+
+        .gs-mobile-call {
+            display:none;
+            place-items:center;
+            width:40px;
+            height:40px;
+            border-radius:50%;
+            color:var(--ink);
+            font-size:19px;
+        }
+
+        .gs-bottom-nav { display:none; }
+
+        .gs-sheet-overlay {
+            position:fixed;
+            inset:0;
+            z-index:2400;
+            background:rgba(14,26,44,.5);
+            opacity:0;
+            visibility:hidden;
+            transition:opacity .25s ease,visibility .25s;
+        }
+
+        .gs-sheet-overlay.open {
+            opacity:1;
+            visibility:visible;
+        }
+
+        .gs-sheet {
+            position:fixed;
+            left:0;
+            right:0;
+            bottom:0;
+            z-index:2500;
+            max-height:84dvh;
+            overflow-y:auto;
+            padding:10px 18px calc(22px + var(--safe-bottom));
+            border-radius:16px 16px 0 0;
+            background:#fff;
+            transform:translateY(105%);
+            transition:transform .3s cubic-bezier(.2,.8,.2,1);
+        }
+
+        .gs-sheet.open { transform:none; }
+
+        .gs-sheet-grip {
+            width:36px;
+            height:4px;
+            margin:0 auto 14px;
+            border-radius:4px;
+            background:#d5dae1;
+        }
+
+        .gs-sheet-head {
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            margin-bottom:14px;
+        }
+
+        .gs-sheet-head h3 {
+            margin:0;
+            font-size:16px;
+            font-weight:700;
+        }
+
+        .gs-sheet-close {
+            display:grid;
+            place-items:center;
+            width:32px;
+            height:32px;
+            border:0;
+            border-radius:50%;
+            background:var(--bg-light);
+            color:var(--text-main);
+            font-size:20px;
+            line-height:1;
+        }
+
+        .gs-sheet-cats {
+            display:grid;
+            grid-template-columns:repeat(3,1fr);
+            gap:20px 10px;
+        }
+
+        .gs-sheet-cat {
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            gap:9px;
+            color:var(--text-main);
+            font-size:12px;
+            font-weight:500;
+            text-align:center;
+        }
+
+        .gs-sheet-cat img {
+            display:block;
+            width:72px;
+            height:72px;
+            border-radius:50%;
+            background:var(--bg-light);
+            object-fit:cover;
+            box-shadow:0 0 0 2px #fff,0 0 0 3px var(--border);
+            transition:transform .15s ease;
+        }
+
+        .gs-sheet-cat:active img { transform:scale(.94); }
+        .gs-sheet-cat.sale { color:var(--primary); font-weight:600; }
+
+        .gs-sheet-cat.sale img {
+            box-shadow:0 0 0 2px #fff,0 0 0 3px var(--primary);
+        }
+
+        .gs-sheet-cta {
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            gap:8px;
+            width:100%;
+            margin-top:16px;
+            padding:13px;
+            border-radius:var(--radius);
+            background:var(--ink);
+            color:#fff!important;
+            font-size:13px;
+            font-weight:600;
+        }
+
+        .gs-sheet-user {
+            display:flex;
+            align-items:center;
+            gap:12px;
+            margin-bottom:8px;
+            padding:12px;
+            border:1px solid var(--border);
+            border-radius:var(--radius);
+        }
+
+        .gs-sheet-user .av {
+            display:grid;
+            place-items:center;
+            width:44px;
+            height:44px;
+            overflow:hidden;
+            border-radius:50%;
+            background:var(--ink);
+            color:#fff;
+            font:600 16px var(--font-heading);
+            text-transform:uppercase;
+        }
+
+        .gs-sheet-user .av img {
+            width:100%;
+            height:100%;
+            object-fit:cover;
+        }
+
+        .gs-sheet-user small {
+            display:block;
+            color:var(--text-muted);
+            font-size:11px;
+        }
+
+        .gs-sheet-user strong { font-size:14px; }
+
+        .gs-sheet-link {
+            display:flex;
+            align-items:center;
+            gap:14px;
+            padding:14px 4px;
+            border-bottom:1px solid var(--border);
+            color:var(--text-main)!important;
+            font-size:14px;
+            font-weight:500;
+        }
+
+        .gs-sheet-link i {
+            width:22px;
+            color:var(--text-muted);
+            font-size:18px;
+            text-align:center;
+        }
+
+        .gs-sheet-link.admin i { color:#b8860b; }
+
+        .gs-sheet-link.danger,
+        .gs-sheet-link.danger i { color:var(--primary)!important; }
+
+        .gs-sheet-link .gs-drop-badge { margin-left:auto; }
+
+        /* Cart drawer */
+        .cart-sidebar {
+            position:fixed;
+            top:0;
+            right:-430px;
+            z-index:2000;
+            display:flex;
+            flex-direction:column;
+            width:min(390px,92vw);
+            height:100dvh;
+            background:#fff;
+            box-shadow:-8px 0 30px rgba(14,26,44,.16);
+            transition:right .3s ease;
+        }
+
+        .cart-sidebar.active { right:0; }
+
+        .cart-overlay {
+            position:fixed;
+            inset:0;
+            z-index:1999;
+            display:none;
+            background:rgba(14,26,44,.5);
+        }
+
+        .cart-overlay.active { display:block; }
+
+        .cart-header {
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            padding:18px 20px;
+            border-bottom:1px solid var(--border);
+        }
+
+        .cart-header h3 {
+            margin:0;
+            font-size:16px;
+            font-weight:700;
+        }
+
+        .cart-header small {
+            color:var(--text-muted);
+            font-size:11px;
+        }
+
+        .close-cart {
+            border:0;
+            background:transparent;
+            color:var(--ink);
+            font-size:28px;
+            line-height:1;
+        }
+
+        .cart-items-container { flex:1; overflow-y:auto; }
+
+        .cart-item-row {
+            display:flex;
+            align-items:center;
+            gap:12px;
+            padding:14px 18px;
+            border-bottom:1px solid var(--border);
+        }
+
+        .cart-item-row img {
+            width:58px;
+            height:58px;
+            flex-shrink:0;
+            border:1px solid var(--border);
+            border-radius:6px;
+            object-fit:contain;
+        }
+
+        .cart-item-row .item-info { flex:1; min-width:0; }
+
+        .cart-item-row .item-info b {
+            display:block;
+            overflow:hidden;
+            color:var(--text-main);
+            font-size:12px;
+            text-overflow:ellipsis;
+            white-space:nowrap;
+        }
+
+        .cart-item-row .item-info small {
+            color:var(--text-muted);
+            font-size:10px;
+        }
+
+        .cart-item-subtotal {
+            color:var(--ink);
+            font:700 12px var(--font-heading);
+            white-space:nowrap;
+        }
+
+        .qty-controls {
+            display:flex;
+            align-items:center;
+            gap:7px;
+            margin-top:5px;
+        }
+
+        .qty-btn {
+            display:grid;
+            place-items:center;
+            width:24px;
+            height:24px;
+            border:1px solid var(--border);
+            border-radius:5px;
+            background:#fff;
+            color:var(--ink);
+        }
+
+        .qty-btn:hover { border-color:var(--ink); }
+
+        .qty-num {
+            min-width:18px;
+            text-align:center;
+            font-size:12px;
+            font-weight:600;
+        }
+
+        .remove-btn {
+            border:0;
+            background:transparent;
+            color:#9ba2ad;
+            font-size:13px;
+        }
+
+        .remove-btn:hover { color:var(--primary); }
+
+        .cart-empty {
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            justify-content:center;
+            min-height:220px;
+            padding:35px 20px;
+            color:#8d96a5;
+            text-align:center;
+        }
+
+        .cart-empty i {
+            margin-bottom:12px;
+            font-size:36px;
+        }
+
+        .cart-footer-panel {
+            flex-shrink:0;
+            padding:16px 20px calc(16px + var(--safe-bottom));
+            border-top:1px solid var(--border);
+        }
+
+        .cart-footer-panel .total-row {
+            display:flex;
+            justify-content:space-between;
+            margin-bottom:12px;
+            font:700 14px var(--font-heading);
+        }
+
+        .cart-footer-panel .total-row span:last-child { color:var(--primary); }
+
+        .checkout-btn {
+            display:block;
+            width:100%;
+            padding:13px;
+            border-radius:var(--radius);
+            background:var(--primary);
+            color:#fff!important;
+            font:600 13px var(--font-heading);
+            text-align:center;
+        }
+
+        .checkout-btn:hover { background:var(--primary-hover); }
+
+        /* Shared product styles */
+        .section-heading h2,h2 { font-weight:700; }
+
+        .product-grid {
+            display:grid;
+            grid-template-columns:repeat(auto-fill,minmax(190px,1fr));
+            gap:16px;
+        }
+
+        .product-card,.product {
+            position:relative;
+            display:flex;
+            flex-direction:column;
+            overflow:hidden;
+            border:1px solid var(--border);
+            border-radius:var(--radius);
+            background:#fff;
+            transition:border-color var(--transition),box-shadow var(--transition);
+        }
+
+        .product-card:hover,.product:hover {
+            border-color:#cfd6df;
+            box-shadow:var(--shadow-md);
+        }
+
+        .img-container {
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            width:100%;
+            height:180px;
+            padding:14px;
+            overflow:hidden;
+            background:#fff;
+        }
+
+        .img-container img {
+            max-width:100%;
+            max-height:100%;
+            object-fit:contain;
+            transition:transform .3s ease;
+        }
+
+        .product-card:hover .img-container img { transform:scale(1.04); }
+
+        .product-info { padding:12px 13px 5px; }
+
+        .product-info h3 {
+            display:-webkit-box;
+            min-height:36px;
+            overflow:hidden;
+            -webkit-box-orient:vertical;
+            -webkit-line-clamp:2;
+            font:500 12px/1.5 var(--font-body);
+            letter-spacing:0;
+        }
+
+        .price-now { color:var(--ink); font:700 16px var(--font-heading); }
+
+        .discount-tag {
+            border-radius:4px;
+            background:var(--primary);
+            color:#fff;
+            font-weight:700;
+        }
+
+        .product-actions {
+            display:flex;
+            gap:7px;
+            margin-top:auto;
+            padding:9px 12px 13px;
+        }
+
+        .btn-view,.btn-add {
+            display:flex;
+            flex:1;
+            align-items:center;
+            justify-content:center;
+            gap:5px;
+            padding:9px 6px;
+            border-radius:6px;
+            font-size:11px;
+            font-weight:600;
+            text-align:center;
+        }
+
+        .btn-view {
+            border:1px solid var(--border);
+            background:#fff;
+            color:var(--ink);
+        }
+
+        .btn-view:hover {
+            border-color:var(--ink);
+            background:var(--ink);
+            color:#fff;
+        }
+
+        .btn-add {
+            border:1px solid var(--primary);
+            background:var(--primary);
+            color:#fff;
+        }
+
+        .btn-add:hover {
+            border-color:var(--primary-hover);
+            background:var(--primary-hover);
+            color:#fff;
+        }
+
+        .btn-add.added {
+            border-color:var(--success)!important;
+            background:var(--success)!important;
+        }
+
+        .banner-wrapper { overflow:hidden; border-radius:var(--radius-md); }
+        .banner-arrow { background:rgba(14,26,44,.78); }
+        .banner-arrow:hover { background:var(--primary); }
+
+        .service {
+            border:1px solid var(--border);
+            border-radius:var(--radius);
+            background:#fff;
+        }
+
+        .service i { color:var(--blue); }
+
+        .category-grid a {
+            border:1px solid var(--border);
+            border-radius:6px;
+            background:#fff;
+            color:var(--ink);
+            font-weight:500;
+        }
+
+        .category-grid a:hover {
+            border-color:var(--ink);
+            background:var(--ink);
+            color:#fff;
+        }
+
+        /* Toasts, loaders, cookies and PWA */
+        #toast-container {
+            position:fixed;
+            top:100px;
+            right:18px;
+            z-index:9000;
+            display:flex;
+            flex-direction:column;
+            gap:8px;
+            width:min(340px,calc(100vw - 36px));
+        }
+
+        .gs-toast {
+            display:flex;
+            align-items:center;
+            gap:10px;
+            padding:12px 15px;
+            border-radius:var(--radius);
+            color:#fff;
+            box-shadow:var(--shadow-md);
+            font-size:12px;
+            font-weight:500;
+            cursor:pointer;
+            animation:toastIn .2s ease;
+        }
+
+        .gs-toast.toast-success { background:#16794a; }
+        .gs-toast.toast-error { background:#bd2530; }
+        .gs-toast.toast-info { background:var(--ink); }
+        .gs-toast.toast-warning { background:#9b6815; }
+        .gs-toast .toast-close { margin-left:auto; opacity:.8; font-size:17px; }
+
+        @keyframes toastIn {
+            from { opacity:0; transform:translateY(-6px); }
+            to { opacity:1; transform:none; }
+        }
+
         #auth-loader {
-            display: none; position: fixed; inset: 0;
-            background: rgba(255,255,255,0.95); z-index: 9999;
-            flex-direction: column; align-items: center;
-            justify-content: center; text-align: center;
-            backdrop-filter: blur(8px);
-            font-family: var(--font-body);
+            position:fixed;
+            inset:0;
+            z-index:9999;
+            display:none;
+            flex-direction:column;
+            align-items:center;
+            justify-content:center;
+            background:rgba(255,255,255,.97);
+            text-align:center;
         }
-        #auth-loader h3 { font-family: var(--font-heading); font-weight: 700; color: var(--navy); }
-        #auth-loader p  { font-family: var(--font-ui); color: var(--text-muted); }
-        .cart-flipper { animation: flipCart 0.6s infinite linear; display: inline-block; }
-        @keyframes flipCart { 0%{transform:rotateY(0deg)} 100%{transform:rotateY(360deg)} }
 
-        /* ── COOKIE POPUP ── */
+        #auth-loader h3 { font-size:19px; }
+        #auth-loader p { color:var(--text-muted); font-size:13px; }
+
+        .cart-flipper {
+            display:inline-block;
+            margin-bottom:18px;
+            color:var(--primary);
+            font-size:42px;
+            animation:flipCart .8s linear infinite;
+        }
+
+        @keyframes flipCart { to { transform:rotateY(360deg); } }
+
         .cookie-card {
-            position: fixed; bottom: 20px; left: 20px; right: 20px;
-            max-width: 420px; background: #111; color: white;
-            padding: 20px; z-index: 9999;
-            border: 2px solid var(--primary);
-            border-radius: 255px 15px 225px 15px/15px 225px 15px 255px;
-            box-shadow: 8px 8px 0px rgba(255,90,44,0.2);
-            display: flex; flex-direction: column;
-            font-family: var(--font-body);
-            transition: transform 0.4s ease-in-out;
+            position:fixed;
+            bottom:18px;
+            left:18px;
+            z-index:9998;
+            width:min(380px,calc(100vw - 36px));
+            padding:16px;
+            border-radius:var(--radius);
+            background:var(--navy-deep);
+            color:#fff;
+            box-shadow:var(--shadow-md);
+            transition:transform .3s ease;
         }
-        .cookie-card.hidden { transform: translateY(150%); }
-        .cookie-content { display: flex; align-items: center; gap: 15px; }
-        .cookie-icon i { font-size: 30px; color: var(--primary); }
+
+        .cookie-card.hidden { transform:translateY(200%); }
+
+        .cookie-content { display:flex; align-items:center; gap:12px; }
+        .cookie-icon i { color:#ff7078; font-size:24px; }
+
         .cookie-text h4 {
-            margin: 0; font-family: var(--font-heading); font-weight: 700;
-            color: var(--primary); text-transform: uppercase; letter-spacing: 0.5px;
+            margin:0;
+            color:#fff;
+            font-size:12px;
+            font-weight:700;
         }
-        .cookie-text p { margin: 5px 0 0; font-size: 13px; opacity: 0.9; font-family: var(--font-body); }
-        .cookie-actions { display: flex; gap: 10px; margin-top: 15px; }
+
+        .cookie-text p {
+            margin:4px 0 0;
+            color:#cfd6e3;
+            font-size:11px;
+        }
+
+        .cookie-actions { display:flex; gap:8px; margin-top:12px; }
+
+        .btn-accept,.btn-close {
+            flex:1;
+            padding:9px 13px;
+            border-radius:6px;
+            font-size:11px;
+            font-weight:600;
+        }
+
         .btn-accept {
-            background: var(--primary); color: white; border: none;
-            padding: 8px 20px; border-radius: 5px;
-            font-weight: bold; font-family: var(--font-heading); flex: 1;
+            border:1px solid var(--primary);
+            background:var(--primary);
+            color:#fff;
         }
-        .btn-accept:hover { background: #e44d22; }
+
+        .btn-accept:hover { background:var(--primary-hover); }
+
         .btn-close {
-            background: transparent; color: #888;
-            border: 1px solid #444; padding: 8px 15px;
-            border-radius: 5px; font-family: var(--font-ui);
+            border:1px solid rgba(255,255,255,.2);
+            background:transparent;
+            color:#d7deeb;
         }
 
-        /* ── PWA INSTALL BUTTON (in footer) ── */
         #pwa-install-btn {
-            display: none; /* JS shows it only when browser fires beforeinstallprompt */
-            align-items: center;
-            gap: 7px;
-            background: transparent;
-            color: rgba(255,255,255,0.85);
-            border: 1.5px solid rgba(255,255,255,0.35);
-            border-radius: 6px;
-            padding: 7px 14px;
-            font-family: var(--font-heading);
-            font-weight: 600;
-            font-size: 13px;
-            cursor: pointer;
-            margin-top: 14px;
-            box-shadow: none;
-            transition: border-color 0.2s ease, color 0.2s ease;
+            display:none;
+            align-items:center;
+            gap:7px;
+            margin-top:12px;
+            padding:8px 14px;
+            border:1px solid var(--border);
+            border-radius:6px;
+            background:#fff;
+            color:var(--ink);
+            font-size:11px;
+            font-weight:600;
         }
-        #pwa-install-btn:hover {
-            border-color: rgba(255,255,255,0.75);
-            color: #fff;
-            transform: none;
-            box-shadow: none;
-            background: rgba(255,255,255,0.06);
-        }
-        #pwa-install-btn i { font-size: 13px; }
 
-        /* ── PWA INSTALL POPUP (bottom sheet) ── */
+        #pwa-install-btn:hover {
+            border-color:var(--ink);
+            background:var(--ink);
+            color:#fff;
+        }
+
         #pwa-popup {
-            display: none;
-            position: fixed;
-            bottom: 24px;
-            left: 50%;
-            transform: translateX(-50%) translateY(20px);
-            width: calc(100% - 40px);
-            max-width: 400px;
-            background: #fff;
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.18);
-            padding: 24px 22px 20px;
-            z-index: 9997;
-            font-family: var(--font-body);
-            border: 1.5px solid var(--border);
-            opacity: 0;
-            transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.175,0.885,0.32,1.275);
+            display:none;
+            position:fixed;
+            bottom:22px;
+            left:50%;
+            z-index:9997;
+            width:min(380px,calc(100vw - 30px));
+            padding:20px;
+            border:1px solid var(--border);
+            border-radius:var(--radius);
+            background:#fff;
+            box-shadow:var(--shadow-md);
+            opacity:0;
+            transform:translate(-50%,15px);
+            transition:opacity .25s ease,transform .25s ease;
         }
+
         #pwa-popup.show {
-            display: block;
-            opacity: 1;
-            transform: translateX(-50%) translateY(0);
+            display:block;
+            opacity:1;
+            transform:translate(-50%,0);
         }
+
         .pwa-popup-close {
-            position: absolute; top: 13px; right: 16px;
-            background: none; border: none;
-            font-size: 22px; color: var(--text-muted);
-            cursor: pointer; line-height: 1;
+            position:absolute;
+            top:10px;
+            right:13px;
+            border:0;
+            background:transparent;
+            color:#7b8492;
+            font-size:22px;
         }
+
         .pwa-popup-header {
-            display: flex; align-items: center; gap: 14px; margin-bottom: 12px;
+            display:flex;
+            align-items:center;
+            gap:12px;
+            margin-bottom:10px;
         }
+
         .pwa-popup-icon {
-            width: 52px; height: 52px; border-radius: 14px;
-            background: linear-gradient(135deg, var(--primary), #ff6b3d);
-            display: flex; align-items: center; justify-content: center;
-            flex-shrink: 0;
-            box-shadow: 0 4px 14px rgba(244,51,12,0.3);
+            display:grid;
+            place-items:center;
+            width:44px;
+            height:44px;
+            border-radius:8px;
+            background:var(--ink);
+            color:#fff;
         }
-        .pwa-popup-icon i { font-size: 26px; color: #fff; }
+
+        .pwa-popup-icon i { font-size:20px; }
+
         .pwa-popup-title {
-            font-family: var(--font-heading);
-            font-size: 16px; font-weight: 800;
-            color: var(--text-main); line-height: 1.2;
+            color:var(--ink);
+            font:700 14px var(--font-heading);
         }
+
         .pwa-popup-title small {
-            display: block; font-size: 12px; font-weight: 400;
-            color: var(--text-muted); font-family: var(--font-ui); margin-top: 3px;
+            display:block;
+            margin-top:2px;
+            color:var(--text-muted);
+            font:400 10px var(--font-body);
         }
+
         .pwa-popup-body {
-            font-size: 13px; color: var(--text-muted);
-            line-height: 1.55; margin-bottom: 18px;
-            font-family: var(--font-ui);
+            margin:0 0 14px;
+            color:var(--text-muted);
+            font-size:11px;
         }
-        .pwa-popup-actions { display: flex; gap: 10px; }
+
+        .pwa-popup-actions { display:flex; gap:8px; }
+
+        .pwa-btn-install,.pwa-btn-dismiss {
+            padding:10px 13px;
+            border-radius:6px;
+            font-size:11px;
+            font-weight:600;
+        }
+
         .pwa-btn-install {
-            flex: 1; background: var(--primary); color: #fff;
-            border: none; border-radius: 10px; padding: 12px;
-            font-family: var(--font-heading); font-weight: 700; font-size: 14px;
-            cursor: pointer; transition: var(--transition);
+            flex:1;
+            border:1px solid var(--ink);
+            background:var(--ink);
+            color:#fff;
         }
-        .pwa-btn-install:hover { background: var(--primary-hover); }
+
         .pwa-btn-dismiss {
-            background: var(--bg-light); color: var(--text-muted);
-            border: 1px solid var(--border); border-radius: 10px;
-            padding: 12px 18px; font-family: var(--font-ui);
-            font-size: 13px; cursor: pointer; transition: var(--transition);
+            border:1px solid var(--border);
+            background:#fff;
+            color:#606a79;
         }
-        .pwa-btn-dismiss:hover { background: #e2e8f0; }
+
+        /* Footer */
+        .gs-footer {
+            margin-top:32px;
+            background:#fff;
+            border-top:1px solid var(--border);
+        }
+
+        .footer-container {
+            display:grid;
+            grid-template-columns:1.5fr 1fr 1fr 1.2fr;
+            gap:clamp(24px,4vw,56px);
+            padding-top:40px;
+            padding-bottom:32px;
+        }
+
+        .footer-column h3 {
+            margin:0 0 14px;
+            color:var(--ink);
+            font:700 13px var(--font-heading);
+        }
+
+        .footer-column p {
+            margin:0 0 10px;
+            color:var(--text-muted);
+            font-size:13px;
+            line-height:1.7;
+        }
+
+        .footer-column a {
+            display:block;
+            width:fit-content;
+            margin-bottom:9px;
+            color:var(--text-muted);
+            font-size:13px;
+        }
+
+        .footer-column a:hover { color:var(--primary); }
+
+        .footer-column a i {
+            width:18px;
+            margin-right:4px;
+            color:var(--text-muted);
+        }
+
+        /* Fixed: footer-logo is the image itself */
+        .footer-logo {
+            display:block;
+            width:auto;
+            max-width:170px;
+            max-height:52px;
+            object-fit:contain;
+            margin-bottom:14px;
+        }
+
+        .footer-socials {
+            display:flex;
+            gap:8px;
+            margin-top:14px;
+        }
+
+        .footer-column .footer-socials a {
+            display:grid;
+            place-items:center;
+            width:34px;
+            height:34px;
+            margin:0;
+            border:1px solid var(--border);
+            border-radius:50%;
+            color:var(--ink);
+            font-size:14px;
+        }
+
+        .footer-column .footer-socials a:hover {
+            border-color:var(--primary);
+            background:var(--primary);
+            color:#fff;
+        }
+
+        .footer-column .footer-socials a i {
+            width:auto;
+            margin:0;
+            color:inherit;
+        }
+
+        .footer-bottom {
+            background:var(--navy-deep);
+            color:#aab4c5;
+            font-size:12px;
+        }
+
+        .footer-bottom-inner {
+            display:flex;
+            flex-wrap:wrap;
+            align-items:center;
+            justify-content:space-between;
+            gap:8px 20px;
+            padding-top:16px;
+            padding-bottom:16px;
+        }
+
+        .footer-bottom p { margin:0; }
+        .footer-bottom strong { color:#fff; font-weight:600; }
+        .footer-bottom a { color:#aab4c5; }
+        .footer-bottom a:hover { color:#fff; }
+
+        /* Responsive */
+        @media(min-width:1200px) {
+            .gs-links { display:flex; }
+        }
+
+        @media(max-width:1000px) {
+            .gs-cats-meta { display:none; }
+            .gs-cats-inner { grid-template-columns:1fr; }
+            .gs-cats-list {
+                grid-column:1;
+                justify-content:flex-start;
+            }
+        }
+
+        @media(max-width:900px) {
+            .footer-container { grid-template-columns:1fr 1fr; }
+            .footer-column:first-child { grid-column:1/-1; }
+        }
+
+        @media(max-width:767.98px) {
+            html { scroll-padding-top:120px; }
+
+            body {
+                padding-bottom:calc(var(--bottom-nav-h) + var(--safe-bottom));
+            }
+
+            .gs-cats,
+            .gs-desktop-search,
+            .gs-desktop-account {
+                display:none!important;
+            }
+
+            .gs-top {
+                grid-template-columns:44px 1fr 44px;
+                gap:8px;
+                min-height:58px;
+                padding-top:8px;
+                padding-bottom:8px;
+            }
+
+            .gs-logo img {
+                height:38px;
+                max-width:150px;
+            }
+
+            .gs-mobile-call { display:grid; }
+            .gs-top-right { justify-content:flex-end; }
+            .gs-mobile-search-row { display:block; }
+            .gs-search { max-width:none; height:44px; }
+            .gs-search-kbd { display:none; }
+            .gs-search input { font-size:14px; }
+            .gs-main { padding:14px 12px 28px; }
+
+            .gs-bottom-nav {
+                position:fixed;
+                left:0;
+                right:0;
+                bottom:0;
+                z-index:1500;
+                display:grid;
+                grid-template-columns:repeat(5,1fr);
+                height:calc(var(--bottom-nav-h) + var(--safe-bottom));
+                padding:0 4px var(--safe-bottom);
+                background:#fff;
+                border-top:1px solid var(--border);
+            }
+
+            .gs-bn-item {
+                position:relative;
+                display:flex;
+                flex-direction:column;
+                align-items:center;
+                justify-content:center;
+                gap:3px;
+                padding:0;
+                border:0;
+                background:transparent;
+                color:#7a8493;
+                font:500 10px var(--font-body);
+                -webkit-tap-highlight-color:transparent;
+            }
+
+            .gs-bn-item i {
+                font-size:21px;
+                line-height:1;
+            }
+
+            .gs-bn-item.active {
+                color:var(--primary);
+                font-weight:600;
+            }
+
+            .gs-bn-item.active::before {
+                content:"";
+                position:absolute;
+                top:-1px;
+                left:28%;
+                right:28%;
+                height:2px;
+                background:var(--primary);
+            }
+
+            .gs-bn-dot {
+                position:absolute;
+                top:9px;
+                left:calc(50% + 7px);
+                width:8px;
+                height:8px;
+                border:2px solid #fff;
+                border-radius:50%;
+                background:var(--primary);
+            }
+
+            .cookie-card {
+                left:12px;
+                bottom:calc(var(--bottom-nav-h) + var(--safe-bottom) + 12px);
+                width:calc(100vw - 24px);
+            }
+
+            #pwa-popup {
+                bottom:calc(var(--bottom-nav-h) + var(--safe-bottom) + 12px);
+            }
+
+            #toast-container {
+                top:74px;
+                right:10px;
+            }
+
+            .footer-bottom-inner {
+                flex-direction:column;
+                text-align:center;
+            }
+        }
+
+        @media(min-width:768px) {
+            .gs-mobile-call,
+            .gs-mobile-search-row,
+            .gs-bottom-nav,
+            .gs-sheet,
+            .gs-sheet-overlay {
+                display:none!important;
+            }
+        }
+
+        @media(max-width:480px) {
+            .footer-container { grid-template-columns:1fr; }
+            .footer-column:first-child { grid-column:auto; }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            *,*::before,*::after {
+                scroll-behavior:auto!important;
+                animation-duration:.01ms!important;
+                animation-iteration-count:1!important;
+                transition-duration:.01ms!important;
+            }
+        }
     </style>
+
     {% block extra_head %}{% endblock %}
 </head>
+
 <body>
-
 <input type="hidden" id="csrf-token" value="{{ csrf_token }}">
-
 <div id="toast-container"></div>
 
 {% if messages %}
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-  var msgs = [
-    {% for msg in messages %}
-    { text: "{{ msg|escapejs }}", type: "{{ msg.tags|escapejs }}" },
-    {% endfor %}
-  ];
-  msgs.forEach(function(m) {
-    if (!m.text || m.text.trim() === '') return;
-    showToast(m.text, m.type || 'info');
-  });
+document.addEventListener('DOMContentLoaded',function(){
+    const msgs=[
+        {% for msg in messages %}
+        {text:"{{ msg|escapejs }}",type:"{{ msg.tags|escapejs }}"},
+        {% endfor %}
+    ];
+
+    msgs.forEach(m=>{
+        if(m.text && m.text.trim() && typeof showToast === 'function'){
+            showToast(m.text,m.type || 'info');
+        }
+    });
 });
 </script>
 {% endif %}
 
-{# ── MOBILE SIDEBAR ── #}
-<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleMenu()"></div>
-<div class="mobile-sidebar" id="mobileSidebar">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <img src="{% static 'images/FF.png' %}" style="height:35px;">
-        <button class="text-white bg-transparent border-0 fs-2" onclick="toggleMenu()">&times;</button>
-    </div>
+{% block announcement %}{% endblock %}
 
-    {% if user.is_authenticated %}
-    <a href="{% url 'edit_profile' %}" class="mobile-user-greeting" style="text-decoration:none;">
-        {% with profile=user.profile %}
-        <div class="m-avatar" style="padding:0;overflow:hidden;">
-            {% with av=profile.get_avatar_url %}
-            {% if av %}
-                <img src="{{ av }}" alt="{{ user.username }}"
-                     style="width:100%;height:100%;object-fit:cover;border-radius:50%;"
-                     onerror="this.style.display='none';this.parentElement.innerHTML='<i class=\'bi bi-person-fill\'></i>';">
-            {% else %}
-                <span style="font-size:16px;font-weight:800;color:#fff;font-family:var(--font-heading);text-transform:uppercase;">
-                    {{ user.username|slice:":1" }}
-                </span>
-            {% endif %}
-            {% endwith %}
-        </div>
-        <div class="m-info">
-            <small>Tap to edit profile</small>
-            <strong>{{ user.username }}</strong>
-        </div>
-        {% endwith %}
-    </a>
-    {% endif %}
+<!-- HEADER -->
+<header class="gs-header" id="gsHeader">
+    <nav class="gs-wrap gs-top" aria-label="Main">
 
-    <ul class="mobile-links">
-        <li><a href="{% url 'index' %}" onclick="toggleMenu()"><i class="bi bi-house-door me-2"></i>Home</a></li>
-        <li><a href="{% url 'products' %}" onclick="toggleMenu()"><i class="bi bi-laptop me-2"></i>Products</a></li>
-         <li>
-        <a href="{% url 'blog_list' %}" onclick="toggleMenu()">
-            <i class="bi bi-newspaper me-2"></i>
-            Blog
+        <div class="gs-top-left">
+            <form action="{% url 'search' %}" method="GET" class="gs-search gs-desktop-search" role="search">
+                <input type="search" name="q" id="searchInput"
+                       placeholder="Search phones, laptops, audio and more"
+                       autocomplete="off" aria-label="Search products">
+                <span class="gs-search-kbd" aria-hidden="true">/</span>
+                <button type="submit" class="gs-search-btn" aria-label="Search">
+                    <i class="bi bi-search"></i>
+                </button>
+                <div id="search-results" class="search-dropdown"></div>
+            </form>
+
+            <a href="tel:+254759829235" class="gs-mobile-call" aria-label="Call Gadget Soko">
+                <i class="bi bi-telephone"></i>
+            </a>
+        </div>
+
+        <a class="gs-logo" href="{% url 'index' %}" aria-label="Gadget Soko home">
+            <img src="{% static 'images/FF.png' %}" alt="Gadget Soko">
         </a>
-    </li>
-        <li><a href="{% url 'index' %}#FAQ" onclick="toggleMenu()"><i class="bi bi-headset me-2"></i>FAQs</a></li>
-        <li><a href="{% url 'about' %}" onclick="toggleMenu()"><i class="bi bi-info-circle me-2"></i>About</a></li>
-        <li><a href="{% url 'index' %}#contacts" onclick="toggleMenu()"><i class="bi bi-envelope me-2"></i>Contact</a></li>
-        <hr class="text-white-50 my-3">
 
-        {# ── MY ORDERS LINK IN MOBILE SIDEBAR (logged-in only) ── #}
-        {% if user.is_authenticated %}
-        <li>
-            <a href="{% url 'my_orders' %}" onclick="toggleMenu()" class="mobile-orders-link">
-                <i class="bi bi-bag-check-fill"></i>
-                My Orders
-                {% if active_order_count %}
-                <span class="mobile-orders-badge">{{ active_order_count }}</span>
-                {% endif %}
-            </a>
-        </li>
-        {% endif %}
+        <div class="gs-top-right">
+            <div class="gs-links">
+                <a href="{% url 'index' %}"
+                   class="{% if request.resolver_match.url_name == 'index' %}active{% endif %}">
+                    Home
+                </a>
 
-        {# ── ADMIN LINK IN MOBILE SIDEBAR (staff only) ── #}
-        {% if user.is_authenticated and user.is_staff %}
-        <li>
-            <a href="{% url 'dashboard' %}" onclick="toggleMenu()" class="mobile-admin-link">
-                <i class="bi bi-shield-lock-fill"></i>
-                Admin Dashboard
-            </a>
-        </li>
-        {% endif %}
+                <a href="{% url 'products' %}"
+                   class="{% if request.resolver_match.url_name == 'products' %}active{% endif %}">
+                    Shop
+                </a>
 
-        {% if user.is_authenticated %}
-            <li><a href="{% url 'logout' %}" onclick="toggleMenu()"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
-        {% else %}
-            <li><a href="{% url 'userlog' %}" onclick="toggleMenu()"><i class="bi bi-person-check me-2"></i>Login</a></li>
-        {% endif %}
-    </ul>
-</div>
+                <a href="{% url 'blog_list' %}"
+                   class="{% if request.resolver_match.url_name == 'blog_list' or request.resolver_match.url_name == 'blog_detail' %}active{% endif %}">
+                    Journal
+                </a>
 
-{# ── NAVBAR ── #}
-<nav class="gs-navbar navbar navbar-expand-md">
-    <div class="container-fluid" style="padding-left:8% !important; padding-right:8% !important;">
+                <a href="{% url 'about' %}"
+                   class="{% if request.resolver_match.url_name == 'about' %}active{% endif %}">
+                    About
+                </a>
+            </div>
 
-        {# Mobile: hamburger + logo #}
-        <div class="d-flex align-items-center d-md-none">
-            <button class="bg-transparent border-0 text-white fs-2 me-2" onclick="toggleMenu()">
-                <i class="bi bi-list"></i>
-            </button>
-            <a class="gs-logo navbar-brand p-0" href="{% url 'index' %}">
-                <img src="{% static 'images/FF.png' %}" alt="Logo" style="height:30px;">
-            </a>
-        </div>
-
-        {# Desktop: logo + links #}
-        <div class="d-none d-md-flex align-items-center gap-3">
-            <a class="gs-logo navbar-brand p-0" href="{% url 'index' %}">
-                <img src="{% static 'images/FF.png' %}" alt="Gadget Soko">
-            </a>
-            <div class="d-flex align-items-center gap-1">
-                <a href="{% url 'index' %}" class="gs-nav-link">Home</a>
-                <a href="{% url 'products' %}" class="gs-nav-link">Products</a>
-                <a href="{% url 'index' %}#FAQ" class="gs-nav-link">FAQs</a>
-
-               <a href="{% url 'blog_list' %}" class="gs-nav-link">Blog</a>
-        </a>
-                <a href="{% url 'about' %}" class="gs-nav-link">About</a>
-                <a href="{% url 'index' %}#contacts" class="gs-nav-link">Contacts</a>
-
-                {# ── MY ORDERS DROPDOWN (logged-in users only, desktop) ── #}
-                {% if request.user.is_authenticated %}
-                <div class="gs-dropdown-wrap">
-                    <button class="gs-nav-link gs-dropdown-trigger" type="button">
-                        <i class="bi bi-bag-check me-1"></i>Orders
-                        {% if active_order_count %}<span class="gs-nav-badge">{{ active_order_count }}</span>{% endif %}
-                        <i class="bi bi-chevron-down gs-chev"></i>
+            {% if request.user.is_authenticated %}
+                <div class="gs-dropdown-wrap gs-desktop-account">
+                    <button class="gs-icon-btn gs-dropdown-trigger" type="button" aria-label="Account menu">
+                        <span class="nav-avatar-initials">
+                            {{ request.user.username|default:"U"|slice:":1"|upper }}
+                        </span>
                     </button>
-                    <div class="gs-dropdown">
+
+                    <div class="gs-dropdown gs-dropdown-right">
+                        <div class="gs-dropdown-head">
+                            <small>Signed in as</small>
+                            <strong>{{ request.user.username }}</strong>
+                        </div>
+
+                        <a href="{% url 'edit_profile' %}" class="gs-dropdown-item">
+                            <i class="bi bi-person"></i>My Profile
+                        </a>
+
                         <a href="{% url 'my_orders' %}" class="gs-dropdown-item">
                             <i class="bi bi-list-ul"></i>
                             My Orders
-                            {% if active_order_count %}<span class="gs-drop-badge">{{ active_order_count }}</span>{% endif %}
+                            {% if active_order_count %}
+                                <span class="gs-drop-badge">{{ active_order_count }}</span>
+                            {% endif %}
                         </a>
+
                         <a href="{% url 'check' %}" class="gs-dropdown-item">
-                            <i class="bi bi-cart-check"></i>
-                            Checkout
+                            <i class="bi bi-credit-card"></i>Checkout
+                        </a>
+
+                        {% if request.user.is_staff %}
+                            <a href="{% url 'dashboard' %}" class="gs-dropdown-item admin">
+                                <i class="bi bi-shield-lock"></i>Admin Dashboard
+                            </a>
+                        {% endif %}
+
+                        <a href="{% url 'logout' %}" class="gs-dropdown-item">
+                            <i class="bi bi-box-arrow-right"></i>Logout
                         </a>
                     </div>
                 </div>
-                {% endif %}
+            {% else %}
+                <a href="{% url 'userlog' %}" class="gs-icon-btn gs-desktop-account" aria-label="Login or register">
+                    <i class="bi bi-person"></i>
+                </a>
+            {% endif %}
 
-            </div>
+            <button class="gs-icon-btn" type="button" onclick="toggleCart()" aria-label="Open shopping cart">
+                <i class="bi bi-bag"></i>
+                <span id="cart-badge" class="cart-count">{{ cart_count|default:0 }}</span>
+            </button>
         </div>
+    </nav>
 
-        {# Search bar - desktop #}
-        <form action="{% url 'search' %}" method="GET" class="gs-search d-none d-md-flex mx-auto" style="width:35%;max-width:450px;">
-            <input type="text" name="q" id="searchInput" placeholder="Search gadgets..." autocomplete="off">
-            <button type="submit" class="gs-search-btn"><i class="bi bi-search"></i></button>
-            <div id="search-results" class="search-dropdown"></div>
-        </form>
-
-        {# Right side: user greeting + cart #}
-        <div class="d-flex align-items-center gap-2">
-
-            {# Desktop user greeting #}
-            <div class="d-none d-md-flex align-items-center gap-2">
-                {% if request.user.is_authenticated %}
-                    {% with profile=request.user.profile %}
-                    <div class="d-flex flex-column align-items-end gap-1">
-                        <a href="{% url 'edit_profile' %}" class="gs-user-greeting">
-                            {% with av=profile.get_avatar_url %}
-                            {% if av %}
-                                <img class="nav-avatar-img"
-                                     src="{{ av }}"
-                                     alt="{{ request.user.username }}"
-                                     onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
-                                <div class="nav-avatar-initials" style="display:none;">
-                                    {{ request.user.username|slice:":1" }}
-                                </div>
-                            {% else %}
-                                <div class="nav-avatar-initials">
-                                    {{ request.user.username|slice:":1" }}
-                                </div>
-                            {% endif %}
-                            {% endwith %}
-                            <div class="hi-text">
-                                <small>Hi there 👋</small>
-                                <strong>{{ request.user.username }}</strong>
-                            </div>
-                        </a>
-              <div style="display: flex; align-items: center; gap: 15px;">
-    
-    {% if request.user.is_authenticated and request.user.is_staff %}
-    <a href="{% url 'dashboard' %}" class="gs-logout-link">
-        Admin
-    </a>
-    {% endif %}
-
-    <a href="{% url 'logout' %}" class="gs-logout-link">
-        <i class="bi bi-box-arrow-right" style="font-size:11px;"></i>
-        <span style="font-size:11px;">Logout</span>
-    </a>
-
-</div>
-                    </div>
-                    {% endwith %}
-                {% else %}
-                    <a href="{% url 'userlog' %}" class="gs-user-greeting">
-                        <div class="avatar-circle">
-                            <i class="bi bi-person" style="font-size:12px;"></i>
-                        </div>
-                        <div class="hi-text">
-                            <small>Welcome</small>
-                            <strong>Login</strong>
-                        </div>
-                    </a>
-                {% endif %}
-            </div>
-
-            {# Mobile compact greeting #}
-            <div class="d-md-none d-flex align-items-center">
-                {% if request.user.is_authenticated %}
-                    {% with profile=request.user.profile %}
-                    <a href="{% url 'edit_profile' %}" class="gs-user-greeting" style="padding:4px 9px 4px 6px;">
-                        {% with av=profile.get_avatar_url %}
-                        {% if av %}
-                            <img class="nav-avatar-img-sm"
-                                 src="{{ av }}"
-                                 alt="{{ request.user.username }}"
-                                 onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
-                            <div class="nav-avatar-initials-sm" style="display:none;">
-                                {{ request.user.username|slice:":1" }}
-                            </div>
-                        {% else %}
-                            <div class="nav-avatar-initials-sm">
-                                {{ request.user.username|slice:":1" }}
-                            </div>
-                        {% endif %}
-                        {% endwith %}
-                        <strong style="font-size:12px;color:#fff;font-family:var(--font-heading);">{{ request.user.username }}</strong>
-                    </a>
-                    {% endwith %}
-                {% endif %}
-            </div>
-
-            {# Mobile search toggle #}
-            <button class="d-md-none border-0 bg-transparent text-white fs-4"
-                    data-bs-toggle="collapse" data-bs-target="#mobileSearchCollapse">
+    <div class="gs-mobile-search-row">
+        <form action="{% url 'search' %}" method="GET" class="gs-search" role="search">
+            <input type="search" name="q" id="searchInputM"
+                   placeholder="Search products" autocomplete="off"
+                   aria-label="Search products">
+            <button type="submit" class="gs-search-btn" aria-label="Search">
                 <i class="bi bi-search"></i>
             </button>
+            <div id="search-results-m" class="search-dropdown"></div>
+        </form>
+    </div>
 
-            {# Cart icon #}
-            <div class="gs-cart-icon" onclick="toggleCart()">
-                <i class="fa fa-shopping-cart"></i>
-                <span id="cart-badge" class="cart-count">{{ cart_count|default:0 }}</span>
+    {% block category_bar %}
+    <div class="gs-cats">
+        <div class="gs-wrap gs-cats-inner">
+            <div class="gs-cats-list" aria-label="Shop by category">
+
+                <a class="gs-cat {% if request.resolver_match.url_name == 'products' %}active{% endif %}"
+                   href="{% url 'products' %}">
+                    <img class="gs-cat-photo"
+                         src="https://images.unsplash.com/photo-1498049794561-7780e7231661?w=120&h=120&fit=crop&crop=entropy&auto=format&q=85"
+                         alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+                    <span>All Gadgets</span>
+                </a>
+
+                <a class="gs-cat" href="{% url 'search' %}?q=phones">
+                    <img class="gs-cat-photo" src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=120&h=120&fit=crop&crop=entropy&auto=format&q=85" alt="" loading="lazy">
+                    <span>Phones</span>
+                </a>
+
+                <a class="gs-cat" href="{% url 'search' %}?q=laptops">
+                    <img class="gs-cat-photo" src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=120&h=120&fit=crop&crop=entropy&auto=format&q=85" alt="" loading="lazy">
+                    <span>Laptops</span>
+                </a>
+
+                <a class="gs-cat" href="{% url 'search' %}?q=audio">
+                    <img class="gs-cat-photo" src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=120&h=120&fit=crop&crop=entropy&auto=format&q=85" alt="" loading="lazy">
+                    <span>Audio</span>
+                </a>
+
+                <a class="gs-cat" href="{% url 'search' %}?q=gaming">
+                    <img class="gs-cat-photo" src="https://images.unsplash.com/photo-1593305841991-05c297ba4575?w=120&h=120&fit=crop&crop=entropy&auto=format&q=85" alt="" loading="lazy">
+                    <span>Gaming</span>
+                </a>
+
+                <a class="gs-cat" href="{% url 'search' %}?q=smartwatch">
+                    <img class="gs-cat-photo" src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=120&h=120&fit=crop&crop=entropy&auto=format&q=85" alt="" loading="lazy">
+                    <span>Wearables</span>
+                </a>
+
+                <a class="gs-cat" href="{% url 'search' %}?q=accessories">
+                    <img class="gs-cat-photo" src="https://images.unsplash.com/photo-1583394838336-acd977736f90?w=120&h=120&fit=crop&crop=entropy&auto=format&q=85" alt="" loading="lazy">
+                    <span>Accessories</span>
+                </a>
+
+                <a class="gs-cat" href="{% url 'search' %}?q=home+appliances">
+                    <img class="gs-cat-photo" src="https://images.unsplash.com/photo-1558008258-3256797b43f3?w=120&h=120&fit=crop&crop=entropy&auto=format&q=85" alt="" loading="lazy">
+                    <span>Smart Home</span>
+                </a>
+
+                <a class="gs-cat" href="{% url 'search' %}?q=cameras">
+                    <img class="gs-cat-photo" src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=120&h=120&fit=crop&crop=entropy&auto=format&q=85" alt="" loading="lazy">
+                    <span>Cameras</span>
+                </a>
+
+                <a class="gs-cat sale" href="{% url 'index' %}#quick-sales">
+                    <img class="gs-cat-photo" src="https://images.unsplash.com/photo-1607082349566-187342175e2f?w=120&h=120&fit=crop&crop=entropy&auto=format&q=85" alt="" loading="lazy">
+                    <span>Sale</span>
+                </a>
+            </div>
+
+            <div class="gs-cats-meta">
+                <i class="bi bi-geo-alt"></i>Delivering across Kenya
             </div>
         </div>
     </div>
-</nav>
+    {% endblock %}
+</header>
 
-{# Mobile search bar #}
-<div class="collapse d-md-none w-100" id="mobileSearchCollapse">
-    <div class="px-3 pb-3 pt-1" style="background:var(--primary);">
-        <form action="{% url 'search' %}" method="GET" class="gs-search w-100">
-            <input type="text" name="q" placeholder="Search gadgets...">
-            <button type="submit" class="gs-search-btn"><i class="bi bi-search"></i></button>
-        </form>
-    </div>
-</div>
-
-{# ── CART OVERLAY + SIDEBAR ── #}
+<!-- CART DRAWER -->
 <div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
-<div class="cart-sidebar" id="cartSidebar">
+
+<aside class="cart-sidebar" id="cartSidebar" aria-label="Shopping cart">
     <div class="cart-header">
         <div>
-            <h3>Your Cart</h3>
+            <h3>Your Shopping Bag</h3>
             <small id="cartItemCount">0 items</small>
         </div>
-        <button class="close-cart" onclick="toggleCart()">&times;</button>
+        <button class="close-cart" type="button" onclick="toggleCart()" aria-label="Close cart">&times;</button>
     </div>
+
     <div class="cart-items-container" id="cartSlides">
         <div class="cart-empty">
-            <i class="bi bi-cart-x"></i>
-            <p>Your cart is empty</p>
+            <i class="bi bi-bag"></i>
+            <p>Your bag is empty</p>
         </div>
     </div>
+
     <div class="cart-footer-panel">
         <div class="total-row">
             <span>Subtotal</span>
             <span id="sidebarTotal">KES 0</span>
         </div>
-        <a href="{% url 'check' %}" class="checkout-btn">Proceed to Checkout &rarr;</a>
-        <p style="text-align:center;margin:8px 0 0;font-size:11px;color:#bbb;font-family:var(--font-ui);">
-            Shipping fee varies according to weight of product and place of delivery
+
+        <a href="{% url 'check' %}" class="checkout-btn">Continue to checkout</a>
+        <p class="text-center mt-2 mb-0" style="font-size:10px;color:#8d96a5;">
+            Delivery fees depend on product weight and destination.
         </p>
     </div>
-</div>
+</aside>
 
-{# ── AUTH LOADER ── #}
+<!-- AUTH LOADER -->
 <div id="auth-loader">
-    <div class="cart-flipper" style="font-size:50px;color:var(--primary);margin-bottom:20px;">
-        <i class="fa fa-shopping-cart"></i>
-    </div>
-    <h3>Logging you into Gadget Soko...</h3>
-    <p>Almost there! After logging in, you can fill your cart.</p>
+    <div class="cart-flipper"><i class="bi bi-bag"></i></div>
+    <h3>One moment...</h3>
+    <p>Please sign in to continue shopping.</p>
 </div>
 
-{# ── COOKIE POPUP ── #}
+<!-- COOKIE NOTICE -->
 <div id="cookie-popup" class="cookie-card hidden">
     <div class="cookie-content">
         <div class="cookie-icon"><i class="fa-solid fa-cookie-bite"></i></div>
         <div class="cookie-text">
-            <h4>Syncing Your Tech...</h4>
-            <p>We use cookies to remember your cart. Is that cool?</p>
+            <h4>Cookies</h4>
+            <p>We use cookies to remember your shopping bag and improve your visit.</p>
         </div>
     </div>
+
     <div class="cookie-actions">
-        <button onclick="acceptCookies()" class="btn-accept">Enable</button>
-        <button onclick="closeCookiePopup()" class="btn-close">Later</button>
+        <button type="button" onclick="acceptCookies()" class="btn-accept">Allow cookies</button>
+        <button type="button" onclick="closeCookiePopup()" class="btn-close">Not now</button>
     </div>
 </div>
 
-{# ── PWA INSTALL POPUP (bottom sheet, shown automatically after 4s if installable) ── #}
+<!-- PWA INSTALL PROMPT -->
 <div id="pwa-popup">
-    <button class="pwa-popup-close" onclick="dismissPwaPopup()" aria-label="Close">&times;</button>
+    <button type="button" class="pwa-popup-close" onclick="dismissPwaPopup()" aria-label="Close">&times;</button>
+
     <div class="pwa-popup-header">
-        <div class="pwa-popup-icon">
-            <i class="bi bi-phone-fill"></i>
-        </div>
+        <div class="pwa-popup-icon"><i class="bi bi-phone"></i></div>
         <div class="pwa-popup-title">
-            Get the App
-            <small>Fast, free &amp; works offline</small>
+            Install Gadget Soko
+            <small>Quick access from your home screen.</small>
         </div>
     </div>
-    <p class="pwa-popup-body">
-        Install <strong>Gadget Soko</strong> on your home screen for a faster, smoother shopping experience — no App Store needed!
-    </p>
+
+    <p class="pwa-popup-body">Add Gadget Soko to your home screen for faster shopping.</p>
+
     <div class="pwa-popup-actions">
-        <button class="pwa-btn-install" onclick="triggerPwaInstall()">
-            <i class="bi bi-download me-1"></i> Install App
-        </button>
-        <button class="pwa-btn-dismiss" onclick="dismissPwaPopup()">Not now</button>
+        <button type="button" class="pwa-btn-install" onclick="triggerPwaInstall()">Install app</button>
+        <button type="button" class="pwa-btn-dismiss" onclick="dismissPwaPopup()">Maybe later</button>
     </div>
 </div>
 
-{# ── MAIN CONTENT ── #}
 <main class="gs-main">
     {% block content %}{% endblock %}
 </main>
-{% if not request.user.is_authenticated %}
 
+<!-- GOOGLE SIGN-IN -->
+{% if not request.user.is_authenticated %}
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 
 <div id="g_id_onload"
@@ -1347,378 +1882,884 @@ document.addEventListener('DOMContentLoaded', function() {
      data-text="continue_with"
      data-size="large">
 </div>
-
 {% endif %}
+
+<!-- FOOTER -->
 <footer class="gs-footer" id="contacts">
-    <div class="footer-container">
+    <div class="gs-wrap footer-container">
 
         <div class="footer-column">
-            <img src="{% static 'images/FF.png' %}" alt="Gadget Soko Logo" style="max-width:180px;margin-bottom:15px;">
-            <p style="font-style:italic;color:var(--gs-orange,#ee4d2d);font-weight:700;font-size:15px;font-family:var(--font-serif);letter-spacing:0.5px;">
-                "Elite market for the Bold. Your Soko, Your Style."
-            </p>
+            <img class="footer-logo" src="{% static 'images/FF.png' %}" alt="Gadget Soko Kenya">
+
+            <p>Technology, everyday essentials and smart accessories, selected for modern living.</p>
+
             <p>
-                <i class="fa-solid fa-location-dot"></i>
-                <strong>Laxmi Plaza, CBD</strong><br>
+                <strong style="color:var(--ink);">Laxmi Plaza, CBD</strong><br>
                 Biashara Street, Shop No. 5<br>
-                Nairobi, Kenya, Africa
+                Nairobi, Kenya
             </p>
-            {# ── PWA DOWNLOAD APP BUTTON — appears when browser supports install ── #}
-            <button id="pwa-install-btn" onclick="triggerPwaInstall()">
-                <i class="bi-phone-fill"></i>
-                Download App
+
+            <div class="footer-socials">
+                <a href="https://www.facebook.com/share/18ZrBkP5AU/?mibextid=wwXIfr" aria-label="Facebook">
+                    <i class="fa-brands fa-facebook-f"></i>
+                </a>
+                <a href="https://www.instagram.com/gadjet_space?igsh=MWUxMTY4Mm1uMGg4dw%3D%3D&utm_source=qr" aria-label="Instagram">
+                    <i class="fa-brands fa-instagram"></i>
+                </a>
+                <a href="https://www.tiktok.com/@gadgetsoko254?lang=en" aria-label="TikTok">
+                    <i class="fa-brands fa-tiktok"></i>
+                </a>
+                <a href="https://wa.me/254759829235" aria-label="WhatsApp">
+                    <i class="fa-brands fa-whatsapp"></i>
+                </a>
+            </div>
+
+            <button id="pwa-install-btn" type="button" onclick="triggerPwaInstall()">
+                <i class="bi bi-phone"></i>Install app
             </button>
         </div>
 
         <div class="footer-column">
-            <h3>Quick Links</h3>
-            <a href="{% url 'index' %}">Home</a>
-            <a href="{% url 'products' %}">All Products</a>
-            <a href="{% url 'index' %}#FAQ">Shipping &amp; FAQ</a>
-            <a href="#contacts">Location &amp; Contact</a>
+            <h3>Shop</h3>
+            <a href="{% url 'products' %}">All products</a>
+            <a href="{% url 'search' %}?q=phones">Phones</a>
+            <a href="{% url 'search' %}?q=laptops">Laptops</a>
+            <a href="{% url 'search' %}?q=audio">Audio</a>
+            <a href="{% url 'search' %}?q=gaming">Gaming</a>
         </div>
 
         <div class="footer-column">
-            <h3>Get In Touch</h3>
-            <a href="mailto:mikehave@gmail.com?subject=Enquiry%20from%20Gadget%20Soko&body=Hello%20Team,"
-               style="color:#ee4d2d;font-weight:700;text-decoration:none;">
-                <i class="fas fa-envelope"></i> info@gadgetsoko.com
-            </a>
-            <a href="tel:+254759829235"><i class="bi bi-telephone-fill"></i> Call: 0759 829 235</a>
-            <a href="tel:+254738560392"><i class="bi bi-telephone-fill"></i> Call: 0738 560 392</a>
-            <a href="https://wa.me/254759829235?text=Hello%20from%20Gadget%20Soko!%20I'm%20interested%20in%20your%20products">
-                <i class="fa-brands fa-whatsapp"></i> WhatsApp: 0759 829 235
-            </a>
-            <div class="footer-social">
-                <a href="https://www.facebook.com/share/18ZrBkP5AU/?mibextid=wwXIfr"><i class="fa-brands fa-facebook-f"></i></a>
-                <a href="https://www.instagram.com/gadjet_space?igsh=MWUxMTY4Mm1uMGg4dw%3D%3D&utm_source=qr"><i class="fa-brands fa-instagram"></i></a>
-                <a href="https://www.tiktok.com/@gadgetsoko254?lang=en"><i class="fa-brands fa-tiktok"></i></a>
-                <a href="https://wa.me/254759829235?text=Hello%20from%20Gadget%20Soko!%20I'm%20interested%20in%20your%20products."><i class="fa-brands fa-whatsapp"></i></a>
-            </div>
+            <h3>Company</h3>
+            <a href="{% url 'about' %}">About Gadget Soko</a>
+            <a href="{% url 'blog_list' %}">News &amp; guides</a>
+            <a href="{% url 'index' %}#FAQ">Shipping &amp; FAQs</a>
+            <a href="{% url 'index' %}#contacts">Contact</a>
         </div>
 
+        <div class="footer-column">
+            <h3>Talk to our team</h3>
+            <a href="mailto:info@gadgetsoko.com?subject=Enquiry%20from%20Gadget%20Soko">
+                <i class="bi bi-envelope"></i>info@gadgetsoko.com
+            </a>
+            <a href="tel:+254759829235">
+                <i class="bi bi-telephone"></i>0759 829 235
+            </a>
+            <a href="tel:+254738560392">
+                <i class="bi bi-telephone"></i>0738 560 392
+            </a>
+            <a href="https://wa.me/254759829235?text=Hello%20Gadget%20Soko%2C%20I%27m%20interested%20in%20your%20products">
+                <i class="bi bi-whatsapp"></i>WhatsApp us
+            </a>
+        </div>
     </div>
 
     <div class="footer-bottom">
-        <p>All Rights Reserved &copy;2026 | <strong>Built By Hand</strong></p>
-        <div class="dev-credits" style="margin-top:15px;border-top:1px solid rgba(255,255,255,0.05);padding-top:15px;">
-            <p style="font-size:11px;text-transform:uppercase;letter-spacing:2px;margin-bottom:8px;opacity:0.7;font-family:var(--font-ui);">
-                Developed by <span style="color:#fff;font-family:var(--font-heading);">TingsTech Technologies</span>
-            </p>
-            <div style="font-size:13px;display:flex;flex-wrap:wrap;justify-content:center;gap:15px;">
-                <a href="mailto:sammytings2@gmail.com,nabiswaj8@gmail.com?subject=Enquiry%20from%20Gadget%20Soko&body=Hello%20Developer,"
-                   style="color:#ee4d2d;font-weight:700;text-decoration:none;font-family:var(--font-heading);">
-                    <i class="fas fa-envelope"></i>
-                    <span><strong>Sammy Tings &amp;&amp; Nabiswa James</strong> &nbsp;0727 698 319</span>
+        <div class="gs-wrap footer-bottom-inner">
+            <p>&copy; {% now "Y" %} <strong>Gadget Soko Kenya</strong>. All rights reserved.</p>
+
+            <p>
+                Developed by <strong>TingsTech Technologies</strong> &middot;
+                <a href="mailto:sammytings2@gmail.com,nabiswaj8@gmail.com?subject=Enquiry%20from%20Gadget%20Soko">
+                    Sammy Tings &amp; Nabiswa James &middot; 0727 698 319
                 </a>
-            </div>
+            </p>
         </div>
     </div>
 </footer>
 
+<!-- MOBILE BOTTOM NAVIGATION -->
+<nav class="gs-bottom-nav" aria-label="Mobile navigation">
+
+    <a href="{% url 'index' %}"
+       class="gs-bn-item {% if request.resolver_match.url_name == 'index' %}active{% endif %}">
+        <i class="bi {% if request.resolver_match.url_name == 'index' %}bi-house-door-fill{% else %}bi-house-door{% endif %}"></i>
+        <span>Home</span>
+    </a>
+
+    <button type="button"
+            class="gs-bn-item {% if request.resolver_match.url_name == 'products' %}active{% endif %}"
+            onclick="toggleSheet('sheetCats')"
+            aria-haspopup="dialog">
+        <i class="bi {% if request.resolver_match.url_name == 'products' %}bi-grid-fill{% else %}bi-grid{% endif %}"></i>
+        <span>Categories</span>
+    </button>
+
+    <a href="{% url 'blog_list' %}"
+       class="gs-bn-item {% if request.resolver_match.url_name == 'blog_list' or request.resolver_match.url_name == 'blog_detail' %}active{% endif %}">
+        <i class="bi {% if request.resolver_match.url_name == 'blog_list' or request.resolver_match.url_name == 'blog_detail' %}bi-journal-richtext{% else %}bi-journal-text{% endif %}"></i>
+        <span>Blog</span>
+    </a>
+
+    <a href="{% url 'about' %}"
+       class="gs-bn-item {% if request.resolver_match.url_name == 'about' %}active{% endif %}">
+        <i class="bi {% if request.resolver_match.url_name == 'about' %}bi-info-circle-fill{% else %}bi-info-circle{% endif %}"></i>
+        <span>About</span>
+    </a>
+
+    <button type="button" class="gs-bn-item" onclick="toggleSheet('sheetAccount')" aria-haspopup="dialog">
+        <i class="bi bi-person{% if request.user.is_authenticated %}-circle{% endif %}"></i>
+        {% if active_order_count %}
+            <span class="gs-bn-dot"></span>
+        {% endif %}
+        <span>Account</span>
+    </button>
+</nav>
+
+<!-- MOBILE SHEET OVERLAY -->
+<div class="gs-sheet-overlay" id="sheetOverlay" onclick="closeSheets()"></div>
+
+<!-- MOBILE CATEGORY SHEET -->
+<section class="gs-sheet" id="sheetCats" role="dialog" aria-label="Shop by category">
+    <div class="gs-sheet-grip"></div>
+
+    <div class="gs-sheet-head">
+        <h3>Shop by category</h3>
+        <button type="button" class="gs-sheet-close" onclick="closeSheets()" aria-label="Close">&times;</button>
+    </div>
+
+    <div class="gs-sheet-cats">
+        <a class="gs-sheet-cat" href="{% url 'products' %}">
+            <img src="https://images.unsplash.com/photo-1498049794561-7780e7231661?w=160&h=160&fit=crop&crop=entropy&auto=format&q=85" alt="" loading="lazy">
+            <span>All Gadgets</span>
+        </a>
+
+        <a class="gs-sheet-cat" href="{% url 'search' %}?q=phones">
+            <img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=160&h=160&fit=crop&crop=entropy&auto=format&q=85" alt="" loading="lazy">
+            <span>Phones</span>
+        </a>
+
+        <a class="gs-sheet-cat" href="{% url 'search' %}?q=laptops">
+            <img src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=160&h=160&fit=crop&crop=entropy&auto=format&q=85" alt="" loading="lazy">
+            <span>Laptops</span>
+        </a>
+
+        <a class="gs-sheet-cat" href="{% url 'search' %}?q=audio">
+            <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=160&h=160&fit=crop&crop=entropy&auto=format&q=85" alt="" loading="lazy">
+            <span>Audio</span>
+        </a>
+
+        <a class="gs-sheet-cat" href="{% url 'search' %}?q=gaming">
+            <img src="https://images.unsplash.com/photo-1593305841991-05c297ba4575?w=160&h=160&fit=crop&crop=entropy&auto=format&q=85" alt="" loading="lazy">
+            <span>Gaming</span>
+        </a>
+
+        <a class="gs-sheet-cat" href="{% url 'search' %}?q=smartwatch">
+            <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=160&h=160&fit=crop&crop=entropy&auto=format&q=85" alt="" loading="lazy">
+            <span>Wearables</span>
+        </a>
+
+        <a class="gs-sheet-cat" href="{% url 'search' %}?q=accessories">
+            <img src="https://images.unsplash.com/photo-1583394838336-acd977736f90?w=160&h=160&fit=crop&crop=entropy&auto=format&q=85" alt="" loading="lazy">
+            <span>Accessories</span>
+        </a>
+
+        <a class="gs-sheet-cat" href="{% url 'search' %}?q=home+appliances">
+            <img src="https://images.unsplash.com/photo-1558008258-3256797b43f3?w=160&h=160&fit=crop&crop=entropy&auto=format&q=85" alt="" loading="lazy">
+            <span>Smart Home</span>
+        </a>
+
+        <a class="gs-sheet-cat" href="{% url 'search' %}?q=cameras">
+            <img src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=160&h=160&fit=crop&crop=entropy&auto=format&q=85" alt="" loading="lazy">
+            <span>Cameras</span>
+        </a>
+
+        <a class="gs-sheet-cat sale" href="{% url 'index' %}#quick-sales" onclick="closeSheets()">
+            <img src="https://images.unsplash.com/photo-1607082349566-187342175e2f?w=160&h=160&fit=crop&crop=entropy&auto=format&q=85" alt="" loading="lazy">
+            <span>Sale</span>
+        </a>
+    </div>
+
+    <a class="gs-sheet-cta" href="{% url 'products' %}">Browse all products</a>
+</section>
+
+<!-- MOBILE ACCOUNT SHEET -->
+<section class="gs-sheet" id="sheetAccount" role="dialog" aria-label="Account">
+    <div class="gs-sheet-grip"></div>
+
+    <div class="gs-sheet-head">
+        <h3>My account</h3>
+        <button type="button" class="gs-sheet-close" onclick="closeSheets()" aria-label="Close">&times;</button>
+    </div>
+
+    {% if request.user.is_authenticated %}
+
+        <div class="gs-sheet-user">
+            <div class="av">
+                {{ request.user.username|default:"U"|slice:":1"|upper }}
+            </div>
+
+            <div>
+                <small>Signed in as</small>
+                <strong>{{ request.user.username }}</strong>
+            </div>
+        </div>
+
+        <a href="{% url 'edit_profile' %}" class="gs-sheet-link">
+            <i class="bi bi-person"></i>
+            <span>My Profile</span>
+        </a>
+
+        <a href="{% url 'my_orders' %}" class="gs-sheet-link">
+            <i class="bi bi-bag-check"></i>
+            <span>My Orders</span>
+            {% if active_order_count %}
+                <span class="gs-drop-badge">{{ active_order_count }}</span>
+            {% endif %}
+        </a>
+
+        <a href="{% url 'check' %}" class="gs-sheet-link">
+            <i class="bi bi-credit-card"></i>
+            <span>Checkout</span>
+        </a>
+
+        {% if request.user.is_staff %}
+            <a href="{% url 'dashboard' %}" class="gs-sheet-link admin">
+                <i class="bi bi-shield-lock"></i>
+                <span>Admin Dashboard</span>
+            </a>
+        {% endif %}
+
+        <a href="{% url 'logout' %}" class="gs-sheet-link danger">
+            <i class="bi bi-box-arrow-right"></i>
+            <span>Logout</span>
+        </a>
+
+    {% else %}
+
+        <div class="gs-sheet-user">
+            <div class="av"><i class="bi bi-person"></i></div>
+            <div>
+                <small>Welcome to Gadget Soko</small>
+                <strong>Sign in to your account</strong>
+            </div>
+        </div>
+
+        <a href="{% url 'userlog' %}" class="gs-sheet-link">
+            <i class="bi bi-box-arrow-in-right"></i>
+            <span>Login or Register</span>
+        </a>
+
+        <a href="{% url 'products' %}" class="gs-sheet-link">
+            <i class="bi bi-shop"></i>
+            <span>Continue Shopping</span>
+        </a>
+
+    {% endif %}
+</section>
+
+<!-- JAVASCRIPT -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
 <script>
+"use strict";
 
 const csrfToken = document.getElementById('csrf-token').value;
-const isLoggedIn = "{{ request.user.is_authenticated }}" === "True";
+const isLoggedIn = "{{ request.user.is_authenticated|yesno:'True,False' }}" === "True";
 
-/* ── 1. OPEN / CLOSE CART SIDEBAR ── */
-function toggleCart() {
-    if (!isLoggedIn) {
-        document.getElementById('auth-loader').style.display = 'flex';
-        setTimeout(() => {
-            window.location.href = "{% url 'userlog' %}?next=" + encodeURIComponent(window.location.pathname);
-        }, 700);
-        return;
+/* Header shadow */
+(function(){
+    const header = document.getElementById('gsHeader');
+
+    if (!header) return;
+
+    const updateHeader = () => {
+        header.classList.toggle('scrolled', window.scrollY > 4);
+    };
+
+    updateHeader();
+    window.addEventListener('scroll', updateHeader, {passive:true});
+})();
+
+/* Mobile sheets */
+function closeSheets() {
+    document.querySelectorAll('.gs-sheet.open').forEach(sheet => {
+        sheet.classList.remove('open');
+    });
+
+    const overlay = document.getElementById('sheetOverlay');
+
+    if (overlay) {
+        overlay.classList.remove('open');
     }
-    const isOpening = !$('#cartSidebar').hasClass('active');
-    $('#cartSidebar').toggleClass('active');
-    $('#cartOverlay').toggleClass('active');
-    if (isOpening) loadCartItems();
+
+    if (!$('#cartSidebar').hasClass('active')) {
+        document.body.style.overflow = '';
+    }
 }
 
-/* ── 2. FETCH & RENDER CART FROM SERVER ── */
+function toggleSheet(id) {
+    const sheet = document.getElementById(id);
+
+    if (!sheet) return;
+
+    const willOpen = !sheet.classList.contains('open');
+
+    closeSheets();
+
+    if (willOpen) {
+        sheet.classList.add('open');
+
+        const overlay = document.getElementById('sheetOverlay');
+
+        if (overlay) {
+            overlay.classList.add('open');
+        }
+
+        document.body.style.overflow = 'hidden';
+    }
+}
+
+/* Compatibility alias for older pages */
+function toggleMenu() {
+    toggleSheet('sheetCats');
+}
+function toggleCart() {
+    closeSheets();
+
+    const opening = !$('#cartSidebar').hasClass('active');
+
+    $('#cartSidebar, #cartOverlay').toggleClass('active', opening);
+    document.body.style.overflow = opening ? 'hidden' : '';
+
+    if (opening) {
+        loadCartItems();
+    }
+}
 function loadCartItems() {
-    $('#cartSlides').html(`
-        <div class="cart-empty" style="color:#bbb;">
-            <i class="fa fa-spinner fa-spin" style="font-size:32px;margin-bottom:12px;"></i>
-            <p>Loading...</p>
-        </div>`);
+    $('#cartSlides').html(
+        '<div class="cart-empty">' +
+        '<i class="fa fa-spinner fa-spin"></i>' +
+        '<p>Loading your bag...</p>' +
+        '</div>'
+    );
+
     $.ajax({
         url: "{% url 'view_cart' %}",
         type: 'GET',
-        data: { ajax: '1', t: Date.now() },
+        data: {
+            ajax: '1',
+            t: Date.now()
+        },
+
         success: function(data) {
-            if (typeof data !== 'object' || !data.items) { showCartLoginPrompt(); return; }
+            if (typeof data !== 'object' || !Array.isArray(data.items)) {
+                showCartError();
+                return;
+            }
+
             renderCartItems(data);
         },
-        error: function() { showCartLoginPrompt(); }
+
+        error: function() {
+            showCartError();
+        }
     });
 }
 
-function showCartLoginPrompt() {
-    $('#cartSlides').html(`
-        <div class="cart-empty">
-            <i class="fas fa-lock"></i>
-            <p>Please <a href="{% url 'userlog' %}" style="color:var(--primary);font-weight:bold;">log in</a> to view your cart.</p>
-        </div>`);
+function showCartError() {
+    $('#cartSlides').html(
+        '<div class="cart-empty">' +
+        '<i class="bi bi-bag"></i>' +
+        '<p>We could not load your bag. Please try again.</p>' +
+        '</div>'
+    );
+
     $('#sidebarTotal').text('KES 0');
     $('#cartItemCount').text('0 items');
 }
 
-/* ── 3. RENDER CART ITEMS ── */
+function showCartLoginPrompt() {
+    $('#cartSlides').html(
+        '<div class="cart-empty"><i class="bi bi-lock"></i><p>Please <a href="{% url 'userlog' %}" style="color:var(--primary);font-weight:600;">log in</a> to view your bag.</p></div>'
+    );
+
+    $('#sidebarTotal').text('KES 0');
+    $('#cartItemCount').text('0 items');
+}
+
 function renderCartItems(data) {
-    const items    = data.items || [];
-    const totalQty = items.reduce((s, i) => s + i.quantity, 0);
-    $('#cartItemCount').text(totalQty + (totalQty === 1 ? ' item' : ' items'));
-    $('#sidebarTotal').text('KES ' + Math.round(data.total || 0).toLocaleString());
-    $('.cart-count').text(totalQty > 0 ? totalQty : '0');
-    if (items.length === 0) {
-        $('#cartSlides').html(`
-            <div class="cart-empty">
-                <i class="bi bi-cart-x"></i>
-                <p>Your cart is empty!<br><small>Add products to get started.</small></p>
-            </div>`);
+    const items = data.items || [];
+    const totalQty = items.reduce((sum,item) => sum + Number(item.quantity || 0),0);
+
+    $('#cartItemCount').text(
+        totalQty + (totalQty === 1 ? ' item' : ' items')
+    );
+
+    $('#sidebarTotal').text(
+        'KES ' + Math.round(data.total || 0).toLocaleString()
+    );
+
+    $('.cart-count').text(totalQty);
+
+    if (!items.length) {
+        $('#cartSlides').html(
+            '<div class="cart-empty"><i class="bi bi-bag"></i><p>Your bag is empty.<br><small>Add something you love.</small></p></div>'
+        );
         return;
     }
-    const defaultImg = "{% static 'images/default.png' %}";
+
+    const fallback = "{% static 'images/default.png' %}";
+
     let html = '';
-    items.forEach(function(item) {
+
+    items.forEach(item => {
         const subtotal = Math.round(item.price * item.quantity);
-        const imgSrc   = item.image.startsWith('http') ? item.image : window.location.origin + item.image;
+
+        let imgSrc = item.image || fallback;
+
+        if (!imgSrc.startsWith('http') && !imgSrc.startsWith('/')) {
+            imgSrc = '/' + imgSrc;
+        }
+
         html += `
-        <div class="cart-item-row" id="cart-row-${item.id}">
-            <img src="${imgSrc}" onerror="this.src='${defaultImg}'" alt="${item.name}">
-            <div class="item-info">
-                <b title="${item.name}">${item.name}</b>
-                <small>KES ${Math.round(item.price).toLocaleString()} each</small>
-                <div class="qty-controls">
-                    <button class="qty-btn" onclick="changeQty(${item.id}, -1)">&#8722;</button>
-                    <span class="qty-num" id="qty-${item.id}">${item.quantity}</span>
-                    <button class="qty-btn" onclick="changeQty(${item.id}, 1)">&#43;</button>
+            <div class="cart-item-row" id="cart-row-${item.id}">
+                <img src="${imgSrc}" onerror="this.src='${fallback}'" alt="">
+
+                <div class="item-info">
+                    <b title="${item.name}">${item.name}</b>
+                    <small>KES ${Math.round(item.price).toLocaleString()} each</small>
+
+                    <div class="qty-controls">
+                        <button class="qty-btn" type="button" onclick="changeQty(${item.id},-1)">−</button>
+                        <span class="qty-num" id="qty-${item.id}">${item.quantity}</span>
+                        <button class="qty-btn" type="button" onclick="changeQty(${item.id},1)">+</button>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-column align-items-end gap-2">
+                    <span class="cart-item-subtotal" id="sub-${item.id}">
+                        KES ${subtotal.toLocaleString()}
+                    </span>
+
+                    <button class="remove-btn" type="button"
+                            onclick="removeCartItem(${item.id})"
+                            aria-label="Remove item">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
                 </div>
             </div>
-            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex-shrink:0;">
-                <span class="cart-item-subtotal" id="sub-${item.id}">KES ${subtotal.toLocaleString()}</span>
-                <button class="remove-btn" onclick="removeCartItem(${item.id})" title="Remove">
-                    <i class="fas fa-trash-alt"></i>
-                </button>
-            </div>
-        </div>`;
+        `;
     });
+
     $('#cartSlides').html(html);
 }
 
-/* ── 4. CHANGE QUANTITY ── */
-function changeQty(itemId, delta) {
-    const $qty    = $('#qty-' + itemId);
-    const current = parseInt($qty.text()) || 1;
-    const newQty  = current + delta;
-    if (newQty < 1) { removeCartItem(itemId); return; }
-    $qty.text(newQty);
-    const priceText = $('#sub-' + itemId).closest('.cart-item-row').find('small').text();
-    const unitPrice = parseInt(priceText.replace(/[^0-9]/g, '')) || 0;
-    $('#sub-' + itemId).text('KES ' + (unitPrice * newQty).toLocaleString());
-    const url = delta > 0 ? '/increase-cart/' + itemId + '/' : '/decrease-cart/' + itemId + '/';
-    $.ajax({
-        url: url, type: 'POST',
-        data: { csrfmiddlewaretoken: csrfToken },
-        success: function() { loadCartItems(); },
-        error:   function() { loadCartItems(); }
-    });
-}
+function changeQty(itemId,delta) {
+    const qtyElement = $('#qty-' + itemId);
+    const newQty = (parseInt(qtyElement.text()) || 1) + delta;
 
-/* ── 5. REMOVE ITEM ── */
-function removeCartItem(itemId) {
-    $('#cart-row-' + itemId).fadeOut(200, function() { $(this).remove(); });
-    $.ajax({
-        url: '/remove-cart/' + itemId + '/',
-        type: 'POST',
-        data: { csrfmiddlewaretoken: csrfToken },
-        success: function() { loadCartItems(); },
-        error:   function() { loadCartItems(); }
-    });
-}
-
-/* ── 6. ADD TO CART ── */
-function addToCart(productId, btn) {
-    if (!isLoggedIn) {
-        document.getElementById('auth-loader').style.display = 'flex';
-        setTimeout(() => {
-            window.location.href = "{% url 'userlog' %}?next=" + encodeURIComponent(window.location.pathname);
-        }, 700);
+    if (newQty < 1) {
+        removeCartItem(itemId);
         return;
     }
-    const $btn = btn ? $(btn) : null;
-    if ($btn) $btn.html('<i class="fa fa-spinner fa-spin"></i>').prop('disabled', true);
-    const url = "{% url 'add_to_cart' 0 %}".replace('/0/', '/' + productId + '/');
+
+    qtyElement.text(newQty);
+
+    const priceText = $('#sub-' + itemId)
+        .closest('.cart-item-row')
+        .find('small')
+        .text();
+
+    const unitPrice = parseInt(priceText.replace(/[^0-9]/g,'')) || 0;
+
+    $('#sub-' + itemId).text(
+        'KES ' + (unitPrice * newQty).toLocaleString()
+    );
+
     $.ajax({
-        url: url, type: 'POST',
-        data: { csrfmiddlewaretoken: csrfToken },
+        url:delta > 0
+            ? '/increase-cart/' + itemId + '/'
+            : '/decrease-cart/' + itemId + '/',
+        type:'POST',
+        data:{csrfmiddlewaretoken:csrfToken},
+        complete:loadCartItems
+    });
+}
+
+function removeCartItem(itemId) {
+    $('#cart-row-' + itemId).fadeOut(150);
+
+    $.ajax({
+        url:'/remove-cart/' + itemId + '/',
+        type:'POST',
+        data:{csrfmiddlewaretoken:csrfToken},
+        complete:loadCartItems
+    });
+}
+function addToCart(productId, btn) {
+    const $btn = btn ? $(btn) : null;
+    const original = $btn ? $btn.html() : '';
+
+    if ($btn) {
+        $btn.html('<i class="fa fa-spinner fa-spin"></i>')
+            .prop('disabled', true);
+    }
+
+    const url = "{% url 'add_to_cart' 0 %}"
+        .replace('/0/', '/' + productId + '/');
+
+    $.ajax({
+        url: url,
+        type: 'POST',
+        data: {
+            csrfmiddlewaretoken: csrfToken
+        },
+
         success: function(res) {
-            if (res.error === 'login_required') { window.location.href = "{% url 'userlog' %}"; return; }
             if (res.success) {
-                if ($btn) {
-                    $btn.html('<i class="fa fa-check"></i> Added').addClass('added');
-                    setTimeout(() => $btn.html('<i class="fa fa-shopping-cart"></i> Add').removeClass('added').prop('disabled', false), 1800);
-                }
                 $('.cart-count').text(res.cart_count);
-                if (!$('#cartSidebar').hasClass('active')) {
-                    $('#cartSidebar').addClass('active');
-                    $('#cartOverlay').addClass('active');
+
+                if ($btn) {
+                    $btn.html('<i class="fa fa-check"></i>')
+                        .addClass('added');
                 }
+
+                closeSheets();
+
+                $('#cartSidebar, #cartOverlay').addClass('active');
+                document.body.style.overflow = 'hidden';
+
                 loadCartItems();
+
+                if ($btn) {
+                    setTimeout(function() {
+                        $btn.html(original)
+                            .removeClass('added')
+                            .prop('disabled', false);
+                    }, 1500);
+                }
+            } else {
+                if ($btn) {
+                    $btn.html(original).prop('disabled', false);
+                }
+
+                showToast(
+                    res.error || 'Unable to add this product.',
+                    'error'
+                );
             }
         },
+
         error: function() {
-            if ($btn) $btn.html('<i class="fa fa-shopping-cart"></i> Add').prop('disabled', false);
+            if ($btn) {
+                $btn.html(original).prop('disabled', false);
+            }
+
+            showToast(
+                'Unable to add this item. Please try again.',
+                'error'
+            );
         }
     });
 }
 
-/* ── TOAST NOTIFICATION SYSTEM ── */
-function showToast(message, type) {
-    if (!message || message.trim() === '' || message === 'None' || message === 'undefined') return;
-    let toastType = 'info';
-    if (type) {
-        if (type.includes('error') || type.includes('danger')) toastType = 'error';
-        else if (type.includes('success')) toastType = 'success';
-        else if (type.includes('warning')) toastType = 'warning';
+/* Toast notifications */
+function showToast(message,type) {
+    if (
+        !message ||
+        !String(message).trim() ||
+        ['None','undefined'].includes(String(message))
+    ) {
+        return;
     }
-    const icons = { success:'fa-check-circle', error:'fa-exclamation-circle', info:'fa-info-circle', warning:'fa-exclamation-triangle' };
+
+    let kind = 'info';
+
+    if (type && (type.includes('error') || type.includes('danger'))) {
+        kind = 'error';
+    } else if (type && type.includes('success')) {
+        kind = 'success';
+    } else if (type && type.includes('warning')) {
+        kind = 'warning';
+    }
+
+    const icons = {
+        success:'fa-check-circle',
+        error:'fa-exclamation-circle',
+        info:'fa-info-circle',
+        warning:'fa-exclamation-triangle'
+    };
+
     const toast = document.createElement('div');
-    toast.className = `gs-toast toast-${toastType}`;
-    toast.innerHTML = `<i class="fas ${icons[toastType]}"></i><span class="toast-text">${message}</span><span class="toast-close">&times;</span>`;
-    const textSpan = toast.querySelector('.toast-text');
-    if (!textSpan || textSpan.textContent.trim() === '') return;
+    toast.className = 'gs-toast toast-' + kind;
+
+    const icon = document.createElement('i');
+    icon.className = 'fas ' + icons[kind];
+
+    const text = document.createElement('span');
+    text.textContent = message;
+
+    const close = document.createElement('span');
+    close.className = 'toast-close';
+    close.textContent = '×';
+
+    toast.append(icon,text,close);
+
     const container = document.getElementById('toast-container');
+
     if (container) {
         container.appendChild(toast);
+
         toast.onclick = () => toast.remove();
+
         setTimeout(() => {
             toast.style.opacity = '0';
-            toast.style.transition = 'opacity .5s';
-            setTimeout(() => { if (toast.parentNode) toast.remove(); }, 500);
-        }, 4000);
+            setTimeout(() => toast.remove(),250);
+        },4000);
     }
 }
 
-/* ── LIVE SEARCH ── */
-$(document).ready(function() {
-    function doSearch(val, $drop) {
-        if (val.length < 2) { $drop.hide(); return; }
-        $.ajax({
-            url: "{% url 'live_search' %}",
-            data: { q: val },
-            success: function(d) { $drop.html(d.html).show(); }
-        });
+/* Search suggestions and live search */
+$(function(){
+    const searchUrl = "{% url 'search' %}";
+
+    const popular = [
+        ['Phones','phones'],
+        ['Laptops','laptops'],
+        ['Earbuds','audio'],
+        ['Smartwatches','smartwatch'],
+        ['Gaming','gaming'],
+        ['Power banks','accessories']
+    ];
+
+    const popularHtml =
+        '<div class="sd-pop">' +
+            '<p>Popular searches</p>' +
+            '<div class="sd-chips">' +
+                popular.map(p =>
+                    '<a href="' + searchUrl + '?q=' +
+                    encodeURIComponent(p[1]) + '">' + p[0] + '</a>'
+                ).join('') +
+            '</div>' +
+        '</div>';
+
+    function bindSearch(inputSelector,dropdownSelector) {
+        const $input = $(inputSelector);
+        const $drop = $(dropdownSelector);
+
+        let timer = null;
+
+        function update() {
+            const value = $input.val().trim();
+
+            if (!value) {
+                $drop.html(popularHtml).show();
+                return;
+            }
+
+            if (value.length < 2) {
+                $drop.hide();
+                return;
+            }
+
+            clearTimeout(timer);
+
+            timer = setTimeout(() => {
+                $.ajax({
+                    url:"{% url 'live_search' %}",
+                    data:{q:value},
+
+                    success:function(data) {
+                        if ($input.val().trim() === value) {
+                            $drop.html(data.html).show();
+                        }
+                    }
+                });
+            },180);
+        }
+
+        $input.on('input focus',update);
     }
-    $('#searchInput').on('keyup', function() { doSearch($(this).val(), $('#search-results')); });
-    $(document).on('click', function(e) {
-        if (!$(e.target).closest('.gs-search').length) $('.search-dropdown').hide();
+
+    bindSearch('#searchInput','#search-results');
+    bindSearch('#searchInputM','#search-results-m');
+
+    $(document).on('click',function(e){
+        if (!$(e.target).closest('.gs-search').length) {
+            $('.search-dropdown').hide();
+        }
     });
 });
 
-/* ── MOBILE MENU ── */
-function toggleMenu() {
-    document.getElementById('mobileSidebar').classList.toggle('active');
-    document.getElementById('sidebarOverlay').classList.toggle('active');
-    document.body.style.overflow = document.getElementById('mobileSidebar').classList.contains('active') ? 'hidden' : 'auto';
-}
+/* Keyboard shortcuts */
+document.addEventListener('keydown',function(e){
+    const tag = (e.target.tagName || '').toLowerCase();
 
-/* ── NAV DROPDOWNS ── */
-document.querySelectorAll('.gs-dropdown-wrap').forEach(function(wrap) {
-    var trigger = wrap.querySelector('.gs-dropdown-trigger');
-    trigger.addEventListener('click', function(e) {
+    if (
+        e.key === '/' &&
+        !['input','textarea','select'].includes(tag) &&
+        !e.target.isContentEditable
+    ) {
+        const searchInput = document.getElementById('searchInput');
+
+        if (searchInput && searchInput.offsetParent !== null) {
+            e.preventDefault();
+            searchInput.focus();
+        }
+    }
+
+    if (e.key === 'Escape') {
+        closeSheets();
+        $('.search-dropdown').hide();
+
+        if ($('#cartSidebar').hasClass('active')) {
+            toggleCart();
+        }
+    }
+});
+
+/* Desktop account dropdown */
+document.querySelectorAll('.gs-dropdown-wrap').forEach(wrap => {
+    const trigger = wrap.querySelector('.gs-dropdown-trigger');
+
+    if (!trigger) return;
+
+    trigger.addEventListener('click',function(e){
         e.stopPropagation();
-        document.querySelectorAll('.gs-dropdown-wrap.open').forEach(function(w) {
-            if (w !== wrap) w.classList.remove('open');
+
+        document.querySelectorAll('.gs-dropdown-wrap.open').forEach(other => {
+            if (other !== wrap) {
+                other.classList.remove('open');
+            }
         });
+
         wrap.classList.toggle('open');
     });
 });
-document.addEventListener('click', function() {
-    document.querySelectorAll('.gs-dropdown-wrap.open').forEach(function(w) {
-        w.classList.remove('open');
+
+document.addEventListener('click',function(){
+    document.querySelectorAll('.gs-dropdown-wrap.open').forEach(wrap => {
+        wrap.classList.remove('open');
     });
 });
 
-/* ── COUNTDOWN TIMERS ── */
+/* Product countdowns */
 function initCountdowns() {
-    document.querySelectorAll('[data-expiry]').forEach(function(el) {
+    document.querySelectorAll('[data-expiry]').forEach(el => {
         const expiryStr = el.getAttribute('data-expiry');
-        const display   = el.querySelector('.countdown-text') || el;
-        if (!expiryStr || expiryStr === 'None') { el.style.display = 'none'; return; }
+
+        const display =
+            el.querySelector('.countdown-text') ||
+            el.querySelector('.cd-text') ||
+            el;
+
+        if (!expiryStr || expiryStr === 'None') {
+            el.style.display = 'none';
+            return;
+        }
+
         const expiry = new Date(expiryStr).getTime();
-        const tick = setInterval(function() {
+
+        if (Number.isNaN(expiry)) {
+            el.style.display = 'none';
+            return;
+        }
+
+        const tick = setInterval(() => {
             const diff = expiry - Date.now();
-            if (diff < 0) {
+
+            if (diff <= 0) {
                 clearInterval(tick);
-                display.innerHTML = 'EXPIRED';
-                el.style.opacity = '0.6';
+                display.textContent = 'EXPIRED';
+                el.style.opacity = '.6';
                 return;
             }
+
             const h = String(Math.floor(diff / 3600000)).padStart(2,'0');
             const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2,'0');
             const s = String(Math.floor((diff % 60000) / 1000)).padStart(2,'0');
-            display.innerHTML = `${h}h ${m}m ${s}s`;
-        }, 1000);
+
+            display.textContent = `${h}:${m}:${s}`;
+        },1000);
     });
 }
-document.addEventListener('DOMContentLoaded', initCountdowns);
 
-/* ── COOKIE NOTICE ── */
-document.addEventListener('DOMContentLoaded', function() {
-    if (!isLoggedIn && !localStorage.getItem('gsk_cookies')) {
-        setTimeout(() => {
-            const p = document.getElementById('cookie-popup');
-            if (p) p.classList.remove('hidden');
-        }, 2000);
-    }
+document.addEventListener('DOMContentLoaded',initCountdowns);
+
+/* Cookie notice */
+document.addEventListener('DOMContentLoaded',function(){
+    try {
+        if (!isLoggedIn && !localStorage.getItem('gsk_cookies')) {
+            setTimeout(() => {
+                const popup = document.getElementById('cookie-popup');
+
+                if (popup) {
+                    popup.classList.remove('hidden');
+                }
+            },2200);
+        }
+    } catch(e) {}
 });
-function acceptCookies() { localStorage.setItem('gsk_cookies','accepted'); closeCookiePopup(); }
-function closeCookiePopup() { const p = document.getElementById('cookie-popup'); if (p) p.classList.add('hidden'); }
 
-/* ── PWA INSTALL LOGIC ── */
+function acceptCookies() {
+    try {
+        localStorage.setItem('gsk_cookies','accepted');
+    } catch(e) {}
+
+    closeCookiePopup();
+}
+
+function closeCookiePopup() {
+    const popup = document.getElementById('cookie-popup');
+
+    if (popup) {
+        popup.classList.add('hidden');
+    }
+}
+
+/* PWA installation */
 let _pwaPrompt = null;
 
-// Browser fires this when the site is installable (HTTPS + manifest + service worker)
-window.addEventListener('beforeinstallprompt', function(e) {
-    e.preventDefault();          // stop the default mini-infobar
+window.addEventListener('beforeinstallprompt',function(e){
+    e.preventDefault();
+
     _pwaPrompt = e;
 
-    // 1. Reveal the footer "Download App" button
     const btn = document.getElementById('pwa-install-btn');
-    if (btn) btn.style.display = 'inline-flex';
 
-    // 2. Show the bottom-sheet popup once per session
-    if (!sessionStorage.getItem('gsk_pwa_dismissed')) {
-        setTimeout(function() {
-            const popup = document.getElementById('pwa-popup');
-            if (popup) {
-                popup.style.display = 'block';
-                // tiny delay so CSS transition plays
-                requestAnimationFrame(function() {
-                    requestAnimationFrame(function() {
-                        popup.classList.add('show');
-                    });
-                });
-            }
-        }, 4000);
+    if (btn) {
+        btn.style.display = 'inline-flex';
     }
+
+    try {
+        if (!sessionStorage.getItem('gsk_pwa_dismissed')) {
+            setTimeout(() => {
+                const popup = document.getElementById('pwa-popup');
+
+                if (popup) {
+                    popup.style.display = 'block';
+
+                    requestAnimationFrame(() => {
+                        requestAnimationFrame(() => {
+                            popup.classList.add('show');
+                        });
+                    });
+                }
+            },4000);
+        }
+    } catch(e) {}
 });
 
 function triggerPwaInstall() {
-    if (!_pwaPrompt) return;
+    if (!_pwaPrompt) {
+        showToast('App installation is not available in this browser yet.','info');
+        return;
+    }
+
     _pwaPrompt.prompt();
-    _pwaPrompt.userChoice.then(function(result) {
+
+    _pwaPrompt.userChoice.then(result => {
         if (result.outcome === 'accepted') {
-            showToast('Gadget Soko installed! Find it on your home screen.', 'success');
+            showToast('Gadget Soko has been installed.','success');
+
             const btn = document.getElementById('pwa-install-btn');
-            if (btn) btn.style.display = 'none';
+
+            if (btn) {
+                btn.style.display = 'none';
+            }
         }
+
         dismissPwaPopup();
         _pwaPrompt = null;
     });
@@ -1726,23 +2767,33 @@ function triggerPwaInstall() {
 
 function dismissPwaPopup() {
     const popup = document.getElementById('pwa-popup');
+
     if (popup) {
         popup.classList.remove('show');
-        setTimeout(function() { popup.style.display = 'none'; }, 400);
+
+        setTimeout(() => {
+            popup.style.display = 'none';
+        },300);
     }
-    sessionStorage.setItem('gsk_pwa_dismissed', '1');
+
+    try {
+        sessionStorage.setItem('gsk_pwa_dismissed','1');
+    } catch(e) {}
 }
 
-// Hide install button once the app is actually installed
-window.addEventListener('appinstalled', function() {
+window.addEventListener('appinstalled',function(){
     const btn = document.getElementById('pwa-install-btn');
-    if (btn) btn.style.display = 'none';
-    dismissPwaPopup();
-    showToast('Gadget Soko is now on your home screen!', 'success');
-});
 
+    if (btn) {
+        btn.style.display = 'none';
+    }
+
+    dismissPwaPopup();
+    showToast('Gadget Soko is ready on your home screen.','success');
+});
 </script>
 
 {% block extra_js %}{% endblock %}
+
 </body>
 </html>

@@ -1,1132 +1,1223 @@
 {% extends 'base_site.html' %}
 {% load static %}
 
-{% block title %}Gadget Soko Kenya | Home{% endblock %}
+{% block title %}Gadget Soko Kenya | Shop Phones, Laptops & Electronics{% endblock %}
 
-{% block content %}
+{% block extra_head %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  "name": "Gadget Soko Kenya",
-  "url": "https://gadgetsoko.com/",
-  "logo": "https://gadgetsoko.com/static/images/FF.png",
-  "contactPoint": {
-    "@type": "ContactPoint",
-    "telephone": "+254-700-000-000",
-    "contactType": "customer service",
-    "areaServed": "KE",
-    "availableLanguage": "English"
-  }
-}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Do you deliver across Kenya?","acceptedAnswer":{"@type":"Answer","text":"Yes, we deliver country-wide across all 47 counties in Kenya."}},
+{"@type":"Question","name":"What are your payment methods?","acceptedAnswer":{"@type":"Answer","text":"We accept M-Pesa, Bank Transfers, and Payment on Delivery (POD) within Nairobi."}}]}
 </script>
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [{
-    "@type": "Question",
-    "name": "Do you deliver across Kenya?",
-    "acceptedAnswer": {
-      "@type": "Answer",
-      "text": "Yes, we deliver country-wide across all 47 counties in Kenya."
-    }
-  },
-  {
-    "@type": "Question",
-    "name": "What are your payment methods?",
-    "acceptedAnswer": {
-      "@type": "Answer",
-      "text": "We accept M-Pesa, Bank Transfers, and Payment on Delivery (POD) within Nairobi."
-    }
-  }]
-}
-</script>
-
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
 <style>
-    :root {
-        --gs-orange: #ee4d2d;
-        --gs-navy: #0b3a63;
-        --gs-green: #25D366;
-        --bg-body: #f4f7f9;
-        --spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+.hp{--red:#d8302c;--red-dark:#b82420;--ink:#151c28;--muted:#667085;--line:#e3e7ee;--soft:#eaf0f9;--bg:#f8f9fd;--green:#0a8a4e;
+    display:flex;flex-direction:column;gap:56px;width:100%;color:var(--ink);font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.hp *{box-sizing:border-box}
+.hp a{text-decoration:none;color:inherit}
+.hp img{display:block;max-width:100%}
+.hp button{font-family:inherit}
+
+/* shared headings */
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:0 0 22px}
+.eyebrow{display:flex;align-items:center;gap:8px;margin:0 0 8px;color:var(--muted);font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.eyebrow.red{color:var(--red)}
+.eyebrow .dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(10,138,78,.18)}
+.sec-head h2{margin:0;font-size:clamp(26px,3vw,36px);font-weight:800;letter-spacing:-.035em;line-height:1.1}
+.sec-head p{margin:8px 0 0;color:var(--muted);font-size:14px}
+.sec-link{display:inline-flex;align-items:center;gap:8px;flex:none;font-size:14px;font-weight:700;transition:color .18s,gap .18s}
+.sec-link:hover{color:var(--red);gap:12px}
+
+/* ───────── HERO ───────── */
+.hero{position:relative;display:flex;align-items:center;min-height:clamp(420px,46vw,600px);overflow:hidden;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.hero-img{position:absolute;inset:0 0 0 auto;width:68%;height:100%;object-fit:cover;object-position:center right}
+.hero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,var(--bg) 0,var(--bg) 34%,rgba(248,249,253,.82) 50%,rgba(248,249,253,0) 74%)}
+.hero-copy{position:relative;z-index:2;width:min(58%,640px);padding:clamp(28px,5vw,64px)}
+.hero-tag{display:flex;align-items:center;gap:8px;margin:0 0 22px;color:var(--red);font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.hero h1{margin:0 0 20px;font-size:clamp(40px,5.6vw,76px);font-weight:800;line-height:1.02;letter-spacing:-.045em;color:var(--ink)}
+.hero h1 em{display:block;font-style:normal;color:var(--red)}
+.hero-sub{max-width:470px;margin:0 0 32px;color:var(--muted);font-size:clamp(15px,1.5vw,18px);line-height:1.7}
+.hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px}
+.btn-main{display:inline-flex;align-items:center;justify-content:center;gap:14px;min-height:52px;padding:0 34px;border-radius:7px;background:var(--red);color:#fff!important;font-size:15px;font-weight:700;box-shadow:0 8px 20px rgba(216,48,44,.24);transition:background .18s,transform .18s}
+.btn-main:hover{background:var(--red-dark);transform:translateY(-1px)}
+.btn-text{display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:700;transition:color .18s}
+.btn-text:hover{color:var(--red)}
+.hero-checks{display:flex;flex-wrap:wrap;gap:8px 24px;margin:30px 0 0;padding:0;list-style:none;color:var(--muted);font-size:13.5px;font-weight:500}
+.hero-checks li{display:flex;align-items:center;gap:8px}
+.hero-checks i{color:var(--green);font-size:16px}
+.hero-caption{position:absolute;right:28px;bottom:24px;z-index:2;display:flex;align-items:center;gap:12px;color:#fff;font-size:13px;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.4)}
+.hero-caption b{display:grid;place-items:center;width:34px;height:34px;border:1px solid rgba(255,255,255,.7);border-radius:50%;font-size:11px}
+
+/* category strip */
+.cat-strip{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px 24px;margin-top:-20px;padding:0 4px}
+.cat-chip{display:flex;align-items:center;gap:14px;font-size:15px;font-weight:700;transition:color .18s}
+.cat-chip i{display:grid;place-items:center;width:46px;height:46px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--red);font-size:20px;transition:border-color .18s,background .18s,color .18s}
+.cat-chip:hover{color:var(--red)}
+.cat-chip:hover i{border-color:var(--red);background:var(--red);color:#fff}
+
+/* ───────── SHOP BY CATEGORY (original, untouched) ───────── */
+.hp-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 14px}
+.hp-head h2{margin:0;font-size:20px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+.hp-head p{margin:3px 0 0;color:var(--muted);font-size:13px}
+.hp-head a{color:var(--red);font-size:13px;font-weight:600;white-space:nowrap}
+.hp-head a:hover{color:var(--ink)}
+.cat-row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:26px 18px;width:100%}
+.cat-item{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-width:0;color:var(--ink);text-align:center;text-decoration:none;position:relative}
+.cat-item .cat-image-wrap{display:flex;align-items:center;justify-content:center;width:100%;height:125px;overflow:hidden;background:transparent}
+.cat-item img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;background:transparent;border:0;box-shadow:none;mix-blend-mode:multiply;transition:transform .25s ease}
+.cat-item:hover img{transform:scale(1.07)}
+.cat-item h3{margin:12px 0 0;color:var(--ink);font-size:13px;font-weight:650;line-height:1.35;text-align:center;transition:color .2s ease}
+.cat-item:hover h3{color:var(--red)}
+.cat-placeholder{display:none;align-items:center;justify-content:center;width:100%;height:125px;color:var(--muted);font-size:13px;font-weight:600;text-align:center}
+.cat-item.no-image img{display:none}
+.cat-item.no-image .cat-placeholder{display:flex}
+@media(max-width:1000px){
+  .cat-row{grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 14px}
+  .cat-item .cat-image-wrap,.cat-placeholder{height:120px}
+}
+@media(max-width:560px){
+  .cat-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 10px}
+  .cat-item .cat-image-wrap,.cat-placeholder{height:105px}
+  .cat-item h3{margin-top:9px;font-size:13px}
+}
+
+/* ───────── TRENDING ───────── */
+.tr-track{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 54px)/4);gap:18px;overflow-x:auto;padding:4px 2px 18px;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#b6bfcc transparent}
+.tr-card{position:relative;display:flex;flex-direction:column;scroll-snap-align:start;min-width:0;padding:14px;border:1px solid var(--line);border-radius:14px;background:#fff;transition:border-color .2s,box-shadow .2s,transform .2s}
+.tr-card:hover{border-color:#cdd5e1;box-shadow:0 16px 36px rgba(21,28,40,.08);transform:translateY(-2px)}
+.tr-media{position:relative;aspect-ratio:1/.86;overflow:hidden;border-radius:10px;background:var(--soft)}
+.tr-media a{display:flex;align-items:center;justify-content:center;width:100%;height:100%;padding:18px}
+.tr-media img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;transition:transform .35s}
+.tr-card:hover .tr-media img{transform:scale(1.04)}
+.tag{position:absolute;top:12px;left:12px;z-index:2;padding:7px 12px;border-radius:5px;background:#fff;color:var(--ink);font-size:12px;font-weight:700;box-shadow:0 2px 8px rgba(21,28,40,.06);pointer-events:none}
+.tag.red{background:var(--red);color:#fff}
+.like{position:absolute;top:10px;right:10px;z-index:2;display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:#fff;color:#4b5565;font-size:17px;cursor:pointer;transition:color .15s,transform .15s}
+.like:hover,.like.liked{color:var(--red)}
+.like:active{transform:scale(.9)}
+.tr-body{display:flex;flex:1;flex-direction:column;padding:18px 6px 4px}
+.cat{margin:0 0 6px;color:var(--muted);font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.tr-name{margin:0 0 6px;font-size:18px;font-weight:700;letter-spacing:-.02em;line-height:1.25}
+.tr-name a:hover{color:var(--red)}
+.tr-desc{display:-webkit-box;min-height:44px;margin:0 0 14px;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;color:var(--muted);font-size:14px;line-height:1.55}
+.rating{display:flex;align-items:center;gap:8px;margin:auto 0 14px;font-size:13px;color:var(--muted)}
+.rating i{color:var(--red);font-size:16px}
+.rating b{color:var(--ink);font-weight:700}
+.price-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto}
+.price{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 10px}
+.price b{font-size:19px;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
+.price s{color:#8a94a4;font-size:13px;white-space:nowrap}
+.gs-add{display:grid;place-items:center;flex:none;width:46px;height:46px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font-size:18px;cursor:pointer;box-shadow:0 2px 6px rgba(21,28,40,.06);transition:background .18s,color .18s,border-color .18s,transform .12s}
+.gs-add:hover{border-color:var(--ink);background:var(--ink);color:#fff}
+.gs-add:active{transform:scale(.93)}
+.gs-add.loading{opacity:.7;pointer-events:none}
+.gs-add.added{border-color:var(--green);background:var(--green);color:#fff}
+.gs-add:disabled{background:#eef0f4;color:#aab2bf;cursor:not-allowed}
+.tr-card:has(.gs-add.added){border-color:#e8b9b7}
+
+/* ───────── LATEST OFFERS ───────── */
+.lo-tabs{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 26px}
+.lo-tabs button{padding:11px 20px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#3a4454;font-size:13.5px;font-weight:700;cursor:pointer;box-shadow:0 2px 6px rgba(21,28,40,.04);transition:all .18s}
+.lo-tabs button:hover{border-color:var(--ink)}
+.lo-tabs button.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.lo-grid{display:grid;grid-template-columns:1.05fr 1fr 1fr;gap:18px}
+.lo-feature{grid-row:span 2;display:grid;grid-template-columns:1fr 1fr;overflow:hidden;border:1px solid var(--ink);border-radius:14px;background:var(--ink);color:#fff}
+.lo-ftxt{display:flex;flex-direction:column;justify-content:flex-end;padding:28px 22px}
+.lo-ftxt .cat{color:#aeb7c6;font-size:11px}
+.lo-ftxt h3{margin:0 0 8px;font-size:clamp(22px,2.2vw,30px);font-weight:800;letter-spacing:-.035em;line-height:1.15}
+.lo-ftxt p{margin:0 0 22px;color:#b6bfce;font-size:13px}
+.lo-fprice{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin-bottom:12px}
+.lo-fprice b{font-size:26px;font-weight:800;letter-spacing:-.03em}
+.lo-fprice s{color:#97a1b2;font-size:13px}
+.save{align-self:flex-start;margin-bottom:20px;padding:6px 11px;border-radius:5px;background:rgba(16,185,129,.16);color:#6fe0b0;font-size:12px;font-weight:700}
+.save:empty{display:none}
+.lo-fbtn{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:48px;border-radius:7px;background:var(--red);color:#fff!important;font-size:14px;font-weight:700;transition:background .18s}
+.lo-fbtn:hover{background:var(--red-dark)}
+.lo-fimg{display:flex;align-items:center;justify-content:center;padding:22px;background:var(--soft)}
+.lo-fimg img{width:100%;max-height:280px;object-fit:contain;mix-blend-mode:multiply}
+.lo-card{position:relative;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:#fff;transition:border-color .2s,box-shadow .2s}
+.lo-card:hover{border-color:#cdd5e1;box-shadow:0 16px 36px rgba(21,28,40,.08)}
+.lo-card[hidden]{display:none}
+.lo-pic{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:1/.8;padding:22px;background:var(--soft)}
+.lo-pic img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;transition:transform .35s}
+.lo-card:hover .lo-pic img{transform:scale(1.04)}
+.pct{position:absolute;top:14px;right:14px;z-index:2;padding:6px 10px;border-radius:5px;background:var(--red);color:#fff;font-size:12px;font-weight:700}
+.pct:empty{display:none}
+.lo-info{display:flex;flex:1;flex-direction:column;padding:18px 20px 20px}
+.lo-info h3{margin:0 0 18px;font-size:15px;font-weight:700;letter-spacing:-.01em}
+.lo-info h3 a:hover{color:var(--red)}
+.lo-info .price-row{margin-top:auto}
+.lo-info .price b{font-size:16px}
+.lo-info .gs-add{width:40px;height:40px;font-size:16px;border-radius:7px}
+
+/* ───────── PRODUCT GRID (partials) ───────── */
+.tv-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+.tv-card{position:relative;display:flex;flex-direction:column;min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);transition:border-color .2s,box-shadow .2s}
+.tv-card:hover{border-color:#cdd5e1;box-shadow:0 12px 28px rgba(21,28,40,.08)}
+.card-link{position:absolute;inset:0;z-index:1;border-radius:12px}
+.tv-badges{position:absolute;top:18px;left:18px;z-index:2;display:flex;flex-direction:column;align-items:flex-start;gap:4px;pointer-events:none}
+.discount-tag{padding:4px 8px;border-radius:5px;background:var(--red);color:#fff;font-size:10.5px;font-weight:700}
+.timer-badge{display:flex;align-items:center;gap:4px;padding:4px 8px;border-radius:5px;background:var(--ink);color:#fff;font-size:10.5px;font-weight:600}
+.tv-img{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:1;padding:14px;overflow:hidden;border-radius:8px;background:var(--soft)}
+.tv-img img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;transition:transform .3s}
+.tv-card:hover .tv-img img{transform:scale(1.04)}
+.tv-oos{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;background:rgba(21,28,40,.55)}
+.tv-oos span{padding:5px 9px;border:1px solid #fff;border-radius:4px;color:#fff;font-size:10px;font-weight:700}
+.tv-body{display:flex;flex:1;flex-direction:column;padding:14px 2px 2px}
+.brand-text{margin-bottom:4px;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.p-title{display:-webkit-box;height:38px;margin:0 0 12px;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:13px;font-weight:600;line-height:1.5}
+.tv-price-row{display:flex;align-items:flex-end;justify-content:space-between;gap:6px;margin-top:auto}
+.price-box{display:flex;flex-direction:column;line-height:1.35}
+.current-price{font-size:15px;font-weight:800;letter-spacing:-.02em}
+.old-price{color:#8a94a4;font-size:11.5px;text-decoration:line-through}
+.tv-add{position:relative;z-index:3;display:grid;place-items:center;flex:none;width:36px;height:36px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font-size:14px;transition:all .18s}
+.tv-add:hover{border-color:var(--ink);background:var(--ink);color:#fff}
+.tv-add.added{border-color:var(--green);background:var(--green);color:#fff}
+.tv-add:disabled{background:#eef0f4;color:#aab2bf;cursor:not-allowed}
+
+.black-november{position:relative;overflow:hidden;padding:32px;border-radius:14px;background:var(--ink);color:#fff}
+.black-november .sec-head h2{color:#fff}
+.black-november .sec-head h2 span{color:#ff5b57}
+.black-november .sec-head p{color:#aeb7c6}
+.black-november .sec-link{color:#fff}
+.bn-products{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.tint{padding:30px;border-radius:14px;background:#f1f3f8}
+.tint.warm{background:#f7f1ef}
+
+/* brands */
+.brands-box{padding:20px 22px 16px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.brands-box h2{margin:0 0 14px;color:var(--muted);font-size:13px;font-weight:700}
+.brand-track{display:flex;gap:12px;overflow-x:auto;padding:2px 1px 6px;scrollbar-width:none;cursor:grab}
+.brand-track::-webkit-scrollbar{display:none}
+.brand-oval{display:flex;align-items:center;justify-content:center;flex:none;width:clamp(100px,11vw,136px);height:50px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;transition:border-color .18s}
+.brand-oval:hover{border-color:var(--ink)}
+.brand-oval img{max-width:82%;max-height:75%;object-fit:contain}
+
+/* ideas tiles */
+.tile-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.tile{position:relative;display:flex;align-items:flex-end;aspect-ratio:4/5;overflow:hidden;border-radius:14px;background:#1b2433;color:#fff!important}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.tile:hover img{transform:scale(1.05)}
+.tile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,18,32,0) 45%,rgba(10,18,32,.85))}
+.t-label{position:relative;z-index:1;padding:18px;padding-right:56px;font-size:15px;font-weight:700;line-height:1.3}
+.t-label small{display:block;margin-top:3px;font-size:12px;font-weight:400;opacity:.85}
+.t-go{position:absolute;right:14px;bottom:16px;z-index:1;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#fff;color:var(--ink);font-size:11px;transition:all .18s}
+.tile:hover .t-go{background:var(--red);color:#fff}
+
+/* features / promos / faq */
+.features{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;background:#fff}
+.features>div{display:flex;align-items:center;gap:14px;padding:22px}
+.features>div+div{border-left:1px solid var(--line)}
+.features i{color:var(--red);font-size:24px}
+.features p{display:flex;flex-direction:column;gap:2px;margin:0}
+.features strong{font-size:14px;font-weight:700}
+.features span{color:var(--muted);font-size:12.5px}
+.promo-row{display:grid;grid-template-columns:1fr 1.3fr;gap:14px}
+.promo-a,.promo-b{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:32px;border-radius:14px}
+.promo-a{background:var(--red);color:#fff}
+.promo-b{border:1px solid var(--line);background:#fff}
+.promo-row h3{margin:0 0 6px;font-size:21px;font-weight:800;letter-spacing:-.025em}
+.promo-row p{margin:0 0 18px;font-size:14px;line-height:1.6;opacity:.9}
+.promo-b p{color:var(--muted);opacity:1}
+.pbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:7px;font-size:13.5px;font-weight:700;transition:all .18s}
+.pbtn.white{background:#fff;color:var(--red-dark)!important}
+.pbtn.white:hover{background:var(--ink);color:#fff!important}
+.pbtn.dark{background:var(--ink);color:#fff!important}
+.pbtn.dark:hover{background:var(--red)}
+.promo-b .art{display:grid;place-items:center;flex:none;width:80px;height:80px;border-radius:50%;background:var(--soft);font-size:34px}
+#FAQ{padding:36px 28px;border:1px solid var(--line);border-radius:14px;background:#fff}
+#FAQ h2{margin:0 0 22px;text-align:center;font-size:24px;font-weight:800;letter-spacing:-.03em}
+.faq-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;max-width:1050px;margin:0 auto}
+.faq-card{padding:20px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.faq-card h4{margin:0 0 8px;font-size:14px;font-weight:700}
+.faq-card h4 i{margin-right:8px;color:var(--red)}
+.faq-card p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.65}
+.pager{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:24px 0 0}
+.pager a{display:flex;align-items:center;justify-content:center;min-width:36px;height:36px;padding:0 10px;border:1px solid var(--line);border-radius:7px;background:#fff;font-size:13px;font-weight:600}
+.pager a:hover{border-color:var(--ink)}
+.pager a.active{border-color:var(--ink);background:var(--ink);color:#fff}
+
+/* chat */
+#ai-chat-launcher{position:fixed;right:22px;bottom:22px;z-index:1400;display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;background:var(--ink,#151c28);color:#fff;font-size:20px;box-shadow:0 8px 22px rgba(21,28,40,.3);cursor:pointer;transition:opacity .2s,background .18s}
+#ai-chat-launcher:hover{background:#d8302c}
+#ai-chat-launcher.chat-hidden{opacity:0;visibility:hidden;pointer-events:none}
+#chat-window{position:fixed;right:22px;bottom:86px;z-index:1400;display:none;flex-direction:column;width:340px;height:450px;overflow:hidden;border:1px solid #e3e7ee;border-radius:14px;background:#fff;box-shadow:0 16px 44px rgba(21,28,40,.22);font-family:"Inter",system-ui,sans-serif}
+.chat-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:#151c28;color:#fff;font-size:13px;font-weight:600}
+.chat-head .fa-times{cursor:pointer}
+#chatBody{display:flex;flex:1;flex-direction:column;gap:9px;padding:14px;overflow-y:auto;background:#f8f9fd}
+.msg{max-width:85%;padding:9px 12px;font-size:12.5px;line-height:1.6;overflow-wrap:anywhere}
+.msg.bot{align-self:flex-start;border:1px solid #e3e7ee;border-radius:10px 10px 10px 2px;background:#fff}
+.msg.user{align-self:flex-end;border-radius:10px 10px 2px 10px;background:#151c28;color:#fff}
+.chat-foot{display:flex;gap:8px;padding:10px;border-top:1px solid #e3e7ee}
+.chat-foot input{flex:1;min-width:0;padding:10px 12px;border:1px solid #d3d9e1;border-radius:7px;outline:none;font-size:12.5px}
+.chat-foot input:focus{border-color:#151c28}
+.chat-foot button{width:42px;height:42px;border:0;border-radius:7px;background:#d8302c;color:#fff}
+
+/* ───────── IMAGE QUALITY ───────── */
+.hp img{image-rendering:auto;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.tr-media img,.lo-pic img,.lo-fimg img,.tv-img img,.cat-item img{will-change:transform;transform:translateZ(0)}
+.tr-card:hover .tr-media img,.lo-card:hover .lo-pic img,.tv-card:hover .tv-img img{transform:scale(1.03) translateZ(0)}
+.hero-img{object-fit:cover;object-position:center right}
+/* ───────── DYNAMIC HOMEPAGE CATEGORY SECTIONS ───────── */
+
+.category-product-section {
+    padding: 28px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #fff;
+}
+
+.category-product-section .sec-head {
+    margin-bottom: 24px;
+}
+
+.category-product-section .sec-head h2 {
+    font-size: clamp(23px, 2.5vw, 30px);
+}
+
+.category-product-section .category-kicker {
+    margin: 0 0 7px;
+    color: var(--red);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+}
+
+.category-product-section .tv-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.category-product-section .category-empty {
+    padding: 24px 0;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+@media(max-width:1200px) {
+    .category-product-section .tv-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media(max-width:820px) {
+    .category-product-section {
+        padding: 20px;
     }
 
-    /* ── FIX: prevent ANY horizontal overflow from this page ── */
-    html, body {
-        overflow-x: hidden;
-        max-width: 100%;
+    .category-product-section .tv-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media(max-width:560px) {
+    .category-product-section {
+        padding: 16px 12px;
     }
 
-    body {
-        background-color: var(--bg-body);
-        font-family: 'Inter', sans-serif;
-    }
-
-    /* ── GLOBAL MOBILE SEARCH BAR ── */
-    #mobile-search-bar {
-        display: none;
-        background: white;
-        padding: 15px 5%;
-        border-bottom: 2px solid var(--gs-orange);
-        position: fixed;
-        width: 100%;
-        left: 0;
-        top: 0;
-        z-index: 99999;
-        box-shadow: 0 10px 20px rgba(0,0,0,0.15);
-    }
-
-    /* ── BANNER SLIDER ── */
-    .banner-wrapper {
-        width: 100%;
-        /* FIX: use max-width + clip so it never exceeds viewport */
-        max-width: 100vw;
-        height: 400px;
-        border-radius: 7px;
-        overflow: hidden;
-        position: relative;
-        background: #000;
-        cursor: grab;
-        user-select: none;
-        /* FIX: ensure it sits within the page flow, no bleed */
-        box-sizing: border-box;
-    }
-
-    .banner-wrapper:active { cursor: grabbing; }
-
-    #bannerTrack {
-        display: flex;
-        height: 100%;
-        transition: transform 0.55s cubic-bezier(0.77, 0, 0.175, 1);
-        will-change: transform;
-        /* FIX: never wider than wrapper */
-        width: 100%;
-    }
-
-    .banner-slide {
-        flex-shrink: 0;
-        width: 100%;
-        height: 100%;
-        /* FIX: each slide exactly viewport-width, no overflow */
-        min-width: 0;
-        max-width: 100%;
-    }
-
-    .banner-slide img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        display: block;
-        pointer-events: none;
-    }
-
-    .banner-arrow {
-        position: absolute;
-        top: 50%;
-        transform: translateY(-50%);
-        background: rgba(0,0,0,0.45);
-        color: #fff;
-        border: none;
-        width: 38px;
-        height: 38px;
-        border-radius: 50%;
-        font-size: 15px;
-        cursor: pointer;
-        z-index: 20;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: background 0.2s;
-    }
-
-    .banner-arrow:hover { background: var(--gs-orange); }
-    .banner-arrow.prev { left: 14px; }
-    .banner-arrow.next { right: 14px; }
-
-    .banner-dots {
-        position: absolute;
-        bottom: 12px;
-        left: 50%;
-        transform: translateX(-50%);
-        display: flex;
-        gap: 7px;
-        z-index: 20;
-    }
-
-    .banner-dot {
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        background: rgba(255,255,255,0.5);
-        cursor: pointer;
-        transition: background 0.3s, transform 0.3s;
-        border: none;
-        padding: 0;
-    }
-
-    .banner-dot.active {
-        background: #fff;
-        transform: scale(1.35);
-    }
-
-    @media (max-width: 768px) {
-        .banner-wrapper { height: 180px; border-radius: 10px; }
-        .banner-arrow { width: 30px; height: 30px; font-size: 12px; }
-    }
-
-    .gs-main {
-        padding: 0 5% 50px;
-        /* FIX: clip content inside main too */
-        overflow-x: hidden;
-    }
-
-    .product-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-        gap: 20px;
-        margin-bottom: 40px;
-    }
-
-    /* ── PRODUCT CARDS ── */
-    .product-card {
-        background: white;
-        border-radius: 12px;
-        border: 1px solid #eee;
-        position: relative;
-        overflow: hidden;
-        transition: 0.3s;
-        display: flex;
-        flex-direction: column;
-        height: 100%;
-        cursor: pointer;
-    }
-
-    .product-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 10px 25px rgba(0,0,0,0.08);
-    }
-
-    /* card-link covers the whole card except action buttons */
-    .card-link {
-        position: absolute;
-        inset: 0;
-        z-index: 1;
-        display: block;
-    }
-
-    /* action buttons must sit above the card-link overlay */
-    .product-actions {
-        position: relative;
-        z-index: 2;
-    }
-
-    /* badge stack also above overlay */
-    .badge-stack {
-        z-index: 2;
-    }
-
-    .img-container {
-        width: 100%;
-        height: 220px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 15px;
-        background: #fff;
-        overflow: hidden;
-        position: relative;
-    }
-
-    .img-container img {
-        max-width: 100%;
-        max-height: 100%;
-        object-fit: contain;
-        transition: transform 0.5s var(--spring);
-    }
-
-    .product-card:hover .img-container img { transform: scale(1.08); }
-
-    /* ── BRAND CAROUSEL ── */
-    .brand-carousel-wrapper {
-        position: relative;
-        margin-bottom: 40px;
-        /* FIX: remove extra vertical padding that was creating dead space */
-        padding: 4px 0 8px;
-        cursor: grab;
-        max-width: 100%;
-        overflow: hidden; /* FIX: clip ovals that bleed sideways */
-    }
-
-    .brand-carousel-track {
-        display: flex;
-        gap: 14px;
-        overflow-x: auto;
-        overflow-y: visible;
-        scroll-behavior: smooth;
-        scrollbar-width: none;
-        -ms-overflow-style: none;
-        /* FIX: tighter vertical padding — was causing big empty gap */
-        padding: 6px 4px 10px;
-        user-select: none;
-        -webkit-overflow-scrolling: touch;
-    }
-
-    .brand-carousel-track::-webkit-scrollbar { display: none; }
-
-    .brand-oval {
-        flex-shrink: 0;
-        background: #fff;
-        border: 1.5px solid #eee;
-        border-radius: 100px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 8px 14px;
-        text-decoration: none;
-        width: clamp(80px, 18vw, 120px);
-        height: clamp(44px, 10vw, 60px);
-        transition: transform 0.35s var(--spring), border-color 0.25s;
-        box-shadow: 0 4px 10px rgba(0,0,0,0.05);
-        animation: floatRope 3.2s ease-in-out infinite;
-    }
-
-    .brand-oval:nth-child(odd) { animation-delay: 0.4s; }
-    .brand-oval:nth-child(even) { animation-delay: 0.9s; }
-
-    @keyframes floatRope {
-        0%, 100% { transform: translateY(0px); }
-        50% { transform: translateY(-4px); }
-    }
-
-    .brand-oval:hover {
-        border-color: var(--gs-orange);
-        transform: translateY(-6px) scale(1.06);
-        z-index: 5;
-    }
-
-    .brand-oval img {
-        max-width: 80%;
-        max-height: 80%;
-        object-fit: contain;
-        pointer-events: none;
-    }
-
-    /* BADGES */
-    .badge-stack {
-        position: absolute;
-        top: 8px;
-        left: 8px;
-        z-index: 3;
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-    }
-
-    .discount-tag {
-        background: var(--gs-orange);
-        color: white;
-        padding: 3px 8px;
-        border-radius: 4px;
-        font-size: 11px;
-        font-weight: 900;
-    }
-
-    .timer-badge {
-        background: rgba(0,0,0,0.8);
-        color: #fff;
-        padding: 3px 8px;
-        border-radius: 4px;
-        font-size: 10px;
-        font-weight: 800;
-        display: flex;
-        align-items: center;
-        gap: 4px;
-        border: 1px solid var(--gs-orange);
-        backdrop-filter: blur(4px);
-    }
-
-    .product-info {
-        padding: 12px;
-        flex-grow: 1;
-        display: flex;
-        flex-direction: column;
-    }
-
-    .p-title {
-        font-size: 14px;
-        height: 36px;
-        overflow: hidden;
-        margin: 5px 0;
-        color: #333;
-        font-weight: 700;
-        line-height: 1.3;
-    }
-
-    .brand-text {
-        font-size: 11px;
-        font-weight: 800;
-        color: var(--gs-navy);
-        text-transform: uppercase;
-    }
-
-    .price-box {
-        display: flex;
-        align-items: baseline;
+    .category-product-section .tv-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px;
-        margin-top: auto;
     }
+}
+/* ───────── PREMIUM POLISH ───────── */
+.hero{box-shadow:0 40px 70px -40px rgba(21,28,40,.28),0 2px 6px rgba(21,28,40,.04)}
+.btn-main{background:linear-gradient(135deg,#e5413b,#c3231e);box-shadow:0 14px 28px -10px rgba(216,48,44,.6)}
+.btn-main:hover{background:linear-gradient(135deg,#ec4a44,#b82420);transform:translateY(-2px)}
+.tr-card,.lo-card,.tv-card{border-color:#e6eaf2;box-shadow:0 1px 2px rgba(21,28,40,.04),0 14px 30px -18px rgba(21,28,40,.16)}
+.tr-card:hover,.lo-card:hover,.tv-card:hover{border-color:#d5dbe6;box-shadow:0 2px 4px rgba(21,28,40,.04),0 28px 46px -22px rgba(21,28,40,.28)}
+.tr-media,.lo-pic,.tv-img,.lo-fimg{background:linear-gradient(160deg,#f4f7fd 0%,#e1e9f5 100%)}
+.tag{background:rgba(255,255,255,.92);backdrop-filter:blur(8px);letter-spacing:.01em}
+.like{border-color:transparent;box-shadow:0 6px 16px -6px rgba(21,28,40,.28)}
+.price b{font-variant-numeric:tabular-nums}
+.gs-add:hover{border-color:var(--red);background:var(--red)}
+.gs-add.added{box-shadow:0 8px 18px -6px rgba(10,138,78,.55)}
+.lo-feature{background:radial-gradient(120% 100% at 0% 0%,#27344f 0%,#151c28 58%);box-shadow:0 34px 56px -30px rgba(21,28,40,.65)}
+.black-november{background:radial-gradient(110% 120% at 100% 0%,#2b3040 0%,#11151d 58%)}
+.lo-factions{display:flex;align-items:center;gap:10px}
+.lo-factions .lo-fbtn{flex:1;min-width:0;padding:0 12px}
+.lo-factions .gs-add{width:48px;height:48px;border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;box-shadow:none}
+.lo-factions .gs-add:hover{border-color:var(--red);background:var(--red)}
+.lo-factions .gs-add.added{border-color:var(--green);background:var(--green)}
+.gs-add.loading i{display:inline-block;animation:gs-spin .7s linear infinite}
+@keyframes gs-spin{to{transform:rotate(360deg)}}
+html.gs-quiet [data-gs-drawer],html.gs-quiet .offcanvas-backdrop,html.gs-quiet .modal-backdrop{display:none!important;transition:none!important}
+.gs-fly{position:fixed;left:0;top:0;z-index:3000;display:grid;place-items:center;padding:8px;border-radius:18px;background:#fff;box-shadow:0 22px 44px -12px rgba(21,28,40,.5),0 0 0 3px rgba(216,48,44,.2);pointer-events:none;will-change:transform,opacity}
+.gs-fly img{width:100%;height:100%;object-fit:contain;border-radius:10px}
+.gs-toast{position:fixed;left:50%;bottom:calc(var(--bottom-nav-h,0px) + 28px);z-index:3100;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 32px);padding:14px 22px;border-radius:12px;background:#151c28;color:#fff;font:600 13.5px/1.3 "Inter",system-ui,sans-serif;box-shadow:0 22px 46px -12px rgba(21,28,40,.6);opacity:0;transform:translate(-50%,16px);pointer-events:none;transition:opacity .25s,transform .25s}
+.gs-toast.show{opacity:1;transform:translate(-50%,0)}
+.gs-toast i{color:#3ddc97;font-size:18px}
+.gs-toast.err i{color:#ff8a85}
 
-    .current-price {
-        color: var(--gs-orange);
-        font-weight: 800;
-        font-size: 1.1rem;
-    }
+/* focus + motion */
+.hp a:focus-visible,.hp button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.hp *{transition:none!important}.gs-toast{transition:none}}
 
-    .old-price {
-        color: #aaa;
-        text-decoration: line-through;
-        font-size: 0.85rem;
-    }
-
-    .product-actions {
-        display: flex;
-        gap: 8px;
-        padding: 12px;
-        border-top: 1px solid #f8f9fa;
-        background: #fff;
-    }
-
-    .btn-action-view {
-        flex: 1;
-        background: #f0f4f8;
-        color: var(--gs-navy);
-        border: none;
-        padding: 10px 5px;
-        border-radius: 8px;
-        cursor: pointer;
-        text-decoration: none;
-        font-size: 11px;
-        font-weight: 800;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 5px;
-        transition: 0.3s;
-    }
-
-    .btn-action-add {
-        flex: 1.5;
-        background: var(--gs-orange);
-        color: #fff;
-        border: none;
-        padding: 10px 5px;
-        border-radius: 8px;
-        cursor: pointer;
-        font-size: 11px;
-        font-weight: 800;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 5px;
-        transition: 0.3s;
-    }
-
-    /* ── MOBILE SPECIFIC ── */
-    @media (max-width: 768px) {
-        .gs-main { padding: 0 2% 50px !important; }
-        .product-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 8px !important; }
-        .img-container { height: 150px; padding: 10px; }
-        .p-title { font-size: 11px; height: 30px; }
-        .product-actions { flex-direction: row; gap: 4px; padding: 8px 5px; }
-        .btn-action-view, .btn-action-add { font-size: 9px; }
-    }
-
-    /* TOAST */
-    #live-toast {
-        position: fixed;
-        bottom: -120px;
-        left: 20px;
-        background: #fff;
-        padding: 12px 20px;
-        border-radius: 100px;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.15);
-        z-index: 2500;
-        transition: 0.6s var(--spring);
-        border: 1px solid #eee;
-    }
-
-    #live-toast.active { bottom: 30px; }
-
-    /* ── AI CHAT LAUNCHER ── */
-    #ai-chat-launcher {
-        position: fixed;
-        bottom: 30px;
-        right: 30px;
-        /* FIX: smaller on mobile via clamp */
-        width: clamp(44px, 10vw, 65px);
-        height: clamp(44px, 10vw, 65px);
-        background: var(--gs-navy);
-        color: white;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        /* FIX: icon size scales too */
-        font-size: clamp(18px, 4vw, 28px);
-        cursor: pointer;
-        z-index: 10000;
-        box-shadow: 0 8px 25px rgba(0,0,0,0.2);
-        transition: opacity 0.35s ease, transform 0.35s ease, visibility 0.35s;
-        opacity: 1;
-        visibility: visible;
-        transform: scale(1);
-    }
-
-    /* FIX: on small screens move it slightly inward so it doesn't clip */
-    @media (max-width: 480px) {
-        #ai-chat-launcher {
-            bottom: 16px;
-            right: 16px;
-        }
-        #chat-window {
-            right: 10px !important;
-            bottom: 75px !important;
-            width: calc(100vw - 20px) !important;
-            max-width: 340px;
-        }
-    }
-
-    #ai-chat-launcher.chat-hidden {
-        opacity: 0;
-        visibility: hidden;
-        transform: scale(0.8);
-        pointer-events: none;
-    }
-
-    #chat-window {
-        position: fixed;
-        bottom: 110px;
-        right: 30px;
-        width: 340px;
-        height: 500px;
-        background: white;
-        border-radius: 20px;
-        box-shadow: 0 15px 50px rgba(0,0,0,0.3);
-        display: none;
-        flex-direction: column;
-        z-index: 10000;
-        overflow: hidden;
-    }
-
-    /* PAGINATION */
-    .pagination-container {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        gap: 8px;
-        margin: 50px 0;
-    }
-
-    .page-box {
-        min-width: 40px;
-        height: 40px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: #fff;
-        border: 1.5px solid #eee;
-        border-radius: 10px;
-        text-decoration: none;
-        color: var(--gs-navy);
-        font-weight: 800;
-        transition: 0.3s;
-    }
-
-    .page-box.active {
-        background: var(--gs-orange);
-        color: #fff;
-        border-color: var(--gs-orange);
-    }
-    
+/* responsive */
+@media(max-width:1200px){.tv-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.lo-grid{grid-template-columns:1fr 1fr}.lo-feature{grid-column:1/-1;grid-row:auto}}
+@media(max-width:1000px){
+  .tr-track{grid-auto-columns:calc((100% - 18px)/2)}
+  .tv-grid,.bn-products{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .tile-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .features{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .features>div:nth-child(3){border-left:0}
+  .features>div:nth-child(n+3){border-top:1px solid var(--line)}
+}
+@media(max-width:820px){
+  .hero{flex-direction:column-reverse;align-items:stretch;min-height:0}
+  .hero-img{position:relative;inset:auto;width:100%;height:280px}
+  .hero::before{display:none}
+  .hero-copy{width:100%}
+  .cat-strip{margin-top:0}
+  .tv-grid,.bn-products{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .promo-row{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+  .hp{gap:40px}
+  .sec-head{flex-direction:column;align-items:flex-start;gap:10px}
+  .tr-track{grid-auto-columns:78%}
+  .lo-grid{grid-template-columns:1fr 1fr;gap:10px}
+  .lo-feature{grid-template-columns:1fr}
+  .lo-fimg{order:-1}
+  .lo-info{padding:14px}
+  .hero-caption{display:none}
+  .btn-main{flex:1}
+  .cat-strip{display:grid;grid-template-columns:1fr 1fr}
+  .cat-chip{font-size:13px;gap:10px}
+  .cat-chip i{width:40px;height:40px;font-size:17px}
+  .tv-grid,.bn-products{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .black-november,.tint{padding:18px 12px}
+  .tile-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .features{grid-template-columns:1fr}
+  .features>div+div{border-left:0;border-top:1px solid var(--line)}
+  .promo-a,.promo-b{padding:22px}
+  #FAQ{padding:24px 14px}
+}
+@media(max-width:767.98px){
+  #ai-chat-launcher{right:14px;bottom:calc(var(--bottom-nav-h,0px) + var(--safe-bottom,0px) + 14px);width:46px;height:46px}
+  #chat-window{right:10px;bottom:calc(var(--bottom-nav-h,0px) + var(--safe-bottom,0px) + 70px);width:calc(100vw - 20px);max-width:340px;height:min(450px,62vh)}
+}
 </style>
+{% endblock %}
 
+{% block content %}
+<div class="hp">
 
-<div id="mobile-search-bar">
-    <form action="/search/" method="GET" style="display: flex; gap: 8px;">
-        <input type="text" name="q" placeholder="What are you looking for?" style="flex:1; padding: 12px; border: 1.5px solid #ddd; border-radius: 10px; outline: none;">
-        <button type="submit" style="background: var(--gs-navy); color: white; border: none; padding: 0 25px; border-radius: 10px; font-weight: 800;">FIND</button>
-    </form>
-</div>
-
-<div class="banner-wrapper" style="margin-top: 2px;" id="bannerSlider">
-
-    <div id="bannerTrack">
-        <div class="banner-slide"><img src="{% static 'images/keyboard5.png' %}" alt="Gadget Soko"></div>
-        <div class="banner-slide"><img src="{% static 'images/keyboardpic1.png' %}"    alt="Gadget Soko"></div>
-        <div class="banner-slide"><img src="{% static 'images/keyboard4.png' %}"    alt="Gadget Soko"></div>
-        <div class="banner-slide"><img src="{% static 'images/key3.png' %}" alt="Gadget Soko"></div>
-        <div class="banner-slide"><img src="{% static 'images/photo1.png' %}" alt="Gadget Soko"></div>
-        <div class="banner-slide"><img src="{% static 'images/photo4.png' %}"   alt="Gadget Soko"></div>
-        <div class="banner-slide"><img src="{% static 'images/photo3.png' %}"   alt="Gadget Soko"></div>
-        <div class="banner-slide"><img src="{% static 'images/photo5.png' %}"   alt="Gadget Soko"></div>
-        <div class="banner-slide"><img src="{% static 'images/f.png' %}"        alt="Gadget Soko"></div>
-        <div class="banner-slide"><img src="{% static 'images/G.png' %}"        alt="Gadget Soko"></div>
-    </div>
-
-    <button class="banner-arrow prev d-none" id="bannerPrev" aria-label="Previous">
-        <i class="fa fa-chevron-left"></i>
-    </button>
-    <button class="banner-arrow next d-none" id="bannerNext" aria-label="Next">
-        <i class="fa fa-chevron-right"></i>
-    </button>
-
-    <div class="banner-dots" id="bannerDots"></div>
-
-</div>
-
-<div class="gs-main">
-
-    <!-- BRAND SHOWCASE -->
-    <section id="brand-showcase" style="margin-bottom: 20px;">
-        <h2 style="font-weight: 900; font-size: 14px; color: #888; margin-bottom: 10px; margin-top: 20px; letter-spacing: 1px;">
-            OFFICIAL PARTNER BRANDS
-        </h2>
-
-        <div class="brand-carousel-wrapper">
-            <div class="brand-carousel-track" id="brandTrack">
-
-                {% for brand in brands %}
-                    <a href="{% url 'products' %}?brand={{ brand.id }}" class="brand-oval">
-                        {% if brand.logo %}
-                            <img src="{{ brand.logo.url }}" alt="{{ brand.name }}">
-                        {% else %}
-                            <span style="font-weight:800; color:var(--gs-navy); font-size:11px;">{{ brand.name }}</span>
-                        {% endif %}
-                    </a>
-                {% endfor %}
-
-                {% for brand in brands %}
-                    <a href="{% url 'products' %}?brand={{ brand.id }}" class="brand-oval">
-                        {% if brand.logo %}
-                            <img src="{{ brand.logo.url }}" alt="{{ brand.name }}">
-                        {% else %}
-                            <span style="font-weight:800; color:var(--gs-navy); font-size:11px;">{{ brand.name }}</span>
-                        {% endif %}
-                    </a>
-                {% endfor %}
-
+    <!-- 1. HERO BANNER (image: static/images/banner.png) -->
+    <section class="hero" aria-label="Featured">
+        <img class="hero-img" src="{% static 'images/banner.png' %}" alt="Latest phones, headphones, earbuds and smartwatches" fetchpriority="high" decoding="async">
+        <div class="hero-copy">
+            <p class="hero-tag"><i class="bi bi-stars"></i>Thoughtfully selected tech</p>
+            <h1>Latest tech. <em>Better living.</em></h1>
+            <p class="hero-sub">Discover the devices you’ll love, with trusted advice and delivery to your door anywhere in Kenya.</p>
+            <div class="hero-actions">
+                <a href="{% url 'products' %}" class="btn-main">Shop the collection <i class="bi bi-arrow-right"></i></a>
+                <a href="#latest-offers" class="btn-text">Explore today’s offers <i class="bi bi-chevron-right"></i></a>
             </div>
+            <ul class="hero-checks">
+                <li><i class="bi bi-check-lg"></i>Original products</li>
+                <li><i class="bi bi-check-lg"></i>M-Pesa accepted</li>
+            </ul>
         </div>
+        <div class="hero-caption"><b>01</b>Designed for your everyday</div>
     </section>
 
+    <!-- 2. CATEGORY STRIP -->
+    <nav class="cat-strip" aria-label="Shop by category" style="margin-top:-28px">
+        <a class="cat-chip" href="{% url 'search' %}?q=phones"><i class="bi bi-phone"></i>Phones</a>
+        <a class="cat-chip" href="{% url 'search' %}?q=laptops"><i class="bi bi-laptop"></i>Laptops &amp; tablets</a>
+        <a class="cat-chip" href="{% url 'search' %}?q=audio"><i class="bi bi-headphones"></i>Audio</a>
+        <a class="cat-chip" href="{% url 'search' %}?q=smartwatch"><i class="bi bi-smartwatch"></i>Wearables</a>
+        <a class="cat-chip" href="#latest-offers"><i class="bi bi-stars"></i>Special offers</a>
+    </nav>
 
-    <!-- FLASH SALES -->
+    <!-- 3. BLACK NOVEMBER -->
+    {% if black_november_products %}
+    <section class="black-november" id="black-november">
+        <div class="sec-head">
+            <div><h2>Black <span>November</span></h2><p>Our biggest discounts on selected technology.</p></div>
+            <a class="sec-link" href="{% url 'products' %}">Shop offers <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="bn-products">
+            {% for product in black_november_products %}{% include "partials/_homepage_product_card.html" with product=product %}{% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- 4. FLASH SALES -->
+    {% if quick_sales %}
     <section id="quick-sales">
-        <h2 style="font-weight: 900; margin-bottom: 20px;">
-            <i class="fa fa-bolt" style="color:var(--gs-orange)"></i> FLASH SALES
-        </h2>
+        <div class="sec-head">
+            <div><p class="eyebrow red"><i class="bi bi-lightning-charge-fill"></i>Limited time</p><h2>Flash sales</h2><p>Shop before the timer ends.</p></div>
+            <a class="sec-link" href="{% url 'products' %}">View all <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="tv-grid">
+            {% for product in quick_sales %}{% include "partials/_homepage_product_card.html" with product=product %}{% endfor %}
+        </div>
+    </section>
+    {% endif %}
 
-        <div class="product-grid">
-            {% for product in quick_sales %}
-            <div class="product-card">
-                <a href="{% url 'product_detail' product.id %}" class="card-link" aria-label="View {{ product.name }}"></a>
+    <!-- SHOP BY CATEGORY (original, untouched)
+         Add your images to static/images/ (phones.png, laptops.png, watches.png, audio.png, gaming.png,
+         accessories.png, smart-home.png, cameras.png, security.png, kitchen.png, tvs.png, monitors.png, printers.png).
+         A missing image shows a placeholder with the category name. -->
+    <section class="category-section" aria-label="Shop by category">
 
-                <div class="badge-stack">
-                    {% if product.discount > 0 %}
-                        <div class="discount-tag">OFF {{ product.discount|floatformat:0 }}%</div>
-
-                        {% if product.discount_expiry %}
-                            <div class="timer-badge" data-expiry="{{ product.discount_expiry|date:'c' }}">
-                                <i class="fa fa-clock"></i> <span class="cd-text">00:00:00</span>
-                            </div>
-                        {% endif %}
-                    {% endif %}
-                </div>
-
-                <div class="img-container">
-                    {% if product.stock <= 0 %}
-                    <div style="position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);display:flex;justify-content:center;align-items:center;z-index:5;">
-                        <span style="color:white;font-weight:900;border:3px solid white;padding:8px 20px;border-radius:10px;font-size:14px;letter-spacing:2px;transform:rotate(-10deg);">OUT OF STOCK</span>
-                    </div>
-                    {% endif %}
-                    <a href="{% url 'product_detail' product.id %}">
-                        <img src="{% if product.images.first %}{{ product.images.first.image.url }}{% else %}{% static 'images/default.png' %}{% endif %}" alt="{{ product.name }}">
-                    </a>
-                </div>
-
-                <div class="product-info">
-                    {% if product.brand %}<div class="brand-text">{{ product.brand.name }}</div>{% endif %}
-                    <h3 class="p-title">{{ product.name }}</h3>
-                    <div class="price-box">
-                        <span class="current-price">KES {{ product.discounted_price|floatformat:0 }}</span>
-                        <span class="old-price">KES {{ product.price|floatformat:0 }}</span>
-                    </div>
-                </div>
-
-                <div class="product-actions">
-                    <a href="{% url 'product_detail' product.id %}" class="btn-action-view" style="position:relative;z-index:3;">
-                        <i class="fa fa-eye"></i> VIEW
-                    </a>
-                    <button class="btn-action-add"
-                        onclick="addToCart({{ product.id }}, this)"
-                        {% if product.stock <= 0 %}disabled style="background:#999; cursor:not-allowed; opacity:0.6;"{% endif %}>
-                        {% if product.stock <= 0 %}
-                            <i class="fa fa-ban"></i> OUT
-                        {% else %}
-                            <i class="fa fa-cart-plus"></i> ADD
-                        {% endif %}
-                    </button>
-                </div>
-
+        <div class="hp-head">
+            <div>
+                <h2>Shop by Category</h2>
+                <p>Find the technology you need, all in one place.</p>
             </div>
-            {% endfor %}
+            <a href="{% url 'products' %}">Explore all</a>
+        </div>
+
+        <div class="cat-row">
+
+            <a href="{% url 'search' %}?q=phones" class="cat-item">
+                <div class="cat-image-wrap"><img src="{% static 'images/phones.png' %}" alt="Mobile phones" loading="lazy" decoding="async"></div>
+                <span class="cat-placeholder">Phones</span>
+                <h3>Phones</h3>
+            </a>
+
+            <a href="{% url 'search' %}?q=laptops" class="cat-item">
+                <div class="cat-image-wrap"><img src="{% static 'images/laptops.png' %}" alt="Laptops" loading="lazy" decoding="async"></div>
+                <span class="cat-placeholder">Laptops</span>
+                <h3>Laptops</h3>
+            </a>
+
+            <a href="{% url 'search' %}?q=smartwatch" class="cat-item">
+                <div class="cat-image-wrap"><img src="{% static 'images/watches.png' %}" alt="Smart watches" loading="lazy" decoding="async"></div>
+                <span class="cat-placeholder">Watches</span>
+                <h3>Watches</h3>
+            </a>
+
+            <a href="{% url 'search' %}?q=audio" class="cat-item">
+                <div class="cat-image-wrap"><img src="{% static 'images/audio.png' %}" alt="Audio devices and headphones" loading="lazy" decoding="async"></div>
+                <span class="cat-placeholder">Audio</span>
+                <h3>Audio</h3>
+            </a>
+
+            <a href="{% url 'search' %}?q=gaming" class="cat-item">
+                <div class="cat-image-wrap"><img src="{% static 'images/gaming.png' %}" alt="Gaming equipment" loading="lazy" decoding="async"></div>
+                <span class="cat-placeholder">Gaming</span>
+                <h3>Gaming</h3>
+            </a>
+
+            <a href="{% url 'search' %}?q=accessories" class="cat-item">
+                <div class="cat-image-wrap"><img src="{% static 'images/accessories.png' %}" alt="Electronic accessories" loading="lazy" decoding="async"></div>
+                <span class="cat-placeholder">Accessories</span>
+                <h3>Accessories</h3>
+            </a>
+
+            <a href="{% url 'search' %}?q=home+appliances" class="cat-item">
+                <div class="cat-image-wrap"><img src="{% static 'images/smart-home.png' %}" alt="Smart home devices" loading="lazy" decoding="async"></div>
+                <span class="cat-placeholder">Smart Home</span>
+                <h3>Smart Home</h3>
+            </a>
+
+            <a href="{% url 'search' %}?q=cameras" class="cat-item">
+                <div class="cat-image-wrap"><img src="{% static 'images/cameras.png' %}" alt="Digital cameras" loading="lazy" decoding="async"></div>
+                <span class="cat-placeholder">Cameras</span>
+                <h3>Cameras</h3>
+            </a>
+
+            <a href="{% url 'search' %}?q=CCTV+and+security" class="cat-item">
+                <div class="cat-image-wrap"><img src="{% static 'images/security.png' %}" alt="CCTV and security equipment" loading="lazy" decoding="async"></div>
+                <span class="cat-placeholder">Security</span>
+                <h3>Security &amp; CCTV</h3>
+            </a>
+
+            <a href="{% url 'search' %}?q=kitchen" class="cat-item">
+                <div class="cat-image-wrap"><img src="{% static 'images/kitchen.png' %}" alt="Kitchen appliances" loading="lazy" decoding="async"></div>
+                <span class="cat-placeholder">Kitchen</span>
+                <h3>Kitchen Appliances</h3>
+            </a>
+
+            <a href="{% url 'search' %}?q=tvs" class="cat-item">
+                <div class="cat-image-wrap"><img src="{% static 'images/tvs.png' %}" alt="Televisions" loading="lazy" decoding="async"></div>
+                <span class="cat-placeholder">TVs</span>
+                <h3>Televisions</h3>
+            </a>
+
+            <a href="{% url 'search' %}?q=monitors" class="cat-item">
+                <div class="cat-image-wrap"><img src="{% static 'images/monitors.png' %}" alt="Computer monitors" loading="lazy" decoding="async"></div>
+                <span class="cat-placeholder">Monitors</span>
+                <h3>Monitors</h3>
+            </a>
+
+            <a href="{% url 'search' %}?q=printers" class="cat-item">
+                <div class="cat-image-wrap"><img src="{% static 'images/printers.png' %}" alt="Printers" loading="lazy" decoding="async"></div>
+                <span class="cat-placeholder">Printers</span>
+                <h3>Printers</h3>
+            </a>
+
         </div>
     </section>
 
-    <!-- LATEST ARRIVALS -->
-    <section id="featured">
-        <h2 style="font-weight: 900; margin-bottom: 20px;">LATEST ARRIVALS</h2>
-
-        <div class="product-grid">
-            {% for product in featured_products %}
-            <div class="product-card">
-                <a href="{% url 'product_detail' product.id %}" class="card-link" aria-label="View {{ product.name }}"></a>
-
-                {% if product.discount > 0 and product.is_discount_active %}
-                <div class="badge-stack">
-                    <div class="discount-tag">SAVE KES {{ product.savings|floatformat:0 }}</div>
-                </div>
-                {% endif %}
-
-                <div class="img-container">
-                    <a href="{% url 'product_detail' product.id %}">
-                        <img src="{% if product.images.first %}{{ product.images.first.image.url }}{% else %}{% static 'images/default.png' %}{% endif %}" alt="{{ product.name }}">
-                    </a>
-                </div>
-
-                <div class="product-info">
-                    {% if product.brand %}<div class="brand-text">{{ product.brand.name }}</div>{% endif %}
-                    <h3 class="p-title">{{ product.name }}</h3>
-                    <div class="price-box">
-                        <span class="current-price">KES {{ product.discounted_price|floatformat:0 }}</span>
-                        {% if product.discount > 0 %}
-                            <span class="old-price">KES {{ product.price|floatformat:0 }}</span>
-                        {% endif %}
-                    </div>
-                </div>
-
-                <div class="product-actions">
-                    <a href="{% url 'product_detail' product.id %}" class="btn-action-view" style="position:relative;z-index:3;">
-                        <i class="fa fa-eye"></i> VIEW
-                    </a>
-                    <button class="btn-action-add"
-                        onclick="addToCart({{ product.id }}, this)"
-                        {% if product.stock <= 0 %}disabled style="background:#999; cursor:not-allowed; opacity:0.6;"{% endif %}>
-                        {% if product.stock <= 0 %}
-                            <i class="fa fa-ban"></i> OUT
-                        {% else %}
-                            <i class="fa fa-cart-plus"></i> ADD
-                        {% endif %}
-                    </button>
-                </div>
-
+    <!-- 5. TRENDING PRODUCTS -->
+    {% if featured_products %}
+    <section id="trending" aria-label="Trending products">
+        <div class="sec-head">
+            <div>
+                <p class="eyebrow">The community favourites</p>
+                <h2>Trending products</h2>
+                <p>Considered picks, loved for their everyday performance.</p>
             </div>
-            {% endfor %}
+            <a class="sec-link" href="{% url 'products' %}">Explore all products <i class="bi bi-arrow-right"></i></a>
         </div>
 
-        {% if featured_products.has_other_pages %}
-        <div class="pagination-container">
-            {% if featured_products.has_previous %}
-                <a href="?page={{ featured_products.previous_page_number }}" class="page-box">
-                    <i class="fa fa-chevron-left"></i>
-                </a>
-            {% endif %}
-            {% for num in featured_products.paginator.page_range %}
-                <a href="?page={{ num }}" class="page-box {% if featured_products.number == num %}active{% endif %}">
-                    {{ num }}
-                </a>
+        <div class="tr-track">
+            {% for product in featured_products|slice:":8" %}
+            <article class="tr-card">
+                <div class="tr-media">
+                    <span class="tag">{% cycle 'Bestseller' 'Popular' 'New arrival' 'Top rated' %}</span>
+                    <button type="button" class="like" data-id="{{ product.id }}" aria-label="Save {{ product.name }}" aria-pressed="false"><i class="bi bi-heart"></i></button>
+                    <a href="{% url 'product_detail' product.id %}" aria-label="View {{ product.name }}">
+                        {% with img=product.images.first %}
+                        <img src="{% if img %}{{ img.image.url }}{% elif product.image %}{{ product.image.url }}{% else %}{% static 'images/default.png' %}{% endif %}" alt="{{ product.name }}" loading="{% if forloop.counter > 4 %}lazy{% else %}eager{% endif %}" decoding="async">
+                        {% endwith %}
+                    </a>
+                </div>
+                <div class="tr-body">
+                    {% if product.category %}<p class="cat">{{ product.category }}</p>{% endif %}
+                    <h3 class="tr-name"><a href="{% url 'product_detail' product.id %}">{{ product.name }}</a></h3>
+                    <p class="tr-desc">{% if product.short_description %}{{ product.short_description }}{% elif product.specs %}{{ product.specs }}{% endif %}</p>
+                    {% if product.rating %}<div class="rating"><i class="bi bi-star-fill"></i><b>{{ product.rating|floatformat:1 }}</b><span>Customer favourite</span></div>{% endif %}
+                    <div class="price-row">
+                        <div class="price">
+                            {% if product.discounted_price %}
+                                <b class="money" data-amt="{{ product.discounted_price|floatformat:0 }}">KSh {{ product.discounted_price|floatformat:0 }}</b>
+                                {% if product.price %}<s class="money" data-amt="{{ product.price|floatformat:0 }}">KSh {{ product.price|floatformat:0 }}</s>{% endif %}
+                            {% elif product.price %}
+                                <b class="money" data-amt="{{ product.price|floatformat:0 }}">KSh {{ product.price|floatformat:0 }}</b>
+                            {% else %}<b>View price</b>{% endif %}
+                        </div>
+                        <button type="button" class="gs-add" data-id="{{ product.id }}" data-url="{% url 'product_detail' product.id %}" aria-label="Add {{ product.name }} to cart" title="Add to cart"><i class="bi bi-bag"></i></button>
+                    </div>
+                </div>
+            </article>
             {% endfor %}
-            {% if featured_products.has_next %}
-                <a href="?page={{ featured_products.next_page_number }}" class="page-box">
-                    <i class="fa fa-chevron-right"></i>
-                </a>
+        </div>
+    </section>
+    {% endif %}
+        <!-- DYNAMIC CATEGORY PRODUCT SECTIONS -->
+    {% for section in homepage_sections %}
+    <section
+        class="category-product-section"
+        id="category-{{ section.category.id }}"
+        aria-label="{{ section.category.name }}"
+    >
+        <div class="sec-head">
+            <div>
+                <p class="category-kicker">Explore the collection</p>
+
+                <h2>{{ section.category.name }}</h2>
+
+                {% if section.category.homepage_description %}
+                    <p>{{ section.category.homepage_description }}</p>
+                {% else %}
+                    <p>Explore our {{ section.category.name }} collection.</p>
+                {% endif %}
+            </div>
+
+            <a
+                class="sec-link"
+                href="{% url 'search' %}?q={{ section.category.name|urlencode }}"
+            >
+                View all
+                <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="tv-grid">
+            {% for product in section.products %}
+                {% include "partials/_homepage_product_card.html" with product=product %}
+            {% endfor %}
+        </div>
+    </section>
+    {% endfor %}
+
+    <!-- 6. LATEST OFFERS -->
+    {% with offer_products=discounted_products|default:quick_sales|default:featured_products %}
+    {% if offer_products %}
+    <section id="latest-offers" aria-label="Latest offers">
+        <div class="sec-head">
+            <div>
+                <p class="eyebrow red"><span class="dot"></span>Fresh finds, fair prices</p>
+                <h2>Latest offers</h2>
+                <p>Exceptional value on the technology you’ve had your eye on.</p>
+            </div>
+            <a class="sec-link" href="#trending">View trending <i class="bi bi-arrow-right"></i></a>
+        </div>
+
+        <div class="lo-tabs" role="tablist">
+            <button type="button" class="on" data-f="">All deals</button>
+            <button type="button" data-f="mobile|phone">Mobile</button>
+            <button type="button" data-f="tablet">Tablets</button>
+            <button type="button" data-f="wearable|watch">Wearables</button>
+            <button type="button" data-f="audio|headphone|earbud">Audio</button>
+        </div>
+
+        <div class="lo-grid">
+            {% with p=offer_products|first %}
+            {% if p %}
+            <article class="lo-feature" data-now="{{ p.discounted_price|floatformat:0 }}" data-old="{{ p.price|floatformat:0 }}">
+                <div class="lo-ftxt">
+                    <p class="cat">{% if p.category %}{{ p.category }} · {% endif %}Limited offer</p>
+                    <h3>{{ p.name }}</h3>
+                    <p>{% if p.short_description %}{{ p.short_description|truncatechars:60 }}{% elif p.specs %}{{ p.specs|truncatechars:60 }}{% endif %}</p>
+                    <div class="lo-fprice">
+                        {% if p.discounted_price %}
+                            <b class="money" data-amt="{{ p.discounted_price|floatformat:0 }}">KSh {{ p.discounted_price|floatformat:0 }}</b>
+                            {% if p.price %}<s class="money" data-amt="{{ p.price|floatformat:0 }}">KSh {{ p.price|floatformat:0 }}</s>{% endif %}
+                        {% elif p.price %}<b class="money" data-amt="{{ p.price|floatformat:0 }}">KSh {{ p.price|floatformat:0 }}</b>{% endif %}
+                    </div>
+                    <span class="save"></span>
+                    <div class="lo-factions">
+                        <a class="lo-fbtn" href="{% url 'product_detail' p.id %}">Shop this offer <i class="bi bi-arrow-right"></i></a>
+                        <button type="button" class="gs-add" data-id="{{ p.id }}" data-url="{% url 'product_detail' p.id %}" aria-label="Add {{ p.name }} to cart" title="Add to cart"><i class="bi bi-bag"></i></button>
+                    </div>
+                </div>
+                <div class="lo-fimg">
+                    {% with img=p.images.first %}
+                    <img src="{% if img %}{{ img.image.url }}{% elif p.image %}{{ p.image.url }}{% else %}{% static 'images/default.png' %}{% endif %}" alt="{{ p.name }}">
+                    {% endwith %}
+                </div>
+            </article>
             {% endif %}
+            {% endwith %}
+
+            {% for product in offer_products|slice:"1:5" %}
+            <article class="lo-card" data-cat="{{ product.category|default:''|lower }} {{ product.name|lower }}" data-now="{{ product.discounted_price|floatformat:0 }}" data-old="{{ product.price|floatformat:0 }}">
+                <a class="lo-pic" href="{% url 'product_detail' product.id %}" aria-label="View {{ product.name }}">
+                    <span class="pct"></span>
+                    {% with img=product.images.first %}
+                    <img src="{% if img %}{{ img.image.url }}{% elif product.image %}{{ product.image.url }}{% else %}{% static 'images/default.png' %}{% endif %}" alt="{{ product.name }}" loading="lazy" decoding="async">
+                    {% endwith %}
+                </a>
+                <div class="lo-info">
+                    {% if product.category %}<p class="cat">{{ product.category }}</p>{% endif %}
+                    <h3><a href="{% url 'product_detail' product.id %}">{{ product.name }}</a></h3>
+                    <div class="price-row">
+                        <div class="price">
+                            {% if product.discounted_price %}
+                                <b class="money" data-amt="{{ product.discounted_price|floatformat:0 }}">KSh {{ product.discounted_price|floatformat:0 }}</b>
+                                {% if product.price %}<s class="money" data-amt="{{ product.price|floatformat:0 }}">KSh {{ product.price|floatformat:0 }}</s>{% endif %}
+                            {% elif product.price %}<b class="money" data-amt="{{ product.price|floatformat:0 }}">KSh {{ product.price|floatformat:0 }}</b>{% endif %}
+                        </div>
+                        <button type="button" class="gs-add" data-id="{{ product.id }}" data-url="{% url 'product_detail' product.id %}" aria-label="Add {{ product.name }} to cart" title="Add to cart"><i class="bi bi-bag"></i></button>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+    {% endwith %}
+
+    <!-- 7. OFFERS & DISCOUNTS -->
+    {% if discounted_products %}
+    <section class="tint" id="offers">
+        <div class="sec-head">
+            <div><h2>Offers &amp; discounts</h2><p>More value on selected gadgets.</p></div>
+            <a class="sec-link" href="{% url 'products' %}">All offers <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="tv-grid">
+            {% for product in discounted_products %}{% include "partials/_homepage_product_card.html" with product=product %}{% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- 8. CLEARANCE -->
+    {% if clearance_products %}
+    <section class="tint warm" id="clearance">
+        <div class="sec-head">
+            <div><h2>Clearance sales</h2><p>Last units available. Once they are gone, they are gone.</p></div>
+            <a class="sec-link" href="{% url 'products' %}">Shop clearance <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="tv-grid">
+            {% for product in clearance_products %}{% include "partials/_homepage_product_card.html" with product=product %}{% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- 9. LATEST ARRIVALS -->
+    <section id="featured">
+        <div class="sec-head">
+            <div><h2>Latest arrivals</h2><p>Fresh additions to the Gadget Soko collection.</p></div>
+            <a class="sec-link" href="{% url 'products' %}">View all <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="tv-grid">
+            {% for product in featured_products %}{% include "partials/_homepage_product_card.html" with product=product %}
+            {% empty %}<p>No products available at the moment.</p>{% endfor %}
+        </div>
+        {% if featured_products.has_other_pages %}
+        <div class="pager">
+            {% if featured_products.has_previous %}<a href="?page={{ featured_products.previous_page_number }}#featured" aria-label="Previous page"><i class="bi bi-chevron-left"></i></a>{% endif %}
+            {% for num in featured_products.paginator.page_range %}<a href="?page={{ num }}#featured" class="{% if featured_products.number == num %}active{% endif %}">{{ num }}</a>{% endfor %}
+            {% if featured_products.has_next %}<a href="?page={{ featured_products.next_page_number }}#featured" aria-label="Next page"><i class="bi bi-chevron-right"></i></a>{% endif %}
         </div>
         {% endif %}
     </section>
 
-
-    <!-- FAQ -->
-    <section id="FAQ" style="padding: 60px 0; background: #fff; border-radius: 20px; margin-top: 40px;">
-        <div style="text-align: center; margin-bottom: 40px;">
-            <h2 style="font-weight: 900; color: var(--gs-navy); font-size: 1.8rem;">FREQUENTLY ASKED QUESTIONS</h2>
+    <!-- 10. PICKED FOR YOU -->
+    {% if recommended_products %}
+    <section id="for-you">
+        <div class="sec-head">
+            <div><h2>Picked for you</h2><p>Popular products other shoppers are viewing.</p></div>
+            <a class="sec-link" href="{% url 'products' %}">Discover more <i class="bi bi-arrow-right"></i></a>
         </div>
+        <div class="tv-grid">
+            {% for product in recommended_products %}{% include "partials/_homepage_product_card.html" with product=product %}{% endfor %}
+        </div>
+    </section>
+    {% endif %}
 
-        <div style="max-width: 1000px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; padding: 0 20px;">
-            <div style="padding: 20px; border: 1px solid #eee; border-radius: 15px;">
-                <h4 style="font-weight: 800; color: var(--gs-navy);"><i class="fa fa-map-marker-alt" style="color:var(--gs-orange)"></i> Location</h4>
-                <p style="font-size: 13px; color: #666;">CBD, Laxmi Plaza shop number 5. We deliver country-wide across all 47 counties.</p>
+    <!-- 11. BRANDS -->
+    {% if brands %}
+    <section class="brands-box" id="brand-showcase">
+        <h2>Shop your favourite brands</h2>
+        <div class="brand-track" id="brandTrack">
+            {% for brand in brands %}
+            <a href="{% url 'products' %}?brand={{ brand.id }}" class="brand-oval">
+                {% if brand.logo %}<img src="{{ brand.logo.url }}" alt="{{ brand.name }}" loading="lazy" decoding="async">{% else %}<span style="font-weight:600;font-size:12px;">{{ brand.name }}</span>{% endif %}
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+
+    <!-- 13. FEATURES -->
+    <section class="features" aria-label="Shopping information">
+        <div><i class="bi bi-truck"></i><p><strong>Delivery across Kenya</strong><span>All 47 counties</span></p></div>
+        <div><i class="bi bi-phone"></i><p><strong>Convenient payments</strong><span>M-Pesa and bank transfer</span></p></div>
+        <div><i class="bi bi-shop"></i><p><strong>Visit our shop</strong><span>Laxmi Plaza, Nairobi CBD</span></p></div>
+        <div><i class="bi bi-whatsapp"></i><p><strong>Talk to our team</strong><span>Call or WhatsApp us</span></p></div>
+    </section>
+
+    <!-- 14. PROMOS -->
+    <section class="promo-row">
+        <div class="promo-a">
+            <div>
+                <h3>Exclusive deals for you</h3>
+                <p>Save more on top-rated gadgets, handpicked by our team.</p>
+                <a href="#latest-offers" class="pbtn white">Shop deals</a>
             </div>
-            <div style="padding: 20px; border: 1px solid #eee; border-radius: 15px;">
-                <h4 style="font-weight: 800; color: var(--gs-navy);"><i class="fa fa-credit-card" style="color:var(--gs-orange)"></i> Payments</h4>
-                <p style="font-size: 13px; color: #666;">M-Pesa Till 5280343, Bank Transfers, and POD within Nairobi.</p>
+        </div>
+        <div class="promo-b">
+            <div>
+                <h3>Need help choosing?</h3>
+                <p>Chat with us on WhatsApp for prices, availability and new arrivals.</p>
+                <a href="https://wa.me/254759829235?text=Hello%20Gadget%20Soko%2C%20I%27m%20interested%20in%20your%20products" class="pbtn dark" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i>Chat on WhatsApp</a>
             </div>
-            <div style="padding: 20px; border: 1px solid #eee; border-radius: 15px;">
-                <h4 style="font-weight: 800; color: var(--gs-navy);"><i class="fa fa-truck" style="color:var(--gs-orange)"></i> Shipping</h4>
-                <p style="font-size: 13px; color: #666;">Fees depend on weight and distance. Calculated at checkout with zero hidden costs.</p>
-            </div>
+            <div class="art"><i class="bi bi-chat-dots"></i></div>
         </div>
     </section>
 
+   
+
 </div>
 
+<div id="footer-sentinel" style="height:1px;width:100%;"></div>
 
-<!-- LIVE TOAST -->
-<div id="live-toast">
-    <img id="t-avatar" src="" alt="" style="width:38px; height:38px; border-radius:50%; object-fit:cover;">
-    <div>
-        <div style="font-size:11px; font-weight:800; color:#333;" id="t-user"></div>
-        <div style="font-size:10px; color:#888;" id="t-loc"></div>
-        <div style="font-size:11px; color:var(--gs-orange); font-weight:700;" id="t-item"></div>
-    </div>
-</div>
-
-<!-- FIX: sentinel placed HERE — just before the closing of main content, above footer -->
-<div id="footer-sentinel" style="height: 1px; width: 100%;"></div>
-
-<div id="ai-chat-launcher" onclick="toggleChat()">
-    <i class="fa-solid fa-headset"></i>
-</div>
-
+<!-- CHATBOT -->
+<div id="ai-chat-launcher" onclick="toggleChat()" role="button" tabindex="0" aria-label="Chat with SokoBot"><i class="bi bi-headset"></i></div>
 <div id="chat-window">
-    <div style="background:var(--gs-navy); color:white; padding:18px; display:flex; justify-content:space-between; align-items:center;">
-        <span style="font-weight:900;"><i class="fa fa-robot"></i> SokoBot AI</span>
-        <i class="fa fa-times" onclick="toggleChat()" style="cursor:pointer"></i>
-    </div>
-
-    <div id="chatBody" style="flex:1; padding:15px; overflow-y:auto; background:#fdfdfd; display:flex; flex-direction:column; gap:12px;">
-        <div style="background:#fff; padding:12px; border-radius:15px 15px 15px 0; font-size:12px; border:1px solid #eee;">
-            Welcome to Gadget Soko! How can I help?
-        </div>
-    </div>
-
-    <div style="padding:15px; display:flex; gap:8px; border-top:1px solid #f0f0f0;">
-        <input type="text" id="chatInput" placeholder="Type here..." style="flex:1; padding:12px; border:1.5px solid #eee; border-radius:12px; outline:none;">
-        <button onclick="sendMsg()" style="background:var(--gs-navy); color:white; border:none; width:45px; height:45px; border-radius:12px; cursor:pointer;">
-            <i class="fa fa-paper-plane"></i>
-        </button>
+    <div class="chat-head"><span>SokoBot AI</span><i class="bi bi-x-lg fa-times" onclick="toggleChat()" role="button" aria-label="Close chat"></i></div>
+    <div id="chatBody"><div class="msg bot">Welcome to Gadget Soko! How can I help?</div></div>
+    <div class="chat-foot">
+        <input type="text" id="chatInput" placeholder="Type here..." aria-label="Message">
+        <button onclick="sendMsg()" aria-label="Send"><i class="bi bi-send"></i></button>
     </div>
 </div>
+{% endblock %}
 
-
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-
+{% block extra_js %}
 <script>
+// ───────── CART ENGINE: add to cart + fly-to-cart animation ─────────
+// It copies the way your working "Latest arrivals" buttons add to cart.
+// Only fill this in if auto-detection ever fails ("{id}" becomes the product id).
+window.GS_ADD_TO_CART_URL = "";   // e.g. "/cart/add/{id}/"
 
-document.addEventListener("DOMContentLoaded", function () {
+(function () {
+    const CSRF = "{{ csrf_token }}";
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const chatWindow = document.getElementById("chat-window");
-    const chatInput = document.getElementById("chatInput");
-    const chatBody = document.getElementById("chatBody");
+    function csrf() {
+        const m = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+        return m ? decodeURIComponent(m[1]) : CSRF;
+    }
+    function send(url, body, method) {
+        const opt = { method: method || "POST", credentials: "same-origin",
+            headers: { "X-CSRFToken": csrf(), "X-Requested-With": "XMLHttpRequest", "Accept": "application/json, text/html;q=0.8" } };
+        if (opt.method !== "GET" && body) opt.body = body;
+        return fetch(url, opt).then(function (r) {
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            return r.json().catch(function () { return {}; });
+        });
+    }
+    function formBody(id) { const fd = new FormData(); fd.append("product_id", id); fd.append("quantity", "1"); return fd; }
 
-    chatWindow.style.display = "none";
+    // ---- find out how the existing (working) .tv-add buttons talk to the server ----
+    let adder = null, searched = false;
+    function detect() {
+        if (searched) return adder;
+        searched = true;
+        const ref = document.querySelector(".tv-add");
+        if (!ref) return null;
+        const card = ref.closest(".tv-card");
+        const link = card && card.querySelector(".card-link");
+        const m = link && (link.getAttribute("href") || "").match(/(\d+)(?=\/?(?:[?#]|$))/);
+        const refId = ref.dataset.id || ref.dataset.productId || (m && m[1]) || "";
+        const swap = function (url, id) {
+            return refId ? url.replace(new RegExp("([/=])" + refId + "(?=[/?&#]|$)"), function (_, c) { return c + id; }) : url;
+        };
 
-    window.toggleChat = function () {
-        chatWindow.style.display = (chatWindow.style.display === "flex") ? "none" : "flex";
+        const form = ref.closest("form");
+        if (form) {
+            adder = function (id) {
+                const fd = new FormData(form);
+                Array.from(fd.entries()).forEach(function (kv) {
+                    if (refId && String(kv[1]) === refId && !/csrf|quant|qty/i.test(kv[0])) fd.set(kv[0], id);
+                });
+                if (ref.name && !fd.has(ref.name)) fd.append(ref.name, ref.value);
+                return send(swap(form.getAttribute("action") || location.href, id), fd, (form.method || "post").toUpperCase());
+            };
+            return adder;
+        }
+        const names = ["data-url", "data-href", "data-add-url", "data-endpoint", "formaction", "href"];
+        for (let i = 0; i < names.length; i++) {
+            const v = ref.getAttribute(names[i]);
+            if (v && v !== "#" && /cart|basket|add/i.test(v)) {
+                const get = names[i] === "href";
+                adder = function (id) { return send(swap(v, id), get ? null : formBody(id), get ? "GET" : "POST"); };
+                return adder;
+            }
+        }
+        const oc = ref.getAttribute("onclick") || "";
+        const c = oc.match(/([\w$.]+)\s*\(([^)]*)\)/);
+        if (c) {
+            const fn = c[1].split(".").reduce(function (o, k) { return o && o[k]; }, window);
+            if (typeof fn === "function") {
+                adder = function (id) {
+                    const args = c[2].split(",").map(function (s) {
+                        s = s.trim();
+                        const raw = s.replace(/^['"]|['"]$/g, "");
+                        if (s === "this") return ref;
+                        if (s === "event") return undefined;
+                        if (raw === refId) return /^['"]/.test(s) ? String(id) : Number(id);
+                        return (raw === "" || isNaN(raw)) ? raw : Number(raw);
+                    });
+                    return Promise.resolve(fn.apply(window, args)).then(function () { return { handled: true }; });
+                };
+                return adder;
+            }
+        }
+        return null;
     }
 
+    function badges() { return document.querySelectorAll("[data-cart-count],.cart-count,#cart-count"); }
+
+    window.gsAddToCart = function (id) {
+        id = String(id);
+        const tpl = window.GS_ADD_TO_CART_URL;
+        let job;
+        if (tpl) job = send(tpl.replace("{id}", id), formBody(id));
+        else {
+            const a = detect();
+            job = a ? Promise.resolve().then(function () { return a(id); }) : send("/cart/add/", formBody(id));
+        }
+        return job.then(function (data) {
+            data = data || {};
+            if (data.success === false || data.status === "error" || data.error) throw new Error("rejected");
+            const count = data.cart_count != null ? data.cart_count : (data.count != null ? data.count : data.cart_total_items);
+            if (count != null) badges().forEach(function (el) { el.textContent = count; });
+            else if (!data.handled) badges().forEach(function (el) { const n = parseInt(el.textContent, 10); if (!isNaN(n)) el.textContent = n + 1; });
+            // NOTE: no "cart:updated" event here on purpose, so the shopping-bag drawer does not pop open.
+            document.dispatchEvent(new CustomEvent("gs:cart-added", { detail: data }));
+            return data;
+        });
+    };
+
+    // ---- toast ----
+    let toastTimer;
+    function toast(msg, ok) {
+        let t = document.getElementById("gs-toast");
+        if (!t) {
+            t = document.createElement("div");
+            t.id = "gs-toast"; t.setAttribute("role", "status");
+            t.innerHTML = '<i class="bi"></i><span></span>';
+            document.body.appendChild(t);
+        }
+        t.className = "gs-toast" + (ok === false ? " err" : "");
+        t.querySelector("i").className = "bi " + (ok === false ? "bi-exclamation-circle-fill" : "bi-bag-check-fill");
+        t.querySelector("span").textContent = msg;
+        void t.offsetWidth;
+        t.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2600);
+    }
+    window.gsToast = toast;
+
+    // ---- fly the product image into the cart ----
+    function inView(r) { return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; }
+    function cartTarget() {
+        const sels = ["[data-cart-icon]", "#cart-icon", ".cart-icon", "#cart-count", ".cart-count", "[data-cart-count]", "a[href*='cart']"];
+        for (let i = 0; i < sels.length; i++) {
+            const list = document.querySelectorAll(sels[i]);
+            for (let j = 0; j < list.length; j++) {
+                if (list[j].closest(".hp")) continue;
+                const host = list[j].closest("a,button") || list[j];
+                if (inView(host.getBoundingClientRect())) return host;
+            }
+        }
+        return null;
+    }
+    function bump(el) {
+        if (!el || !el.animate || reduceMotion) return;
+        el.animate([{ transform: "scale(1)" }, { transform: "scale(1.35)" }, { transform: "scale(.9)" }, { transform: "scale(1)" }],
+                   { duration: 600, easing: "ease-out" });
+    }
+    window.gsFly = function (btn) {
+        const card = btn.closest(".tr-card,.lo-card,.lo-feature,.tv-card");
+        const img = card && card.querySelector("img");
+        const target = cartTarget();
+        let end;
+        if (target) { const t = target.getBoundingClientRect(); end = { x: t.left + t.width / 2, y: t.top + t.height / 2 }; }
+        else end = { x: innerWidth - 44, y: 34 };
+        if (reduceMotion || !img || !img.src) { bump(target); return; }
+
+        const r = img.getBoundingClientRect();
+        const size = Math.max(64, Math.min(120, r.width * 0.6));
+        const sx = r.left + r.width / 2, sy = r.top + r.height / 2;
+        const fly = document.createElement("div");
+        fly.className = "gs-fly";
+        fly.style.width = fly.style.height = size + "px";
+        const im = document.createElement("img");
+        im.src = img.currentSrc || img.src; im.alt = "";
+        fly.appendChild(im);
+        document.body.appendChild(fly);
+
+        const cx = (sx + end.x) / 2;
+        const cy = Math.min(sy, end.y) - Math.max(120, Math.abs(end.x - sx) * 0.25);
+        const dur = 900, t0 = performance.now();
+        const ease = function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+        (function step(now) {
+            const p = Math.min(1, (now - t0) / dur), e = ease(p), u = 1 - e;
+            const x = u * u * sx + 2 * u * e * cx + e * e * end.x;
+            const y = u * u * sy + 2 * u * e * cy + e * e * end.y;
+            fly.style.transform = "translate(" + (x - size / 2) + "px," + (y - size / 2) + "px) scale(" + (1 - 0.82 * e) + ") rotate(" + (e * 18) + "deg)";
+            fly.style.opacity = p > 0.85 ? String(1 - ((p - 0.85) / 0.15) * 0.6) : "1";
+            if (p < 1) requestAnimationFrame(step);
+            else { fly.remove(); bump(target); }
+        })(t0);
+    };
+
+    // ---- keep the Shopping Bag drawer closed after adding ----
+    let drawer = null, quietObs = null, quietTimer = null;
+    function drawerNodes() {
+        if (drawer && drawer.length && document.contains(drawer[0])) return drawer;
+        drawer = [];
+        const all = document.querySelectorAll("h1,h2,h3,h4,h5,h6,div,span,p,strong");
+        let title = null;
+        for (let i = 0; i < all.length; i++) {
+            if (!all[i].children.length && /^\s*your shopping (bag|cart)\s*$/i.test(all[i].textContent)) { title = all[i]; break; }
+        }
+        if (!title) return drawer;
+        let outer = null;
+        for (let n = title; n && n !== document.body; n = n.parentElement) {
+            if (getComputedStyle(n).position === "fixed") { drawer.push(n); outer = n; }
+        }
+        if (!outer) {
+            outer = title.closest("aside,[role=dialog],[class*=drawer],[class*=sidebar],[class*=cart],[class*=bag]");
+            if (outer) drawer.push(outer);
+        }
+        if (outer && outer.parentElement) {
+            Array.from(outer.parentElement.children).forEach(function (sib) {
+                if (sib !== outer && (getComputedStyle(sib).position === "fixed" || /overlay|backdrop|mask|scrim/i.test(sib.getAttribute("class") || ""))) drawer.push(sib);
+            });
+        }
+        drawer.forEach(function (n) { n.setAttribute("data-gs-drawer", "1"); });
+        return drawer;
+    }
+    function quiet(ms) {
+        const root = document.documentElement;
+        const snap = drawerNodes().map(function (n) { return { n: n, c: n.getAttribute("class"), s: n.getAttribute("style"), cls: true }; });
+        snap.push({ n: document.body, c: document.body.getAttribute("class"), s: document.body.getAttribute("style"), cls: true });
+        snap.push({ n: root, c: null, s: root.getAttribute("style"), cls: false });
+        function put(el, name, val) { if (el.getAttribute(name) !== val) { val === null ? el.removeAttribute(name) : el.setAttribute(name, val); } }
+        function restore() { snap.forEach(function (o) { if (o.cls) put(o.n, "class", o.c); put(o.n, "style", o.s); }); }
+        root.classList.add("gs-quiet");
+        if (quietObs) quietObs.disconnect();
+        quietObs = new MutationObserver(restore);
+        snap.forEach(function (o) { quietObs.observe(o.n, { attributes: true, attributeFilter: o.cls ? ["class", "style"] : ["style"] }); });
+        clearTimeout(quietTimer);
+        quietTimer = setTimeout(function () {
+            quietObs.disconnect(); restore(); root.classList.remove("gs-quiet");
+        }, ms);
+    }
+
+    // ---- clicks (capture phase so it works with every card) ----
+    document.addEventListener("click", function (e) {
+        const old = e.target.closest(".tv-add");
+        if (old && !old.disabled) { quiet(4000); window.gsFly(old); return; }      // Latest arrivals etc.: animation only
+
+        const btn = e.target.closest(".gs-add");                        // Trending + Latest offers
+        if (!btn) return;
+        e.preventDefault();
+        if (btn.disabled || btn.classList.contains("loading")) return;
+        quiet(4000);
+        const icon = btn.querySelector("i");
+        const card = btn.closest(".tr-card,.lo-card,.lo-feature");
+        const im = card && card.querySelector("img");
+        const name = (im && im.alt) || "Item";
+
+        btn.classList.add("loading");
+        icon.className = "bi bi-arrow-repeat";
+        window.gsFly(btn);
+
+        window.gsAddToCart(btn.dataset.id).then(function () {
+            btn.classList.remove("loading");
+            btn.classList.add("added");
+            icon.className = "bi bi-check-lg";
+            toast(name + " added to cart", true);
+            setTimeout(function () {
+                btn.classList.remove("added");
+                icon.className = "bi bi-bag";
+            }, 2200);
+        }).catch(function () {
+            btn.classList.remove("loading");
+            icon.className = "bi bi-bag";
+            toast("Couldn’t add it here. Opening the product page…", false);
+            setTimeout(function () { window.location.href = btn.dataset.url; }, 1200);
+        });
+    }, true);
+})();
+
+(function () {
+    const num = function (v) { return parseFloat(String(v || "").replace(/[^\d.]/g, "")) || 0; };
+    const money = function (n) { return Number(n).toLocaleString("en-US"); };
+
+    // prices with thousand separators
+    document.querySelectorAll(".money[data-amt]").forEach(function (el) {
+        const n = num(el.dataset.amt);
+        if (n > 0) el.textContent = "KSh " + money(n);
+    });
+
+    // discount % and savings
+    document.querySelectorAll("[data-now][data-old]").forEach(function (c) {
+        const now = num(c.dataset.now), old = num(c.dataset.old);
+        if (!(now > 0 && old > now)) return;
+        const pct = c.querySelector(".pct"), save = c.querySelector(".save");
+        if (pct) pct.textContent = "-" + Math.round((1 - now / old) * 100) + "%";
+        if (save) save.textContent = "Save KSh " + money(old - now);
+    });
+
+    // hearts (saved in this browser)
+    const KEY = "gs_liked";
+    let liked = [];
+    try { liked = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) {}
+    document.querySelectorAll(".like").forEach(function (btn) {
+        const id = btn.dataset.id, icon = btn.querySelector("i");
+        function paint() {
+            const on = liked.indexOf(id) !== -1;
+            btn.classList.toggle("liked", on);
+            btn.setAttribute("aria-pressed", on ? "true" : "false");
+            icon.className = on ? "bi bi-heart-fill" : "bi bi-heart";
+        }
+        paint();
+        btn.addEventListener("click", function () {
+            const i = liked.indexOf(id);
+            if (i === -1) liked.push(id); else liked.splice(i, 1);
+            try { localStorage.setItem(KEY, JSON.stringify(liked)); } catch (e) {}
+            paint();
+        });
+    });
+
+    // latest offers: category tabs
+    const tabs = document.querySelectorAll(".lo-tabs button");
+    tabs.forEach(function (t) {
+        t.addEventListener("click", function () {
+            tabs.forEach(function (x) { x.classList.toggle("on", x === t); });
+            const re = t.dataset.f ? new RegExp(t.dataset.f) : null;
+            document.querySelectorAll(".lo-card").forEach(function (c) {
+                c.hidden = !!(re && !re.test(c.dataset.cat || ""));
+            });
+        });
+    });
+})();
+
+// ───────── CATEGORY IMAGE PLACEHOLDER ─────────
+document.querySelectorAll('.cat-item img').forEach(function (img) {
+    function showPlaceholder() { img.closest('.cat-item').classList.add('no-image'); }
+    img.addEventListener('error', showPlaceholder);
+    if (img.complete && img.naturalWidth === 0) { showPlaceholder(); }
+});
+
+// ───────── CHATBOT ─────────
+(function () {
+    const chatWindow = document.getElementById("chat-window");
+    const chatInput  = document.getElementById("chatInput");
+    const chatBody   = document.getElementById("chatBody");
+    const launcher   = document.getElementById("ai-chat-launcher");
+
+    function addMsg(text, who) {
+        const d = document.createElement("div");
+        d.className = "msg " + who;
+        d.textContent = text;
+        chatBody.appendChild(d);
+        chatBody.scrollTop = chatBody.scrollHeight;
+        return d;
+    }
+    window.toggleChat = function () {
+        chatWindow.style.display = (chatWindow.style.display === "flex") ? "none" : "flex";
+        if (chatWindow.style.display === "flex") chatInput.focus();
+    };
     window.sendMsg = function () {
         const message = chatInput.value.trim();
         if (!message) return;
-
-        chatBody.innerHTML += `
-            <div style="background:var(--gs-navy); color:white; padding:10px 15px; border-radius:15px 15px 0 15px; align-self:flex-end; font-size:12px;">
-                ${message}
-            </div>
-        `;
-
+        addMsg(message, "user");
         chatInput.value = "";
-        chatBody.scrollTop = chatBody.scrollHeight;
-
-        chatBody.innerHTML += `
-            <div id="typing" style="background:#eee; padding:10px 15px; border-radius:15px 15px 15px 0; align-self:flex-start; font-size:12px;">
-                SokoBot is typing...
-            </div>
-        `;
-        chatBody.scrollTop = chatBody.scrollHeight;
-
+        const typing = addMsg("SokoBot is typing...", "bot");
         fetch("/sokobot-chat/", {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "X-CSRFToken": "{{ csrf_token }}"
-            },
+            headers: { "Content-Type": "application/json", "X-CSRFToken": "{{ csrf_token }}" },
             body: JSON.stringify({ message: message })
         })
-        .then(res => res.json())
-        .then(data => {
-            const typing = document.getElementById("typing");
-            if (typing) typing.remove();
+        .then(r => { if (!r.ok) throw new Error("failed"); return r.json(); })
+        .then(data => { typing.remove(); addMsg(data.reply || "Sorry, I could not generate a response.", "bot"); })
+        .catch(() => { typing.remove(); addMsg("Sorry, something went wrong. Please try again.", "bot"); });
+    };
+    chatInput.addEventListener("keydown", e => { if (e.key === "Enter") sendMsg(); });
+    launcher.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleChat(); } });
 
-            chatBody.innerHTML += `
-                <div style="background:#eee; padding:10px 15px; border-radius:15px 15px 15px 0; align-self:flex-start; font-size:12px;">
-                    ${data.reply}
-                </div>
-            `;
-            chatBody.scrollTop = chatBody.scrollHeight;
-        })
-        .catch(() => {
-            const typing = document.getElementById("typing");
-            if (typing) typing.remove();
-
-            chatBody.innerHTML += `
-                <div style="background:#eee; padding:10px 15px; border-radius:15px 15px 15px 0; align-self:flex-start; font-size:12px;">
-                    Sorry, something went wrong.
-                </div>
-            `;
-        });
-    }
-
-    chatInput.addEventListener("keypress", function(e) {
-        if (e.key === "Enter") sendMsg();
-    });
-
-    // ── FIX: IntersectionObserver on the footer element itself ──
-    // The sentinel is placed just before footer in the DOM.
-    // We observe the actual footer so hide/show is reliable.
-    const chatLauncher = document.getElementById('ai-chat-launcher');
-    const sentinel = document.getElementById('footer-sentinel');
-
-    if ('IntersectionObserver' in window && sentinel) {
-        const footerObserver = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    // sentinel visible = user near/at footer
-                    chatLauncher.classList.add('chat-hidden');
-                    chatWindow.style.display = 'none';
-                } else {
-                    // scrolled back up
-                    chatLauncher.classList.remove('chat-hidden');
-                }
+    const sentinel = document.getElementById("footer-sentinel");
+    if ("IntersectionObserver" in window && sentinel) {
+        new IntersectionObserver(entries => {
+            entries.forEach(en => {
+                if (en.isIntersecting) { launcher.classList.add("chat-hidden"); chatWindow.style.display = "none"; }
+                else { launcher.classList.remove("chat-hidden"); }
             });
-        }, { threshold: 0 });
-
-        footerObserver.observe(sentinel);
+        }).observe(sentinel);
     }
-
-});
-
-// ---------------- FLASH SALE TIMERS ----------------
-setInterval(function() {
-    $('.timer-badge').each(function() {
-        const expiryStr = $(this).data('expiry');
-        if (!expiryStr) return;
-
-        const expiry = new Date(expiryStr).getTime();
-        const now = new Date().getTime();
-        const diff = expiry - now;
-
-        if (diff <= 0) {
-            $(this).html('<i class="fa fa-clock"></i> <span class="cd-text">EXPIRED</span>');
-            return;
-        }
-
-        const h = Math.floor(diff / (1000 * 60 * 60));
-        const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-        const s = Math.floor((diff % (1000 * 60)) / 1000);
-
-        $(this).find('.cd-text').text(`${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`);
-    });
-}, 1000);
-
-
-// ---------------- BANNER SWIPE SLIDER ----------------
-(function () {
-    const track    = document.getElementById('bannerTrack');
-    const slider   = document.getElementById('bannerSlider');
-    const dotsWrap = document.getElementById('bannerDots');
-    const slides   = track.querySelectorAll('.banner-slide');
-    const total    = slides.length;
-    let current    = 0;
-    let autoTimer;
-
-    slides.forEach((_, i) => {
-        const d = document.createElement('button');
-        d.className = 'banner-dot' + (i === 0 ? ' active' : '');
-        d.setAttribute('aria-label', 'Go to slide ' + (i + 1));
-        d.addEventListener('click', () => goTo(i));
-        dotsWrap.appendChild(d);
-    });
-
-    function getDots() { return dotsWrap.querySelectorAll('.banner-dot'); }
-
-    function goTo(idx) {
-        current = (idx + total) % total;
-        track.style.transform = `translateX(-${current * 100}%)`;
-        getDots().forEach((d, i) => d.classList.toggle('active', i === current));
-    }
-
-    function next() { goTo(current + 1); }
-    function prev() { goTo(current - 1); }
-
-    document.getElementById('bannerNext').addEventListener('click', () => { next(); resetAuto(); });
-    document.getElementById('bannerPrev').addEventListener('click', () => { prev(); resetAuto(); });
-
-    function startAuto() { autoTimer = setInterval(next, 6000); }
-    function resetAuto() { clearInterval(autoTimer); startAuto(); }
-    startAuto();
-
-    let dragStartX = 0, dragDelta = 0, dragging = false;
-
-    function onDragStart(x) {
-        dragStartX = x;
-        dragDelta  = 0;
-        dragging   = true;
-        track.style.transition = 'none';
-        clearInterval(autoTimer);
-    }
-
-    function onDragMove(x) {
-        if (!dragging) return;
-        dragDelta = x - dragStartX;
-        const base = current * 100;
-        track.style.transform = `translateX(calc(-${base}% + ${dragDelta}px))`;
-    }
-
-    function onDragEnd() {
-        if (!dragging) return;
-        dragging = false;
-        track.style.transition = '';
-        const threshold = slider.offsetWidth * 0.2;
-        if (dragDelta < -threshold) next();
-        else if (dragDelta > threshold) prev();
-        else goTo(current);
-        startAuto();
-    }
-
-    slider.addEventListener('mousedown',  e => onDragStart(e.clientX));
-    window.addEventListener('mousemove',  e => onDragMove(e.clientX));
-    window.addEventListener('mouseup',    ()  => onDragEnd());
-
-    slider.addEventListener('touchstart', e => onDragStart(e.touches[0].clientX), { passive: true });
-    slider.addEventListener('touchmove',  e => onDragMove(e.touches[0].clientX),  { passive: true });
-    slider.addEventListener('touchend',   ()  => onDragEnd());
 })();
 
-
-// ---------------- BRAND ROPE AUTO SCROLL ----------------
-const track = document.getElementById("brandTrack");
-
-let direction = 1;
-let speed = 2;
-let isDragging = false;
-let resumeTimer;
-
-function ropeMove() {
-    if (!isDragging) {
-        track.scrollLeft += speed * direction;
-        if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 5) direction = -1;
-        if (track.scrollLeft <= 0) direction = 1;
-    }
-    requestAnimationFrame(ropeMove);
-}
-ropeMove();
-
-let startX, startScroll;
-
-track.addEventListener("mousedown", (e) => {
-    isDragging = true;
-    clearTimeout(resumeTimer);
-    startX = e.pageX;
-    startScroll = track.scrollLeft;
-    track.style.cursor = "grabbing";
-});
-
-window.addEventListener("mouseup", () => {
-    track.style.cursor = "grab";
-    resumeTimer = setTimeout(() => { isDragging = false; }, 2000);
-});
-
-track.addEventListener("mousemove", (e) => {
-    if (!isDragging) return;
-    const walk = (e.pageX - startX) * 1.5;
-    track.scrollLeft = startScroll - walk;
-});
-
-track.addEventListener("touchstart", (e) => {
-    isDragging = true;
-    clearTimeout(resumeTimer);
-    startX = e.touches[0].pageX;
-    startScroll = track.scrollLeft;
-}, { passive: true });
-
-track.addEventListener("touchmove", (e) => {
-    if (!isDragging) return;
-    const walk = (e.touches[0].pageX - startX) * 1.5;
-    track.scrollLeft = startScroll - walk;
-}, { passive: true });
-
-track.addEventListener("touchend", () => {
-    resumeTimer = setTimeout(() => { isDragging = false; }, 2000);
-});
-
-
-// ---------------- ADD TO CART ----------------
-function addToCart(productId, btn) {
-    const $btn = $(btn);
-    const originalContent = $btn.html();
-
-    $btn.html('<i class="fa fa-spinner fa-spin"></i>').prop('disabled', true);
-
-    fetch(`/add-to-cart/${productId}/`, {
-        method: "POST",
-        headers: {
-            "X-CSRFToken": "{{ csrf_token }}",
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({})
-    })
-    .then(res => res.json())
-    .then(data => {
-        if (data.success) {
-            $btn.html('<i class="fa fa-check"></i> ADDED')
-                .css('background-color', 'var(--gs-green)')
-                .css('border-color', 'var(--gs-green)');
-
-            const badge = document.getElementById("cart-badge");
-            if (badge) badge.innerText = data.cart_count;
-
-            setTimeout(() => {
-                $btn.html(originalContent)
-                    .prop('disabled', false)
-                    .css('background-color', 'var(--gs-orange)')
-                    .css('border-color', 'var(--gs-orange)');
-            }, 2000);
-
-        } else {
-            alert(data.message);
-            $btn.html(originalContent)
-                .prop('disabled', false)
-                .css('background-color', 'var(--gs-orange)')
-                .css('border-color', 'var(--gs-orange)');
-        }
-    })
-    .catch(() => {
-        alert("Something went wrong. Try again.");
-        $btn.html(originalContent)
-            .prop('disabled', false)
-            .css('background-color', 'var(--gs-orange)')
-            .css('border-color', 'var(--gs-orange)');
+// ───────── BRAND STRIP: drag to scroll ─────────
+(function () {
+    const track = document.getElementById("brandTrack");
+    if (!track) return;
+    let dragging = false, startX = 0, startScroll = 0;
+    track.addEventListener("pointerdown", e => {
+        if (e.pointerType === "touch") return;
+        dragging = true; startX = e.clientX; startScroll = track.scrollLeft;
+        track.setPointerCapture(e.pointerId);
     });
-}
-
+    track.addEventListener("pointermove", e => { if (dragging) track.scrollLeft = startScroll - (e.clientX - startX); });
+    track.addEventListener("pointerup", () => { dragging = false; });
+    track.addEventListener("pointercancel", () => { dragging = false; });
+})();
 </script>
-
 {% endblock %}
