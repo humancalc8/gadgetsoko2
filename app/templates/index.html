@@ -1,4 +1,4 @@
-{% extends 'base_site.html' %}
+﻿{% extends 'base_site.html' %}
 {% load static %}
 
 {% block title %}Gadget Soko Kenya | Shop Phones, Laptops & Electronics{% endblock %}
@@ -14,389 +14,362 @@
 </script>
 
 <style>
-.hp{--red:#d8302c;--red-dark:#b82420;--ink:#151c28;--muted:#667085;--line:#e3e7ee;--soft:#eaf0f9;--bg:#f8f9fd;--green:#0a8a4e;
-    display:flex;flex-direction:column;gap:56px;width:100%;color:var(--ink);font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+/* =========================================================
+   TOKENS + BASE
+   ========================================================= */
+.hp{--red:#d8302c;--red-dark:#b82420;--ink:#101828;--muted:#667085;--line:#e4e8ef;--soft:#eef2f9;--bg:#f7f8fc;--green:#0a8a4e;--wa:#1faa59;
+    display:flex;flex-direction:column;gap:64px;width:100%;color:var(--ink);font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 .hp *{box-sizing:border-box}
 .hp a{text-decoration:none;color:inherit}
-.hp img{display:block;max-width:100%}
+.hp img{display:block;max-width:100%;image-rendering:auto}
 .hp button{font-family:inherit}
 
-/* shared headings */
-.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:0 0 22px}
+/* section headings */
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:0 0 26px}
 .eyebrow{display:flex;align-items:center;gap:8px;margin:0 0 8px;color:var(--muted);font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
 .eyebrow.red{color:var(--red)}
 .eyebrow .dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(10,138,78,.18)}
-.sec-head h2{margin:0;font-size:clamp(26px,3vw,36px);font-weight:800;letter-spacing:-.035em;line-height:1.1}
+.sec-head h2{margin:0;font-size:clamp(25px,2.8vw,34px);font-weight:750;letter-spacing:-.035em;line-height:1.1}
 .sec-head p{margin:8px 0 0;color:var(--muted);font-size:14px}
-.sec-link{display:inline-flex;align-items:center;gap:8px;flex:none;font-size:14px;font-weight:700;transition:color .18s,gap .18s}
-.sec-link:hover{color:var(--red);gap:12px}
+.sec-tools{display:flex;align-items:center;gap:10px;flex:none}
+.sec-link{display:inline-flex;align-items:center;gap:10px;flex:none;padding:10px 18px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:13.5px;font-weight:700;transition:all .2s}
+.sec-link:hover{border-color:var(--ink);background:var(--ink);color:#fff}
+.tr-nav{display:inline-grid;place-items:center;width:40px;height:40px;border:1px solid var(--line);border-radius:50%;background:#fff;color:var(--ink);font-size:14px;cursor:pointer;transition:all .2s}
+.tr-nav:hover{border-color:var(--ink);background:var(--ink);color:#fff}
 
-/* ───────── HERO ───────── */
-.hero{position:relative;display:flex;align-items:center;min-height:clamp(420px,46vw,600px);overflow:hidden;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+/* =========================================================
+   HERO (same layout on desktop and mobile: image right, copy left)
+   ========================================================= */
+.hero{position:relative;display:flex;align-items:center;min-height:clamp(380px,46vw,600px);overflow:hidden;border:1px solid var(--line);border-radius:20px;background:var(--bg);box-shadow:0 44px 70px -44px rgba(16,24,40,.35),0 2px 6px rgba(16,24,40,.04)}
 .hero-img{position:absolute;inset:0 0 0 auto;width:68%;height:100%;object-fit:cover;object-position:center right}
-.hero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,var(--bg) 0,var(--bg) 34%,rgba(248,249,253,.82) 50%,rgba(248,249,253,0) 74%)}
-.hero-copy{position:relative;z-index:2;width:min(58%,640px);padding:clamp(28px,5vw,64px)}
+.hero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,var(--bg) 0,var(--bg) 34%,rgba(247,248,252,.82) 50%,rgba(247,248,252,0) 74%)}
+.hero-copy{position:relative;z-index:2;width:min(58%,640px);padding:clamp(28px,5vw,64px);padding-bottom:clamp(76px,8vw,96px)}
 .hero-tag{display:flex;align-items:center;gap:8px;margin:0 0 22px;color:var(--red);font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
-.hero h1{margin:0 0 20px;font-size:clamp(40px,5.6vw,76px);font-weight:800;line-height:1.02;letter-spacing:-.045em;color:var(--ink)}
+.hero h1{margin:0 0 20px;font-size:clamp(34px,5.6vw,76px);font-weight:800;line-height:1.02;letter-spacing:-.045em;color:var(--ink)}
 .hero h1 em{display:block;font-style:normal;color:var(--red)}
-.hero-sub{max-width:470px;margin:0 0 32px;color:var(--muted);font-size:clamp(15px,1.5vw,18px);line-height:1.7}
+.hero-sub{max-width:470px;margin:0 0 32px;color:var(--muted);font-size:clamp(14px,1.5vw,18px);line-height:1.7}
 .hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px}
-.btn-main{display:inline-flex;align-items:center;justify-content:center;gap:14px;min-height:52px;padding:0 34px;border-radius:7px;background:var(--red);color:#fff!important;font-size:15px;font-weight:700;box-shadow:0 8px 20px rgba(216,48,44,.24);transition:background .18s,transform .18s}
-.btn-main:hover{background:var(--red-dark);transform:translateY(-1px)}
+.btn-main{display:inline-flex;align-items:center;justify-content:center;gap:14px;min-height:52px;padding:0 34px;border-radius:999px;background:linear-gradient(135deg,#e5413b,#c3231e);color:#fff!important;font-size:15px;font-weight:700;box-shadow:0 14px 28px -10px rgba(216,48,44,.6);transition:transform .2s,box-shadow .2s}
+.btn-main:hover{transform:translateY(-2px);box-shadow:0 18px 32px -10px rgba(216,48,44,.7)}
 .btn-text{display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:700;transition:color .18s}
 .btn-text:hover{color:var(--red)}
 .hero-checks{display:flex;flex-wrap:wrap;gap:8px 24px;margin:30px 0 0;padding:0;list-style:none;color:var(--muted);font-size:13.5px;font-weight:500}
 .hero-checks li{display:flex;align-items:center;gap:8px}
 .hero-checks i{color:var(--green);font-size:16px}
-.hero-caption{position:absolute;right:28px;bottom:24px;z-index:2;display:flex;align-items:center;gap:12px;color:#fff;font-size:13px;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.4)}
+.hero-caption{position:absolute;right:28px;bottom:64px;z-index:2;display:flex;align-items:center;gap:12px;color:#fff;font-size:13px;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.4)}
 .hero-caption b{display:grid;place-items:center;width:34px;height:34px;border:1px solid rgba(255,255,255,.7);border-radius:50%;font-size:11px}
 
-/* category strip */
-.cat-strip{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px 24px;margin-top:-20px;padding:0 4px}
-.cat-chip{display:flex;align-items:center;gap:14px;font-size:15px;font-weight:700;transition:color .18s}
-.cat-chip i{display:grid;place-items:center;width:46px;height:46px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--red);font-size:20px;transition:border-color .18s,background .18s,color .18s}
+/* floating category bar */
+.cat-strip{position:relative;z-index:3;display:flex;justify-content:space-between;gap:12px 22px;margin:-100px 28px 0;padding:16px 26px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.95);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 28px 54px -30px rgba(16,24,40,.4)}
+.cat-chip{display:flex;align-items:center;flex:none;gap:12px;font-size:14.5px;font-weight:700;white-space:nowrap;transition:color .18s}
+.cat-chip i{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:#fff;color:var(--red);font-size:19px;transition:all .18s}
 .cat-chip:hover{color:var(--red)}
 .cat-chip:hover i{border-color:var(--red);background:var(--red);color:#fff}
 
-/* ───────── SHOP BY CATEGORY (original, untouched) ───────── */
-.hp-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 14px}
-.hp-head h2{margin:0;font-size:20px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
-.hp-head p{margin:3px 0 0;color:var(--muted);font-size:13px}
-.hp-head a{color:var(--red);font-size:13px;font-weight:600;white-space:nowrap}
-.hp-head a:hover{color:var(--ink)}
-.cat-row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:26px 18px;width:100%}
-.cat-item{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-width:0;color:var(--ink);text-align:center;text-decoration:none;position:relative}
-.cat-item .cat-image-wrap{display:flex;align-items:center;justify-content:center;width:100%;height:125px;overflow:hidden;background:transparent}
-.cat-item img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;background:transparent;border:0;box-shadow:none;mix-blend-mode:multiply;transition:transform .25s ease}
-.cat-item:hover img{transform:scale(1.07)}
-.cat-item h3{margin:12px 0 0;color:var(--ink);font-size:13px;font-weight:650;line-height:1.35;text-align:center;transition:color .2s ease}
+/* =========================================================
+   SHOP BY CATEGORY (circular images)
+   ========================================================= */
+.hp-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:0 0 30px}
+.hp-head h2{margin:0;font-size:clamp(25px,2.8vw,34px);font-weight:750;letter-spacing:-.035em;color:var(--ink)}
+.hp-head p{margin:8px 0 0;color:var(--muted);font-size:14px}
+.cat-row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:34px 18px;width:100%}
+.cat-item{display:flex;flex-direction:column;align-items:center;min-width:0;color:var(--ink);text-align:center}
+.cat-item .cat-image-wrap,.cat-placeholder{width:100%;max-width:136px;aspect-ratio:1/1;margin:0 auto;border-radius:50%}
+.cat-item .cat-image-wrap{display:flex;align-items:center;justify-content:center;overflow:hidden;padding:17%;border:1px solid #dfe5f0;background:radial-gradient(circle at 30% 22%,#fff 0,#eaf0fa 62%,#dde6f4 100%);box-shadow:inset 0 0 0 5px #fff,0 18px 30px -20px rgba(16,24,40,.45);transition:transform .28s ease,border-color .28s,box-shadow .28s}
+.cat-item img{width:100%;height:100%;object-fit:contain;object-position:center;border:0;box-shadow:none;mix-blend-mode:multiply;transition:transform .3s ease}
+.cat-item:hover .cat-image-wrap{transform:translateY(-5px);border-color:var(--red);box-shadow:inset 0 0 0 5px #fff,0 24px 34px -18px rgba(216,48,44,.45)}
+.cat-item:hover img{transform:scale(1.08)}
+.cat-item h3{margin:14px 0 0;font-size:13.5px;font-weight:650;line-height:1.35;transition:color .2s}
 .cat-item:hover h3{color:var(--red)}
-.cat-placeholder{display:none;align-items:center;justify-content:center;width:100%;height:125px;color:var(--muted);font-size:13px;font-weight:600;text-align:center}
-.cat-item.no-image img{display:none}
+.cat-placeholder{display:none;align-items:center;justify-content:center;padding:12px;border:1px solid #dfe5f0;background:radial-gradient(circle at 30% 22%,#fff,#e3eaf6);color:var(--muted);font-size:13px;font-weight:600}
+.cat-item.no-image .cat-image-wrap{display:none}
 .cat-item.no-image .cat-placeholder{display:flex}
-@media(max-width:1000px){
-  .cat-row{grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 14px}
-  .cat-item .cat-image-wrap,.cat-placeholder{height:120px}
-}
-@media(max-width:560px){
-  .cat-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 10px}
-  .cat-item .cat-image-wrap,.cat-placeholder{height:105px}
-  .cat-item h3{margin-top:9px;font-size:13px}
-}
 
-/* ───────── TRENDING ───────── */
-.tr-track{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 54px)/4);gap:18px;overflow-x:auto;padding:4px 2px 18px;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#b6bfcc transparent}
-.tr-card{position:relative;display:flex;flex-direction:column;scroll-snap-align:start;min-width:0;padding:14px;border:1px solid var(--line);border-radius:14px;background:#fff;transition:border-color .2s,box-shadow .2s,transform .2s}
-.tr-card:hover{border-color:#cdd5e1;box-shadow:0 16px 36px rgba(21,28,40,.08);transform:translateY(-2px)}
-.tr-media{position:relative;aspect-ratio:1/.86;overflow:hidden;border-radius:10px;background:var(--soft)}
-.tr-media a{display:flex;align-items:center;justify-content:center;width:100%;height:100%;padding:18px}
-.tr-media img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;transition:transform .35s}
-.tr-card:hover .tr-media img{transform:scale(1.04)}
-.tag{position:absolute;top:12px;left:12px;z-index:2;padding:7px 12px;border-radius:5px;background:#fff;color:var(--ink);font-size:12px;font-weight:700;box-shadow:0 2px 8px rgba(21,28,40,.06);pointer-events:none}
-.tag.red{background:var(--red);color:#fff}
-.like{position:absolute;top:10px;right:10px;z-index:2;display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:#fff;color:#4b5565;font-size:17px;cursor:pointer;transition:color .15s,transform .15s}
-.like:hover,.like.liked{color:var(--red)}
-.like:active{transform:scale(.9)}
-.tr-body{display:flex;flex:1;flex-direction:column;padding:18px 6px 4px}
-.cat{margin:0 0 6px;color:var(--muted);font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
-.tr-name{margin:0 0 6px;font-size:18px;font-weight:700;letter-spacing:-.02em;line-height:1.25}
-.tr-name a:hover{color:var(--red)}
-.tr-desc{display:-webkit-box;min-height:44px;margin:0 0 14px;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;color:var(--muted);font-size:14px;line-height:1.55}
-.rating{display:flex;align-items:center;gap:8px;margin:auto 0 14px;font-size:13px;color:var(--muted)}
-.rating i{color:var(--red);font-size:16px}
-.rating b{color:var(--ink);font-weight:700}
-.price-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto}
-.price{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 10px}
-.price b{font-size:19px;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
-.price s{color:#8a94a4;font-size:13px;white-space:nowrap}
-.gs-add{display:grid;place-items:center;flex:none;width:46px;height:46px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font-size:18px;cursor:pointer;box-shadow:0 2px 6px rgba(21,28,40,.06);transition:background .18s,color .18s,border-color .18s,transform .12s}
-.gs-add:hover{border-color:var(--ink);background:var(--ink);color:#fff}
-.gs-add:active{transform:scale(.93)}
-.gs-add.loading{opacity:.7;pointer-events:none}
-.gs-add.added{border-color:var(--green);background:var(--green);color:#fff}
-.gs-add:disabled{background:#eef0f4;color:#aab2bf;cursor:not-allowed}
-.tr-card:has(.gs-add.added){border-color:#e8b9b7}
-
-/* ───────── LATEST OFFERS ───────── */
-.lo-tabs{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 26px}
-.lo-tabs button{padding:11px 20px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#3a4454;font-size:13.5px;font-weight:700;cursor:pointer;box-shadow:0 2px 6px rgba(21,28,40,.04);transition:all .18s}
-.lo-tabs button:hover{border-color:var(--ink)}
-.lo-tabs button.on{border-color:var(--ink);background:var(--ink);color:#fff}
-.lo-grid{display:grid;grid-template-columns:1.05fr 1fr 1fr;gap:18px}
-.lo-feature{grid-row:span 2;display:grid;grid-template-columns:1fr 1fr;overflow:hidden;border:1px solid var(--ink);border-radius:14px;background:var(--ink);color:#fff}
-.lo-ftxt{display:flex;flex-direction:column;justify-content:flex-end;padding:28px 22px}
-.lo-ftxt .cat{color:#aeb7c6;font-size:11px}
-.lo-ftxt h3{margin:0 0 8px;font-size:clamp(22px,2.2vw,30px);font-weight:800;letter-spacing:-.035em;line-height:1.15}
-.lo-ftxt p{margin:0 0 22px;color:#b6bfce;font-size:13px}
-.lo-fprice{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin-bottom:12px}
-.lo-fprice b{font-size:26px;font-weight:800;letter-spacing:-.03em}
-.lo-fprice s{color:#97a1b2;font-size:13px}
-.save{align-self:flex-start;margin-bottom:20px;padding:6px 11px;border-radius:5px;background:rgba(16,185,129,.16);color:#6fe0b0;font-size:12px;font-weight:700}
-.save:empty{display:none}
-.lo-fbtn{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:48px;border-radius:7px;background:var(--red);color:#fff!important;font-size:14px;font-weight:700;transition:background .18s}
-.lo-fbtn:hover{background:var(--red-dark)}
-.lo-fimg{display:flex;align-items:center;justify-content:center;padding:22px;background:var(--soft)}
-.lo-fimg img{width:100%;max-height:280px;object-fit:contain;mix-blend-mode:multiply}
-.lo-card{position:relative;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:#fff;transition:border-color .2s,box-shadow .2s}
-.lo-card:hover{border-color:#cdd5e1;box-shadow:0 16px 36px rgba(21,28,40,.08)}
-.lo-card[hidden]{display:none}
-.lo-pic{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:1/.8;padding:22px;background:var(--soft)}
-.lo-pic img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;transition:transform .35s}
-.lo-card:hover .lo-pic img{transform:scale(1.04)}
-.pct{position:absolute;top:14px;right:14px;z-index:2;padding:6px 10px;border-radius:5px;background:var(--red);color:#fff;font-size:12px;font-weight:700}
-.pct:empty{display:none}
-.lo-info{display:flex;flex:1;flex-direction:column;padding:18px 20px 20px}
-.lo-info h3{margin:0 0 18px;font-size:15px;font-weight:700;letter-spacing:-.01em}
-.lo-info h3 a:hover{color:var(--red)}
-.lo-info .price-row{margin-top:auto}
-.lo-info .price b{font-size:16px}
-.lo-info .gs-add{width:40px;height:40px;font-size:16px;border-radius:7px}
-
-/* ───────── PRODUCT GRID (partials) ───────── */
+/* =========================================================
+   PRODUCT CARDS (shared: Latest arrivals, Trending, partials)
+   ========================================================= */
 .tv-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
-.tv-card{position:relative;display:flex;flex-direction:column;min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);transition:border-color .2s,box-shadow .2s}
-.tv-card:hover{border-color:#cdd5e1;box-shadow:0 12px 28px rgba(21,28,40,.08)}
-.card-link{position:absolute;inset:0;z-index:1;border-radius:12px}
+.tv-card{position:relative;display:flex;flex-direction:column;min-width:0;padding:12px;border:1px solid #e6eaf2;border-radius:16px;background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(16,24,40,.04),0 14px 30px -18px rgba(16,24,40,.16);transition:border-color .2s,box-shadow .2s,transform .2s}
+.tv-card:hover{border-color:#d5dbe6;box-shadow:0 2px 4px rgba(16,24,40,.04),0 28px 46px -22px rgba(16,24,40,.28);transform:translateY(-2px)}
+.card-link{position:absolute;inset:0;z-index:1;border-radius:16px}
 .tv-badges{position:absolute;top:18px;left:18px;z-index:2;display:flex;flex-direction:column;align-items:flex-start;gap:4px;pointer-events:none}
 .discount-tag{padding:4px 8px;border-radius:5px;background:var(--red);color:#fff;font-size:10.5px;font-weight:700}
 .timer-badge{display:flex;align-items:center;gap:4px;padding:4px 8px;border-radius:5px;background:var(--ink);color:#fff;font-size:10.5px;font-weight:600}
-.tv-img{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:1;padding:14px;overflow:hidden;border-radius:8px;background:var(--soft)}
+.tv-img{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:1;padding:14px;overflow:hidden;border-radius:11px;background:linear-gradient(160deg,#f4f7fd 0%,#e1e9f5 100%)}
 .tv-img img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;transition:transform .3s}
 .tv-card:hover .tv-img img{transform:scale(1.04)}
-.tv-oos{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;background:rgba(21,28,40,.55)}
+.tv-oos{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;background:rgba(16,24,40,.55)}
 .tv-oos span{padding:5px 9px;border:1px solid #fff;border-radius:4px;color:#fff;font-size:10px;font-weight:700}
 .tv-body{display:flex;flex:1;flex-direction:column;padding:14px 2px 2px}
-.brand-text{margin-bottom:4px;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
-.p-title{display:-webkit-box;height:38px;margin:0 0 12px;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:13px;font-weight:600;line-height:1.5}
+.brand-text{margin-bottom:4px;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-title{display:-webkit-box;height:38px;margin:0 0 10px;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:13px;font-weight:600;line-height:1.5}
 .tv-price-row{display:flex;align-items:flex-end;justify-content:space-between;gap:6px;margin-top:auto}
-.price-box{display:flex;flex-direction:column;line-height:1.35}
-.current-price{font-size:15px;font-weight:800;letter-spacing:-.02em}
-.old-price{color:#8a94a4;font-size:11.5px;text-decoration:line-through}
-.tv-add{position:relative;z-index:3;display:grid;place-items:center;flex:none;width:36px;height:36px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font-size:14px;transition:all .18s}
+.price-box{display:flex;flex-direction:column;min-width:0;line-height:1.35}
+.current-price{font-size:15px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.old-price{color:#8a94a4;font-size:11.5px;text-decoration:line-through;white-space:nowrap}
+.tv-add{position:relative;z-index:3;display:grid;place-items:center;flex:none;width:36px;height:36px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font-size:14px;transition:all .18s}
 .tv-add:hover{border-color:var(--ink);background:var(--ink);color:#fff}
 .tv-add.added{border-color:var(--green);background:var(--green);color:#fff}
 .tv-add:disabled{background:#eef0f4;color:#aab2bf;cursor:not-allowed}
 
-.black-november{position:relative;overflow:hidden;padding:32px;border-radius:14px;background:var(--ink);color:#fff}
+/* badges + hearts used on trending / offers */
+.tag{position:absolute;top:10px;left:10px;z-index:2;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--ink);font-size:10.5px;font-weight:700;box-shadow:0 2px 8px rgba(16,24,40,.08);pointer-events:none}
+.like{position:absolute;top:8px;right:8px;z-index:3;display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:50%;background:#fff;color:#4b5565;font-size:14px;cursor:pointer;box-shadow:0 6px 16px -6px rgba(16,24,40,.32);transition:color .15s,transform .15s}
+.like:hover,.like.liked{color:var(--red)}
+.like:active{transform:scale(.9)}
+.rating{display:flex;align-items:center;gap:5px;margin:-4px 0 8px;font-size:12px;color:var(--muted)}
+.rating i{color:#f5a524;font-size:12px}
+.rating b{color:var(--ink);font-weight:700}
+
+/* add to cart + WhatsApp actions */
+.acts{display:flex;align-items:center;flex:none;gap:6px}
+.gs-add,.wa-btn{position:relative;z-index:3;display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:9px;font-size:15px;cursor:pointer;transition:background .18s,color .18s,border-color .18s,transform .12s}
+.gs-add{border:1px solid var(--line);background:#fff;color:var(--ink);box-shadow:0 2px 6px rgba(16,24,40,.06)}
+.gs-add:hover{border-color:var(--red);background:var(--red);color:#fff}
+.gs-add:active{transform:scale(.93)}
+.gs-add.loading{opacity:.7;pointer-events:none}
+.gs-add.loading i{display:inline-block;animation:gs-spin .7s linear infinite}
+.gs-add.added{border-color:var(--green);background:var(--green);color:#fff;box-shadow:0 8px 18px -6px rgba(10,138,78,.55)}
+.gs-add:disabled{background:#eef0f4;color:#aab2bf;cursor:not-allowed}
+.wa-btn{border:1px solid rgba(31,170,89,.35);background:rgba(31,170,89,.09);color:var(--wa)}
+.wa-btn:hover{border-color:var(--wa);background:var(--wa);color:#fff}
+@keyframes gs-spin{to{transform:rotate(360deg)}}
+
+/* =========================================================
+   TRENDING (compact scroller using the same card as Latest arrivals)
+   ========================================================= */
+.tr-track{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 56px)/5);gap:14px;overflow-x:auto;padding:6px 2px 22px;margin:-6px -2px -10px;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none}
+.tr-track::-webkit-scrollbar{display:none}
+.tr-track>.tv-card{scroll-snap-align:start}
+
+/* =========================================================
+   LATEST OFFERS (premium showcase)
+   ========================================================= */
+.lo-wrap{padding:36px;border:1px solid var(--line);border-radius:26px;background:linear-gradient(180deg,#f6f8fd 0%,#eaeff8 100%)}
+.lo-tabs{display:inline-flex;flex-wrap:wrap;gap:4px;margin:0 0 26px;padding:5px;border:1px solid var(--line);border-radius:999px;background:#fff;box-shadow:0 6px 18px -12px rgba(16,24,40,.25)}
+.lo-tabs button{padding:10px 20px;border:0;border-radius:999px;background:transparent;color:#3a4454;font-size:13.5px;font-weight:700;cursor:pointer;transition:all .18s}
+.lo-tabs button:hover{color:var(--ink);background:var(--soft)}
+.lo-tabs button.on{background:var(--ink);color:#fff;box-shadow:0 8px 16px -8px rgba(16,24,40,.6)}
+.lo-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:20px;align-items:stretch}
+.lo-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;align-content:start}
+.lo-empty{grid-column:1/-1;margin:0;padding:40px 0;color:var(--muted);font-size:14px;text-align:center}
+.lo-empty[hidden]{display:none}
+
+.lo-feature{position:relative;display:grid;grid-template-rows:minmax(250px,1fr) auto;overflow:hidden;border-radius:22px;background:radial-gradient(120% 90% at 0% 0%,#27344f 0%,#101828 60%);color:#fff;box-shadow:0 38px 60px -32px rgba(16,24,40,.7)}
+.lo-fimg{position:relative;display:flex;align-items:center;justify-content:center;padding:30px;background:radial-gradient(circle at 50% 42%,#fff 0,#e3eaf6 72%)}
+.lo-fimg img{width:100%;max-height:300px;object-fit:contain;mix-blend-mode:multiply;transition:transform .4s}
+.lo-feature:hover .lo-fimg img{transform:scale(1.04)}
+.lo-fimg .pct{top:18px;right:18px}
+.lo-fimg .tag{top:18px;left:18px;padding:6px 12px;font-size:11.5px}
+.lo-ftxt{position:relative;display:flex;flex-direction:column;padding:24px 24px 26px}
+.cat{margin:0 0 6px;color:var(--muted);font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.lo-ftxt .cat{color:#aeb7c6;font-size:11px}
+.lo-ftxt h3{margin:0 0 8px;font-size:clamp(20px,2vw,26px);font-weight:800;letter-spacing:-.03em;line-height:1.18}
+.lo-ftxt p.lo-fdesc{margin:0 0 18px;color:#b6bfce;font-size:13px;line-height:1.55}
+.lo-fprice{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin-bottom:10px}
+.lo-fprice b{font-size:26px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.lo-fprice s{color:#97a1b2;font-size:13px}
+.save{align-self:flex-start;margin-bottom:18px;padding:6px 11px;border-radius:999px;background:rgba(16,185,129,.16);color:#6fe0b0;font-size:12px;font-weight:700}
+.save:empty{display:none}
+.lo-factions{display:flex;align-items:center;gap:10px}
+.lo-fbtn{position:relative;z-index:3;display:inline-flex;align-items:center;justify-content:center;flex:1;min-width:0;gap:12px;min-height:48px;padding:0 14px;border-radius:999px;background:linear-gradient(135deg,#e5413b,#c3231e);color:#fff!important;font-size:14px;font-weight:700;box-shadow:0 14px 26px -12px rgba(216,48,44,.8);transition:transform .18s}
+.lo-fbtn:hover{transform:translateY(-1px)}
+.lo-factions .gs-add,.lo-factions .wa-btn{width:48px;height:48px;border-radius:50%;font-size:18px}
+.lo-factions .gs-add{border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;box-shadow:none}
+.lo-factions .gs-add:hover{border-color:var(--red);background:var(--red)}
+.lo-factions .gs-add.added{border-color:var(--green);background:var(--green)}
+.lo-factions .wa-btn{border-color:rgba(255,255,255,.22);background:rgba(31,170,89,.2);color:#5ff0a0}
+.lo-factions .wa-btn:hover{border-color:var(--wa);background:var(--wa);color:#fff}
+
+.lo-card{position:relative;display:flex;flex-direction:column;overflow:hidden;border:1px solid #e6eaf2;border-radius:18px;background:#fff;box-shadow:0 1px 2px rgba(16,24,40,.04),0 14px 30px -18px rgba(16,24,40,.16);transition:border-color .2s,box-shadow .2s,transform .2s}
+.lo-card:hover{border-color:#d5dbe6;box-shadow:0 2px 4px rgba(16,24,40,.04),0 28px 46px -22px rgba(16,24,40,.28);transform:translateY(-2px)}
+.lo-card[hidden]{display:none}
+.lo-pic{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:1/.85;padding:20px;background:linear-gradient(160deg,#f4f7fd 0%,#e1e9f5 100%)}
+.lo-pic img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;transition:transform .35s}
+.lo-card:hover .lo-pic img{transform:scale(1.05)}
+.pct{position:absolute;top:12px;right:12px;z-index:2;padding:5px 10px;border-radius:999px;background:var(--red);color:#fff;font-size:11.5px;font-weight:700;box-shadow:0 8px 16px -8px rgba(216,48,44,.7)}
+.pct:empty{display:none}
+.lo-info{display:flex;flex:1;flex-direction:column;padding:14px 14px 14px}
+.lo-info .cat{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lo-info h3{display:-webkit-box;height:38px;margin:0 0 12px;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:13.5px;font-weight:650;line-height:1.4;letter-spacing:-.01em}
+.lo-info .price-row{display:flex;align-items:flex-end;justify-content:space-between;gap:6px;margin-top:auto}
+.price{display:flex;flex-direction:column;min-width:0;line-height:1.35}
+.price b{font-size:15px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.price s{color:#8a94a4;font-size:11.5px;white-space:nowrap}
+
+/* =========================================================
+   SECTION PANELS
+   ========================================================= */
+.black-november{position:relative;overflow:hidden;padding:34px;border-radius:24px;background:radial-gradient(110% 120% at 100% 0%,#2b3040 0%,#0f131b 58%);color:#fff}
 .black-november .sec-head h2{color:#fff}
 .black-november .sec-head h2 span{color:#ff5b57}
 .black-november .sec-head p{color:#aeb7c6}
-.black-november .sec-link{color:#fff}
+.black-november .sec-link{border-color:rgba(255,255,255,.25);background:transparent;color:#fff}
+.black-november .sec-link:hover{border-color:#fff;background:#fff;color:var(--ink)}
 .bn-products{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
-.tint{padding:30px;border-radius:14px;background:#f1f3f8}
+.tint{padding:32px;border-radius:24px;background:#f1f3f8}
 .tint.warm{background:#f7f1ef}
+.category-product-section{padding:30px;border:1px solid var(--line);border-radius:24px;background:#fff;box-shadow:0 30px 60px -44px rgba(16,24,40,.3)}
+.category-product-section .sec-head h2{font-size:clamp(22px,2.4vw,29px)}
+.category-kicker{margin:0 0 7px;color:var(--red);font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+.category-product-section .tv-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
 
 /* brands */
-.brands-box{padding:20px 22px 16px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.brands-box{padding:22px 24px 18px;border:1px solid var(--line);border-radius:18px;background:#fff}
 .brands-box h2{margin:0 0 14px;color:var(--muted);font-size:13px;font-weight:700}
 .brand-track{display:flex;gap:12px;overflow-x:auto;padding:2px 1px 6px;scrollbar-width:none;cursor:grab}
 .brand-track::-webkit-scrollbar{display:none}
-.brand-oval{display:flex;align-items:center;justify-content:center;flex:none;width:clamp(100px,11vw,136px);height:50px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;transition:border-color .18s}
+.brand-oval{display:flex;align-items:center;justify-content:center;flex:none;width:clamp(100px,11vw,136px);height:52px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;transition:border-color .18s}
 .brand-oval:hover{border-color:var(--ink)}
 .brand-oval img{max-width:82%;max-height:75%;object-fit:contain}
 
-/* ideas tiles */
-.tile-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
-.tile{position:relative;display:flex;align-items:flex-end;aspect-ratio:4/5;overflow:hidden;border-radius:14px;background:#1b2433;color:#fff!important}
-.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .4s}
-.tile:hover img{transform:scale(1.05)}
-.tile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,18,32,0) 45%,rgba(10,18,32,.85))}
-.t-label{position:relative;z-index:1;padding:18px;padding-right:56px;font-size:15px;font-weight:700;line-height:1.3}
-.t-label small{display:block;margin-top:3px;font-size:12px;font-weight:400;opacity:.85}
-.t-go{position:absolute;right:14px;bottom:16px;z-index:1;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#fff;color:var(--ink);font-size:11px;transition:all .18s}
-.tile:hover .t-go{background:var(--red);color:#fff}
-
 /* features / promos / faq */
-.features{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;background:#fff}
-.features>div{display:flex;align-items:center;gap:14px;padding:22px}
+.features{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:0 24px 50px -38px rgba(16,24,40,.35)}
+.features>div{display:flex;align-items:center;gap:14px;padding:24px}
 .features>div+div{border-left:1px solid var(--line)}
 .features i{color:var(--red);font-size:24px}
 .features p{display:flex;flex-direction:column;gap:2px;margin:0}
 .features strong{font-size:14px;font-weight:700}
 .features span{color:var(--muted);font-size:12.5px}
 .promo-row{display:grid;grid-template-columns:1fr 1.3fr;gap:14px}
-.promo-a,.promo-b{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:32px;border-radius:14px}
-.promo-a{background:var(--red);color:#fff}
+.promo-a,.promo-b{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:34px;border-radius:22px}
+.promo-a{background:radial-gradient(120% 120% at 0% 0%,#ec4a44 0%,#b82420 70%);color:#fff;box-shadow:0 30px 50px -30px rgba(216,48,44,.7)}
 .promo-b{border:1px solid var(--line);background:#fff}
 .promo-row h3{margin:0 0 6px;font-size:21px;font-weight:800;letter-spacing:-.025em}
 .promo-row p{margin:0 0 18px;font-size:14px;line-height:1.6;opacity:.9}
 .promo-b p{color:var(--muted);opacity:1}
-.pbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:7px;font-size:13.5px;font-weight:700;transition:all .18s}
+.pbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 22px;border-radius:999px;font-size:13.5px;font-weight:700;transition:all .18s}
 .pbtn.white{background:#fff;color:var(--red-dark)!important}
 .pbtn.white:hover{background:var(--ink);color:#fff!important}
 .pbtn.dark{background:var(--ink);color:#fff!important}
-.pbtn.dark:hover{background:var(--red)}
+.pbtn.dark:hover{background:var(--wa)}
 .promo-b .art{display:grid;place-items:center;flex:none;width:80px;height:80px;border-radius:50%;background:var(--soft);font-size:34px}
-#FAQ{padding:36px 28px;border:1px solid var(--line);border-radius:14px;background:#fff}
-#FAQ h2{margin:0 0 22px;text-align:center;font-size:24px;font-weight:800;letter-spacing:-.03em}
-.faq-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;max-width:1050px;margin:0 auto}
-.faq-card{padding:20px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+#FAQ{padding:38px 28px;border:1px solid var(--line);border-radius:24px;background:#fff}
+#FAQ h2{margin:0 0 24px;text-align:center;font-size:24px;font-weight:800;letter-spacing:-.03em}
+.faq-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;max-width:900px;margin:0 auto}
+.faq-card{padding:22px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
 .faq-card h4{margin:0 0 8px;font-size:14px;font-weight:700}
 .faq-card h4 i{margin-right:8px;color:var(--red)}
 .faq-card p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.65}
-.pager{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:24px 0 0}
-.pager a{display:flex;align-items:center;justify-content:center;min-width:36px;height:36px;padding:0 10px;border:1px solid var(--line);border-radius:7px;background:#fff;font-size:13px;font-weight:600}
+.pager{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:26px 0 0}
+.pager a{display:flex;align-items:center;justify-content:center;min-width:38px;height:38px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:13px;font-weight:600}
 .pager a:hover{border-color:var(--ink)}
 .pager a.active{border-color:var(--ink);background:var(--ink);color:#fff}
 
-/* chat */
-#ai-chat-launcher{position:fixed;right:22px;bottom:22px;z-index:1400;display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;background:var(--ink,#151c28);color:#fff;font-size:20px;box-shadow:0 8px 22px rgba(21,28,40,.3);cursor:pointer;transition:opacity .2s,background .18s}
+/* =========================================================
+   CHAT
+   ========================================================= */
+#ai-chat-launcher{position:fixed;right:22px;bottom:22px;z-index:1400;display:flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:50%;background:#101828;color:#fff;font-size:20px;box-shadow:0 10px 24px rgba(16,24,40,.32);cursor:pointer;transition:opacity .2s,background .18s}
 #ai-chat-launcher:hover{background:#d8302c}
 #ai-chat-launcher.chat-hidden{opacity:0;visibility:hidden;pointer-events:none}
-#chat-window{position:fixed;right:22px;bottom:86px;z-index:1400;display:none;flex-direction:column;width:340px;height:450px;overflow:hidden;border:1px solid #e3e7ee;border-radius:14px;background:#fff;box-shadow:0 16px 44px rgba(21,28,40,.22);font-family:"Inter",system-ui,sans-serif}
-.chat-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:#151c28;color:#fff;font-size:13px;font-weight:600}
-.chat-head .fa-times{cursor:pointer}
-#chatBody{display:flex;flex:1;flex-direction:column;gap:9px;padding:14px;overflow-y:auto;background:#f8f9fd}
+#chat-window{position:fixed;right:22px;bottom:88px;z-index:1400;display:none;flex-direction:column;width:340px;height:450px;overflow:hidden;border:1px solid #e4e8ef;border-radius:18px;background:#fff;box-shadow:0 20px 50px rgba(16,24,40,.25);font-family:"Inter",system-ui,sans-serif}
+.chat-head{display:flex;align-items:center;justify-content:space-between;padding:15px 18px;background:#101828;color:#fff;font-size:13px;font-weight:600}
+.chat-head i{cursor:pointer}
+#chatBody{display:flex;flex:1;flex-direction:column;gap:9px;padding:14px;overflow-y:auto;background:#f7f8fc}
 .msg{max-width:85%;padding:9px 12px;font-size:12.5px;line-height:1.6;overflow-wrap:anywhere}
-.msg.bot{align-self:flex-start;border:1px solid #e3e7ee;border-radius:10px 10px 10px 2px;background:#fff}
-.msg.user{align-self:flex-end;border-radius:10px 10px 2px 10px;background:#151c28;color:#fff}
-.chat-foot{display:flex;gap:8px;padding:10px;border-top:1px solid #e3e7ee}
-.chat-foot input{flex:1;min-width:0;padding:10px 12px;border:1px solid #d3d9e1;border-radius:7px;outline:none;font-size:12.5px}
-.chat-foot input:focus{border-color:#151c28}
-.chat-foot button{width:42px;height:42px;border:0;border-radius:7px;background:#d8302c;color:#fff}
+.msg.bot{align-self:flex-start;border:1px solid #e4e8ef;border-radius:12px 12px 12px 2px;background:#fff}
+.msg.user{align-self:flex-end;border-radius:12px 12px 2px 12px;background:#101828;color:#fff}
+.chat-foot{display:flex;gap:8px;padding:10px;border-top:1px solid #e4e8ef}
+.chat-foot input{flex:1;min-width:0;padding:10px 12px;border:1px solid #d3d9e1;border-radius:999px;outline:none;font-size:12.5px}
+.chat-foot input:focus{border-color:#101828}
+.chat-foot button{width:42px;height:42px;border:0;border-radius:50%;background:#d8302c;color:#fff}
 
-/* ───────── IMAGE QUALITY ───────── */
-.hp img{image-rendering:auto;-webkit-backface-visibility:hidden;backface-visibility:hidden}
-.tr-media img,.lo-pic img,.lo-fimg img,.tv-img img,.cat-item img{will-change:transform;transform:translateZ(0)}
-.tr-card:hover .tr-media img,.lo-card:hover .lo-pic img,.tv-card:hover .tv-img img{transform:scale(1.03) translateZ(0)}
-.hero-img{object-fit:cover;object-position:center right}
-/* ───────── DYNAMIC HOMEPAGE CATEGORY SECTIONS ───────── */
-
-.category-product-section {
-    padding: 28px;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    background: #fff;
-}
-
-.category-product-section .sec-head {
-    margin-bottom: 24px;
-}
-
-.category-product-section .sec-head h2 {
-    font-size: clamp(23px, 2.5vw, 30px);
-}
-
-.category-product-section .category-kicker {
-    margin: 0 0 7px;
-    color: var(--red);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: .09em;
-    text-transform: uppercase;
-}
-
-.category-product-section .tv-grid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-}
-
-.category-product-section .category-empty {
-    padding: 24px 0;
-    color: var(--muted);
-    font-size: 14px;
-}
-
-@media(max-width:1200px) {
-    .category-product-section .tv-grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-}
-
-@media(max-width:820px) {
-    .category-product-section {
-        padding: 20px;
-    }
-
-    .category-product-section .tv-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-}
-
-@media(max-width:560px) {
-    .category-product-section {
-        padding: 16px 12px;
-    }
-
-    .category-product-section .tv-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
-    }
-}
-/* ───────── PREMIUM POLISH ───────── */
-.hero{box-shadow:0 40px 70px -40px rgba(21,28,40,.28),0 2px 6px rgba(21,28,40,.04)}
-.btn-main{background:linear-gradient(135deg,#e5413b,#c3231e);box-shadow:0 14px 28px -10px rgba(216,48,44,.6)}
-.btn-main:hover{background:linear-gradient(135deg,#ec4a44,#b82420);transform:translateY(-2px)}
-.tr-card,.lo-card,.tv-card{border-color:#e6eaf2;box-shadow:0 1px 2px rgba(21,28,40,.04),0 14px 30px -18px rgba(21,28,40,.16)}
-.tr-card:hover,.lo-card:hover,.tv-card:hover{border-color:#d5dbe6;box-shadow:0 2px 4px rgba(21,28,40,.04),0 28px 46px -22px rgba(21,28,40,.28)}
-.tr-media,.lo-pic,.tv-img,.lo-fimg{background:linear-gradient(160deg,#f4f7fd 0%,#e1e9f5 100%)}
-.tag{background:rgba(255,255,255,.92);backdrop-filter:blur(8px);letter-spacing:.01em}
-.like{border-color:transparent;box-shadow:0 6px 16px -6px rgba(21,28,40,.28)}
-.price b{font-variant-numeric:tabular-nums}
-.gs-add:hover{border-color:var(--red);background:var(--red)}
-.gs-add.added{box-shadow:0 8px 18px -6px rgba(10,138,78,.55)}
-.lo-feature{background:radial-gradient(120% 100% at 0% 0%,#27344f 0%,#151c28 58%);box-shadow:0 34px 56px -30px rgba(21,28,40,.65)}
-.black-november{background:radial-gradient(110% 120% at 100% 0%,#2b3040 0%,#11151d 58%)}
-.lo-factions{display:flex;align-items:center;gap:10px}
-.lo-factions .lo-fbtn{flex:1;min-width:0;padding:0 12px}
-.lo-factions .gs-add{width:48px;height:48px;border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;box-shadow:none}
-.lo-factions .gs-add:hover{border-color:var(--red);background:var(--red)}
-.lo-factions .gs-add.added{border-color:var(--green);background:var(--green)}
-.gs-add.loading i{display:inline-block;animation:gs-spin .7s linear infinite}
-@keyframes gs-spin{to{transform:rotate(360deg)}}
+/* =========================================================
+   CART FEEDBACK
+   ========================================================= */
 html.gs-quiet [data-gs-drawer],html.gs-quiet .offcanvas-backdrop,html.gs-quiet .modal-backdrop{display:none!important;transition:none!important}
-.gs-fly{position:fixed;left:0;top:0;z-index:3000;display:grid;place-items:center;padding:8px;border-radius:18px;background:#fff;box-shadow:0 22px 44px -12px rgba(21,28,40,.5),0 0 0 3px rgba(216,48,44,.2);pointer-events:none;will-change:transform,opacity}
+.gs-fly{position:fixed;left:0;top:0;z-index:3000;display:grid;place-items:center;padding:8px;border-radius:18px;background:#fff;box-shadow:0 22px 44px -12px rgba(16,24,40,.5),0 0 0 3px rgba(216,48,44,.2);pointer-events:none;will-change:transform,opacity}
 .gs-fly img{width:100%;height:100%;object-fit:contain;border-radius:10px}
-.gs-toast{position:fixed;left:50%;bottom:calc(var(--bottom-nav-h,0px) + 28px);z-index:3100;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 32px);padding:14px 22px;border-radius:12px;background:#151c28;color:#fff;font:600 13.5px/1.3 "Inter",system-ui,sans-serif;box-shadow:0 22px 46px -12px rgba(21,28,40,.6);opacity:0;transform:translate(-50%,16px);pointer-events:none;transition:opacity .25s,transform .25s}
+.gs-toast{position:fixed;left:50%;bottom:calc(var(--bottom-nav-h,0px) + 28px);z-index:3100;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 32px);padding:14px 22px;border-radius:999px;background:#101828;color:#fff;font:600 13.5px/1.3 "Inter",system-ui,sans-serif;box-shadow:0 22px 46px -12px rgba(16,24,40,.6);opacity:0;transform:translate(-50%,16px);pointer-events:none;transition:opacity .25s,transform .25s}
 .gs-toast.show{opacity:1;transform:translate(-50%,0)}
 .gs-toast i{color:#3ddc97;font-size:18px}
 .gs-toast.err i{color:#ff8a85}
 
 /* focus + motion */
 .hp a:focus-visible,.hp button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
-@media(prefers-reduced-motion:reduce){.hp *{transition:none!important}.gs-toast{transition:none}}
+@media(prefers-reduced-motion:reduce){.hp *{transition:none!important;scroll-behavior:auto!important}.gs-toast{transition:none}}
 
-/* responsive */
-@media(max-width:1200px){.tv-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.lo-grid{grid-template-columns:1fr 1fr}.lo-feature{grid-column:1/-1;grid-row:auto}}
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+@media(max-width:1200px){
+  .tv-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .category-product-section .tv-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .tr-track{grid-auto-columns:calc((100% - 42px)/4)}
+  .lo-grid{grid-template-columns:1fr}
+  .lo-feature{grid-template-rows:none;grid-template-columns:1fr 1fr}
+  .lo-fimg{order:2}
+  .lo-ftxt{justify-content:center}
+}
 @media(max-width:1000px){
-  .tr-track{grid-auto-columns:calc((100% - 18px)/2)}
+  .cat-row{grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 14px}
+  .tr-track{grid-auto-columns:calc((100% - 28px)/3)}
   .tv-grid,.bn-products{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .tile-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .features{grid-template-columns:repeat(2,minmax(0,1fr))}
   .features>div:nth-child(3){border-left:0}
   .features>div:nth-child(n+3){border-top:1px solid var(--line)}
 }
 @media(max-width:820px){
-  .hero{flex-direction:column-reverse;align-items:stretch;min-height:0}
-  .hero-img{position:relative;inset:auto;width:100%;height:280px}
-  .hero::before{display:none}
-  .hero-copy{width:100%}
-  .cat-strip{margin-top:0}
-  .tv-grid,.bn-products{grid-template-columns:repeat(3,minmax(0,1fr))}
+  /* hero keeps the desktop style: image on the right, copy on the left */
+  .hero{min-height:420px}
+  .hero-img{width:74%}
+  .hero::before{background:linear-gradient(90deg,var(--bg) 0,var(--bg) 40%,rgba(247,248,252,.8) 58%,rgba(247,248,252,0) 90%)}
+  .hero-copy{width:68%}
+  .hero-caption{display:none}
+  .hp{gap:48px}
+  .cat-strip{margin:-84px 10px 0;padding:12px 16px;justify-content:flex-start;gap:22px;overflow-x:auto;scrollbar-width:none}
+  .cat-strip::-webkit-scrollbar{display:none}
+  .tr-track{grid-auto-columns:calc((100% - 14px)/2.4)}
+  .tv-grid,.bn-products,.category-product-section .tv-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .category-product-section{padding:20px}
   .promo-row{grid-template-columns:1fr}
+  .lo-wrap{padding:24px 18px}
 }
 @media(max-width:560px){
   .hp{gap:40px}
-  .sec-head{flex-direction:column;align-items:flex-start;gap:10px}
-  .tr-track{grid-auto-columns:78%}
-  .lo-grid{grid-template-columns:1fr 1fr;gap:10px}
-  .lo-feature{grid-template-columns:1fr}
-  .lo-fimg{order:-1}
-  .lo-info{padding:14px}
-  .hero-caption{display:none}
-  .btn-main{flex:1}
-  .cat-strip{display:grid;grid-template-columns:1fr 1fr}
-  .cat-chip{font-size:13px;gap:10px}
-  .cat-chip i{width:40px;height:40px;font-size:17px}
-  .tv-grid,.bn-products{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  .black-november,.tint{padding:18px 12px}
-  .tile-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .hero{min-height:390px;border-radius:16px}
+  .hero-img{width:78%}
+  .hero-copy{width:74%;padding:24px 16px 76px}
+  .hero-tag{margin-bottom:12px;font-size:10.5px}
+  .hero h1{margin-bottom:12px;font-size:clamp(29px,9.2vw,38px)}
+  .hero-sub{margin-bottom:20px;font-size:13px;line-height:1.55}
+  .hero-actions{gap:10px 16px}
+  .btn-main{min-height:44px;padding:0 20px;gap:10px;font-size:13.5px}
+  .btn-text{font-size:13px}
+  .hero-checks{display:none}
+  .cat-strip{margin-top:-70px}
+  .cat-chip{font-size:13px;gap:9px}
+  .cat-chip i{width:38px;height:38px;font-size:16px}
+  .sec-head,.hp-head{align-items:flex-start;gap:10px}
+  .sec-head{flex-direction:column}
+  .tr-nav{display:none}
+  .sec-link{padding:8px 14px;font-size:12.5px}
+  .cat-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 10px}
+  .cat-item h3{margin-top:10px;font-size:12px}
+  .tr-track{grid-auto-columns:46%}
+  .tv-grid,.bn-products,.category-product-section .tv-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .tv-card{padding:9px;border-radius:14px}
+  .tv-price-row{flex-wrap:wrap}
+  .tv-price-row .price-box{flex:1 1 100%}
+  .tv-price-row .acts{margin-left:auto;margin-top:4px}
+  .category-product-section{padding:16px 12px}
+  .black-november,.tint{padding:18px 12px;border-radius:18px}
+  .lo-wrap{padding:18px 12px;border-radius:20px}
+  .lo-tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;border-radius:16px}
+  .lo-tabs::-webkit-scrollbar{display:none}
+  .lo-tabs button{flex:none;padding:9px 16px}
+  .lo-feature{grid-template-columns:1fr;grid-template-rows:auto auto}
+  .lo-fimg{order:-1;padding:22px}
+  .lo-fimg img{max-height:220px}
+  .lo-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .lo-info{padding:12px 10px}
   .features{grid-template-columns:1fr}
   .features>div+div{border-left:0;border-top:1px solid var(--line)}
   .promo-a,.promo-b{padding:22px}
   #FAQ{padding:24px 14px}
 }
 @media(max-width:767.98px){
-  #ai-chat-launcher{right:14px;bottom:calc(var(--bottom-nav-h,0px) + var(--safe-bottom,0px) + 14px);width:46px;height:46px}
+  #ai-chat-launcher{right:14px;bottom:calc(var(--bottom-nav-h,0px) + var(--safe-bottom,0px) + 14px);width:48px;height:48px}
   #chat-window{right:10px;bottom:calc(var(--bottom-nav-h,0px) + var(--safe-bottom,0px) + 70px);width:calc(100vw - 20px);max-width:340px;height:min(450px,62vh)}
 }
 </style>
@@ -424,8 +397,8 @@ html.gs-quiet [data-gs-drawer],html.gs-quiet .offcanvas-backdrop,html.gs-quiet .
         <div class="hero-caption"><b>01</b>Designed for your everyday</div>
     </section>
 
-    <!-- 2. CATEGORY STRIP -->
-    <nav class="cat-strip" aria-label="Shop by category" style="margin-top:-28px">
+    <!-- 2. CATEGORY BAR -->
+    <nav class="cat-strip" aria-label="Quick categories">
         <a class="cat-chip" href="{% url 'search' %}?q=phones"><i class="bi bi-phone"></i>Phones</a>
         <a class="cat-chip" href="{% url 'search' %}?q=laptops"><i class="bi bi-laptop"></i>Laptops &amp; tablets</a>
         <a class="cat-chip" href="{% url 'search' %}?q=audio"><i class="bi bi-headphones"></i>Audio</a>
@@ -459,104 +432,89 @@ html.gs-quiet [data-gs-drawer],html.gs-quiet .offcanvas-backdrop,html.gs-quiet .
     </section>
     {% endif %}
 
-    <!-- SHOP BY CATEGORY (original, untouched)
-         Add your images to static/images/ (phones.png, laptops.png, watches.png, audio.png, gaming.png,
-         accessories.png, smart-home.png, cameras.png, security.png, kitchen.png, tvs.png, monitors.png, printers.png).
-         A missing image shows a placeholder with the category name. -->
+    <!-- 5. SHOP BY CATEGORY (circular images)
+         Images live in static/images/: phones.png, laptops.png, watches.png, audio.png, gaming.png,
+         accessories.png, smart-home.png, cameras.png, security.png, kitchen.png, tvs.png, monitors.png, printers.png.
+         A missing image shows a circular placeholder with the category name. -->
     <section class="category-section" aria-label="Shop by category">
-
         <div class="hp-head">
             <div>
-                <h2>Shop by Category</h2>
+                <h2>Shop by category</h2>
                 <p>Find the technology you need, all in one place.</p>
             </div>
-            <a href="{% url 'products' %}">Explore all</a>
+            <a class="sec-link" href="{% url 'products' %}">Explore all <i class="bi bi-arrow-right"></i></a>
         </div>
 
         <div class="cat-row">
-
             <a href="{% url 'search' %}?q=phones" class="cat-item">
                 <div class="cat-image-wrap"><img src="{% static 'images/phones.png' %}" alt="Mobile phones" loading="lazy" decoding="async"></div>
                 <span class="cat-placeholder">Phones</span>
                 <h3>Phones</h3>
             </a>
-
             <a href="{% url 'search' %}?q=laptops" class="cat-item">
                 <div class="cat-image-wrap"><img src="{% static 'images/laptops.png' %}" alt="Laptops" loading="lazy" decoding="async"></div>
                 <span class="cat-placeholder">Laptops</span>
                 <h3>Laptops</h3>
             </a>
-
             <a href="{% url 'search' %}?q=smartwatch" class="cat-item">
                 <div class="cat-image-wrap"><img src="{% static 'images/watches.png' %}" alt="Smart watches" loading="lazy" decoding="async"></div>
                 <span class="cat-placeholder">Watches</span>
                 <h3>Watches</h3>
             </a>
-
             <a href="{% url 'search' %}?q=audio" class="cat-item">
                 <div class="cat-image-wrap"><img src="{% static 'images/audio.png' %}" alt="Audio devices and headphones" loading="lazy" decoding="async"></div>
                 <span class="cat-placeholder">Audio</span>
                 <h3>Audio</h3>
             </a>
-
             <a href="{% url 'search' %}?q=gaming" class="cat-item">
                 <div class="cat-image-wrap"><img src="{% static 'images/gaming.png' %}" alt="Gaming equipment" loading="lazy" decoding="async"></div>
                 <span class="cat-placeholder">Gaming</span>
                 <h3>Gaming</h3>
             </a>
-
             <a href="{% url 'search' %}?q=accessories" class="cat-item">
                 <div class="cat-image-wrap"><img src="{% static 'images/accessories.png' %}" alt="Electronic accessories" loading="lazy" decoding="async"></div>
                 <span class="cat-placeholder">Accessories</span>
                 <h3>Accessories</h3>
             </a>
-
             <a href="{% url 'search' %}?q=home+appliances" class="cat-item">
                 <div class="cat-image-wrap"><img src="{% static 'images/smart-home.png' %}" alt="Smart home devices" loading="lazy" decoding="async"></div>
                 <span class="cat-placeholder">Smart Home</span>
                 <h3>Smart Home</h3>
             </a>
-
             <a href="{% url 'search' %}?q=cameras" class="cat-item">
                 <div class="cat-image-wrap"><img src="{% static 'images/cameras.png' %}" alt="Digital cameras" loading="lazy" decoding="async"></div>
                 <span class="cat-placeholder">Cameras</span>
                 <h3>Cameras</h3>
             </a>
-
             <a href="{% url 'search' %}?q=CCTV+and+security" class="cat-item">
                 <div class="cat-image-wrap"><img src="{% static 'images/security.png' %}" alt="CCTV and security equipment" loading="lazy" decoding="async"></div>
                 <span class="cat-placeholder">Security</span>
                 <h3>Security &amp; CCTV</h3>
             </a>
-
             <a href="{% url 'search' %}?q=kitchen" class="cat-item">
                 <div class="cat-image-wrap"><img src="{% static 'images/kitchen.png' %}" alt="Kitchen appliances" loading="lazy" decoding="async"></div>
                 <span class="cat-placeholder">Kitchen</span>
                 <h3>Kitchen Appliances</h3>
             </a>
-
             <a href="{% url 'search' %}?q=tvs" class="cat-item">
                 <div class="cat-image-wrap"><img src="{% static 'images/tvs.png' %}" alt="Televisions" loading="lazy" decoding="async"></div>
                 <span class="cat-placeholder">TVs</span>
                 <h3>Televisions</h3>
             </a>
-
             <a href="{% url 'search' %}?q=monitors" class="cat-item">
                 <div class="cat-image-wrap"><img src="{% static 'images/monitors.png' %}" alt="Computer monitors" loading="lazy" decoding="async"></div>
                 <span class="cat-placeholder">Monitors</span>
                 <h3>Monitors</h3>
             </a>
-
             <a href="{% url 'search' %}?q=printers" class="cat-item">
                 <div class="cat-image-wrap"><img src="{% static 'images/printers.png' %}" alt="Printers" loading="lazy" decoding="async"></div>
                 <span class="cat-placeholder">Printers</span>
                 <h3>Printers</h3>
             </a>
-
         </div>
     </section>
 
-    <!-- 5. TRENDING PRODUCTS -->
+    <!-- 6. TRENDING PRODUCTS (compact cards, same size as Latest arrivals, with WhatsApp link) -->
     {% if featured_products %}
     <section id="trending" aria-label="Trending products">
         <div class="sec-head">
@@ -565,36 +523,41 @@ html.gs-quiet [data-gs-drawer],html.gs-quiet .offcanvas-backdrop,html.gs-quiet .
                 <h2>Trending products</h2>
                 <p>Considered picks, loved for their everyday performance.</p>
             </div>
-            <a class="sec-link" href="{% url 'products' %}">Explore all products <i class="bi bi-arrow-right"></i></a>
+            <div class="sec-tools">
+                <button type="button" class="tr-nav" id="trPrev" aria-label="Scroll left"><i class="bi bi-chevron-left"></i></button>
+                <button type="button" class="tr-nav" id="trNext" aria-label="Scroll right"><i class="bi bi-chevron-right"></i></button>
+                <a class="sec-link" href="{% url 'products' %}">View all <i class="bi bi-arrow-right"></i></a>
+            </div>
         </div>
 
-        <div class="tr-track">
+        <div class="tr-track" id="trTrack">
             {% for product in featured_products|slice:":8" %}
-            <article class="tr-card">
-                <div class="tr-media">
+            <article class="tv-card">
+                <a class="card-link" href="{% url 'product_detail' product.id %}" aria-label="View {{ product.name }}"></a>
+                <div class="tv-img">
                     <span class="tag">{% cycle 'Bestseller' 'Popular' 'New arrival' 'Top rated' %}</span>
                     <button type="button" class="like" data-id="{{ product.id }}" aria-label="Save {{ product.name }}" aria-pressed="false"><i class="bi bi-heart"></i></button>
-                    <a href="{% url 'product_detail' product.id %}" aria-label="View {{ product.name }}">
-                        {% with img=product.images.first %}
-                        <img src="{% if img %}{{ img.image.url }}{% elif product.image %}{{ product.image.url }}{% else %}{% static 'images/default.png' %}{% endif %}" alt="{{ product.name }}" loading="{% if forloop.counter > 4 %}lazy{% else %}eager{% endif %}" decoding="async">
-                        {% endwith %}
-                    </a>
+                    {% with img=product.images.first %}
+                    <img src="{% if product.image %}{{ product.image.url }}{% elif img %}{{ img.image.url }}{% else %}{% static 'images/default.png' %}{% endif %}" alt="{{ product.name }}" loading="{% if forloop.counter > 4 %}lazy{% else %}eager{% endif %}" decoding="async">
+                    {% endwith %}
                 </div>
-                <div class="tr-body">
-                    {% if product.category %}<p class="cat">{{ product.category }}</p>{% endif %}
-                    <h3 class="tr-name"><a href="{% url 'product_detail' product.id %}">{{ product.name }}</a></h3>
-                    <p class="tr-desc">{% if product.short_description %}{{ product.short_description }}{% elif product.specs %}{{ product.specs }}{% endif %}</p>
-                    {% if product.rating %}<div class="rating"><i class="bi bi-star-fill"></i><b>{{ product.rating|floatformat:1 }}</b><span>Customer favourite</span></div>{% endif %}
-                    <div class="price-row">
-                        <div class="price">
+                <div class="tv-body">
+                    {% if product.category %}<div class="brand-text">{{ product.category }}</div>{% endif %}
+                    <h3 class="p-title">{{ product.name }}</h3>
+                    {% if product.rating %}<div class="rating"><i class="bi bi-star-fill"></i><b>{{ product.rating|floatformat:1 }}</b></div>{% endif %}
+                    <div class="tv-price-row">
+                        <div class="price-box">
                             {% if product.discounted_price %}
-                                <b class="money" data-amt="{{ product.discounted_price|floatformat:0 }}">KSh {{ product.discounted_price|floatformat:0 }}</b>
-                                {% if product.price %}<s class="money" data-amt="{{ product.price|floatformat:0 }}">KSh {{ product.price|floatformat:0 }}</s>{% endif %}
+                                <span class="current-price money" data-amt="{{ product.discounted_price|floatformat:0 }}">KSh {{ product.discounted_price|floatformat:0 }}</span>
+                                {% if product.price %}<span class="old-price money" data-amt="{{ product.price|floatformat:0 }}">KSh {{ product.price|floatformat:0 }}</span>{% endif %}
                             {% elif product.price %}
-                                <b class="money" data-amt="{{ product.price|floatformat:0 }}">KSh {{ product.price|floatformat:0 }}</b>
-                            {% else %}<b>View price</b>{% endif %}
+                                <span class="current-price money" data-amt="{{ product.price|floatformat:0 }}">KSh {{ product.price|floatformat:0 }}</span>
+                            {% else %}<span class="current-price">View price</span>{% endif %}
                         </div>
-                        <button type="button" class="gs-add" data-id="{{ product.id }}" data-url="{% url 'product_detail' product.id %}" aria-label="Add {{ product.name }} to cart" title="Add to cart"><i class="bi bi-bag"></i></button>
+                        <div class="acts">
+                            <a class="wa-btn" href="https://wa.me/254759829235?text=Hello%20Gadget%20Soko%2C%20I%27m%20interested%20in%20{{ product.name|urlencode }}" target="_blank" rel="noopener" aria-label="Ask about {{ product.name }} on WhatsApp" title="Order on WhatsApp"><i class="bi bi-whatsapp"></i></a>
+                            <button type="button" class="gs-add" data-id="{{ product.id }}" data-url="{% url 'product_detail' product.id %}" aria-label="Add {{ product.name }} to cart" title="Add to cart"><i class="bi bi-bag"></i></button>
+                        </div>
                     </div>
                 </div>
             </article>
@@ -602,35 +565,22 @@ html.gs-quiet [data-gs-drawer],html.gs-quiet .offcanvas-backdrop,html.gs-quiet .
         </div>
     </section>
     {% endif %}
-        <!-- DYNAMIC CATEGORY PRODUCT SECTIONS -->
+
+    <!-- 7. DYNAMIC CATEGORY PRODUCT SECTIONS -->
     {% for section in homepage_sections %}
-    <section
-        class="category-product-section"
-        id="category-{{ section.category.id }}"
-        aria-label="{{ section.category.name }}"
-    >
+    <section class="category-product-section" id="category-{{ section.category.id }}" aria-label="{{ section.category.name }}">
         <div class="sec-head">
             <div>
                 <p class="category-kicker">Explore the collection</p>
-
                 <h2>{{ section.category.name }}</h2>
-
                 {% if section.category.homepage_description %}
                     <p>{{ section.category.homepage_description }}</p>
                 {% else %}
                     <p>Explore our {{ section.category.name }} collection.</p>
                 {% endif %}
             </div>
-
-            <a
-                class="sec-link"
-                href="{% url 'search' %}?q={{ section.category.name|urlencode }}"
-            >
-                View all
-                <i class="bi bi-arrow-right"></i>
-            </a>
+            <a class="sec-link" href="{% url 'search' %}?q={{ section.category.name|urlencode }}">View all <i class="bi bi-arrow-right"></i></a>
         </div>
-
         <div class="tv-grid">
             {% for product in section.products %}
                 {% include "partials/_homepage_product_card.html" with product=product %}
@@ -639,10 +589,11 @@ html.gs-quiet [data-gs-drawer],html.gs-quiet .offcanvas-backdrop,html.gs-quiet .
     </section>
     {% endfor %}
 
-    <!-- 6. LATEST OFFERS -->
+    <!-- 8. LATEST OFFERS (premium showcase) -->
     {% with offer_products=discounted_products|default:quick_sales|default:featured_products %}
     {% if offer_products %}
     <section id="latest-offers" aria-label="Latest offers">
+      <div class="lo-wrap">
         <div class="sec-head">
             <div>
                 <p class="eyebrow red"><span class="dot"></span>Fresh finds, fair prices</p>
@@ -652,7 +603,7 @@ html.gs-quiet [data-gs-drawer],html.gs-quiet .offcanvas-backdrop,html.gs-quiet .
             <a class="sec-link" href="#trending">View trending <i class="bi bi-arrow-right"></i></a>
         </div>
 
-        <div class="lo-tabs" role="tablist">
+        <div class="lo-tabs" role="group" aria-label="Filter offers">
             <button type="button" class="on" data-f="">All deals</button>
             <button type="button" data-f="mobile|phone">Mobile</button>
             <button type="button" data-f="tablet">Tablets</button>
@@ -664,10 +615,18 @@ html.gs-quiet [data-gs-drawer],html.gs-quiet .offcanvas-backdrop,html.gs-quiet .
             {% with p=offer_products|first %}
             {% if p %}
             <article class="lo-feature" data-now="{{ p.discounted_price|floatformat:0 }}" data-old="{{ p.price|floatformat:0 }}">
+                <a class="card-link" href="{% url 'product_detail' p.id %}" aria-label="View {{ p.name }}" style="border-radius:22px"></a>
+                <div class="lo-fimg">
+                    <span class="tag">Limited offer</span>
+                    <span class="pct"></span>
+                    {% with img=p.images.first %}
+                    <img src="{% if p.image %}{{ p.image.url }}{% elif img %}{{ img.image.url }}{% else %}{% static 'images/default.png' %}{% endif %}" alt="{{ p.name }}" decoding="async">
+                    {% endwith %}
+                </div>
                 <div class="lo-ftxt">
-                    <p class="cat">{% if p.category %}{{ p.category }} · {% endif %}Limited offer</p>
+                    {% if p.category %}<p class="cat">{{ p.category }}</p>{% endif %}
                     <h3>{{ p.name }}</h3>
-                    <p>{% if p.short_description %}{{ p.short_description|truncatechars:60 }}{% elif p.specs %}{{ p.specs|truncatechars:60 }}{% endif %}</p>
+                    <p class="lo-fdesc">{% if p.short_description %}{{ p.short_description|truncatechars:90 }}{% elif p.specs %}{{ p.specs|truncatechars:90 }}{% endif %}</p>
                     <div class="lo-fprice">
                         {% if p.discounted_price %}
                             <b class="money" data-amt="{{ p.discounted_price|floatformat:0 }}">KSh {{ p.discounted_price|floatformat:0 }}</b>
@@ -677,47 +636,51 @@ html.gs-quiet [data-gs-drawer],html.gs-quiet .offcanvas-backdrop,html.gs-quiet .
                     <span class="save"></span>
                     <div class="lo-factions">
                         <a class="lo-fbtn" href="{% url 'product_detail' p.id %}">Shop this offer <i class="bi bi-arrow-right"></i></a>
+                        <a class="wa-btn" href="https://wa.me/254759829235?text=Hello%20Gadget%20Soko%2C%20I%27m%20interested%20in%20{{ p.name|urlencode }}" target="_blank" rel="noopener" aria-label="Ask about {{ p.name }} on WhatsApp" title="Order on WhatsApp"><i class="bi bi-whatsapp"></i></a>
                         <button type="button" class="gs-add" data-id="{{ p.id }}" data-url="{% url 'product_detail' p.id %}" aria-label="Add {{ p.name }} to cart" title="Add to cart"><i class="bi bi-bag"></i></button>
                     </div>
-                </div>
-                <div class="lo-fimg">
-                    {% with img=p.images.first %}
-                    <img src="{% if img %}{{ img.image.url }}{% elif p.image %}{{ p.image.url }}{% else %}{% static 'images/default.png' %}{% endif %}" alt="{{ p.name }}">
-                    {% endwith %}
                 </div>
             </article>
             {% endif %}
             {% endwith %}
 
-            {% for product in offer_products|slice:"1:5" %}
-            <article class="lo-card" data-cat="{{ product.category|default:''|lower }} {{ product.name|lower }}" data-now="{{ product.discounted_price|floatformat:0 }}" data-old="{{ product.price|floatformat:0 }}">
-                <a class="lo-pic" href="{% url 'product_detail' product.id %}" aria-label="View {{ product.name }}">
-                    <span class="pct"></span>
-                    {% with img=product.images.first %}
-                    <img src="{% if img %}{{ img.image.url }}{% elif product.image %}{{ product.image.url }}{% else %}{% static 'images/default.png' %}{% endif %}" alt="{{ product.name }}" loading="lazy" decoding="async">
-                    {% endwith %}
-                </a>
-                <div class="lo-info">
-                    {% if product.category %}<p class="cat">{{ product.category }}</p>{% endif %}
-                    <h3><a href="{% url 'product_detail' product.id %}">{{ product.name }}</a></h3>
-                    <div class="price-row">
-                        <div class="price">
-                            {% if product.discounted_price %}
-                                <b class="money" data-amt="{{ product.discounted_price|floatformat:0 }}">KSh {{ product.discounted_price|floatformat:0 }}</b>
-                                {% if product.price %}<s class="money" data-amt="{{ product.price|floatformat:0 }}">KSh {{ product.price|floatformat:0 }}</s>{% endif %}
-                            {% elif product.price %}<b class="money" data-amt="{{ product.price|floatformat:0 }}">KSh {{ product.price|floatformat:0 }}</b>{% endif %}
-                        </div>
-                        <button type="button" class="gs-add" data-id="{{ product.id }}" data-url="{% url 'product_detail' product.id %}" aria-label="Add {{ product.name }} to cart" title="Add to cart"><i class="bi bi-bag"></i></button>
+            <div class="lo-cards">
+                {% for product in offer_products|slice:"1:9" %}
+                <article class="lo-card" data-cat="{{ product.category|default:''|lower }} {{ product.name|lower }}" data-now="{{ product.discounted_price|floatformat:0 }}" data-old="{{ product.price|floatformat:0 }}">
+                    <a class="card-link" href="{% url 'product_detail' product.id %}" aria-label="View {{ product.name }}" style="border-radius:18px"></a>
+                    <div class="lo-pic">
+                        <span class="pct"></span>
+                        {% with img=product.images.first %}
+                        <img src="{% if product.image %}{{ product.image.url }}{% elif img %}{{ img.image.url }}{% else %}{% static 'images/default.png' %}{% endif %}" alt="{{ product.name }}" loading="lazy" decoding="async">
+                        {% endwith %}
                     </div>
-                </div>
-            </article>
-            {% endfor %}
+                    <div class="lo-info">
+                        {% if product.category %}<p class="cat">{{ product.category }}</p>{% endif %}
+                        <h3>{{ product.name }}</h3>
+                        <div class="price-row">
+                            <div class="price">
+                                {% if product.discounted_price %}
+                                    <b class="money" data-amt="{{ product.discounted_price|floatformat:0 }}">KSh {{ product.discounted_price|floatformat:0 }}</b>
+                                    {% if product.price %}<s class="money" data-amt="{{ product.price|floatformat:0 }}">KSh {{ product.price|floatformat:0 }}</s>{% endif %}
+                                {% elif product.price %}<b class="money" data-amt="{{ product.price|floatformat:0 }}">KSh {{ product.price|floatformat:0 }}</b>{% endif %}
+                            </div>
+                            <div class="acts">
+                                <a class="wa-btn" href="https://wa.me/254759829235?text=Hello%20Gadget%20Soko%2C%20I%27m%20interested%20in%20{{ product.name|urlencode }}" target="_blank" rel="noopener" aria-label="Ask about {{ product.name }} on WhatsApp" title="Order on WhatsApp"><i class="bi bi-whatsapp"></i></a>
+                                <button type="button" class="gs-add" data-id="{{ product.id }}" data-url="{% url 'product_detail' product.id %}" aria-label="Add {{ product.name }} to cart" title="Add to cart"><i class="bi bi-bag"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+                {% endfor %}
+                <p class="lo-empty" id="loEmpty" hidden>No offers in this category right now. Try another tab.</p>
+            </div>
         </div>
+      </div>
     </section>
     {% endif %}
     {% endwith %}
 
-    <!-- 7. OFFERS & DISCOUNTS -->
+    <!-- 9. OFFERS & DISCOUNTS -->
     {% if discounted_products %}
     <section class="tint" id="offers">
         <div class="sec-head">
@@ -730,7 +693,7 @@ html.gs-quiet [data-gs-drawer],html.gs-quiet .offcanvas-backdrop,html.gs-quiet .
     </section>
     {% endif %}
 
-    <!-- 8. CLEARANCE -->
+    <!-- 10. CLEARANCE -->
     {% if clearance_products %}
     <section class="tint warm" id="clearance">
         <div class="sec-head">
@@ -743,7 +706,7 @@ html.gs-quiet [data-gs-drawer],html.gs-quiet .offcanvas-backdrop,html.gs-quiet .
     </section>
     {% endif %}
 
-    <!-- 9. LATEST ARRIVALS -->
+    <!-- 11. LATEST ARRIVALS -->
     <section id="featured">
         <div class="sec-head">
             <div><h2>Latest arrivals</h2><p>Fresh additions to the Gadget Soko collection.</p></div>
@@ -762,7 +725,7 @@ html.gs-quiet [data-gs-drawer],html.gs-quiet .offcanvas-backdrop,html.gs-quiet .
         {% endif %}
     </section>
 
-    <!-- 10. PICKED FOR YOU -->
+    <!-- 12. PICKED FOR YOU -->
     {% if recommended_products %}
     <section id="for-you">
         <div class="sec-head">
@@ -775,7 +738,7 @@ html.gs-quiet [data-gs-drawer],html.gs-quiet .offcanvas-backdrop,html.gs-quiet .
     </section>
     {% endif %}
 
-    <!-- 11. BRANDS -->
+    <!-- 13. BRANDS -->
     {% if brands %}
     <section class="brands-box" id="brand-showcase">
         <h2>Shop your favourite brands</h2>
@@ -789,8 +752,7 @@ html.gs-quiet [data-gs-drawer],html.gs-quiet .offcanvas-backdrop,html.gs-quiet .
     </section>
     {% endif %}
 
-
-    <!-- 13. FEATURES -->
+    <!-- 14. FEATURES -->
     <section class="features" aria-label="Shopping information">
         <div><i class="bi bi-truck"></i><p><strong>Delivery across Kenya</strong><span>All 47 counties</span></p></div>
         <div><i class="bi bi-phone"></i><p><strong>Convenient payments</strong><span>M-Pesa and bank transfer</span></p></div>
@@ -798,7 +760,7 @@ html.gs-quiet [data-gs-drawer],html.gs-quiet .offcanvas-backdrop,html.gs-quiet .
         <div><i class="bi bi-whatsapp"></i><p><strong>Talk to our team</strong><span>Call or WhatsApp us</span></p></div>
     </section>
 
-    <!-- 14. PROMOS -->
+    <!-- 15. PROMOS -->
     <section class="promo-row">
         <div class="promo-a">
             <div>
@@ -817,7 +779,20 @@ html.gs-quiet [data-gs-drawer],html.gs-quiet .offcanvas-backdrop,html.gs-quiet .
         </div>
     </section>
 
-   
+    <!-- 16. FAQ (matches the FAQ structured data in the page head) -->
+    <section id="FAQ" aria-label="Frequently asked questions">
+        <h2>Frequently asked questions</h2>
+        <div class="faq-grid">
+            <div class="faq-card">
+                <h4><i class="bi bi-truck"></i>Do you deliver across Kenya?</h4>
+                <p>Yes, we deliver country-wide across all 47 counties in Kenya.</p>
+            </div>
+            <div class="faq-card">
+                <h4><i class="bi bi-wallet2"></i>What are your payment methods?</h4>
+                <p>We accept M-Pesa, Bank Transfers, and Payment on Delivery (POD) within Nairobi.</p>
+            </div>
+        </div>
+    </section>
 
 </div>
 
@@ -826,7 +801,7 @@ html.gs-quiet [data-gs-drawer],html.gs-quiet .offcanvas-backdrop,html.gs-quiet .
 <!-- CHATBOT -->
 <div id="ai-chat-launcher" onclick="toggleChat()" role="button" tabindex="0" aria-label="Chat with SokoBot"><i class="bi bi-headset"></i></div>
 <div id="chat-window">
-    <div class="chat-head"><span>SokoBot AI</span><i class="bi bi-x-lg fa-times" onclick="toggleChat()" role="button" aria-label="Close chat"></i></div>
+    <div class="chat-head"><span>SokoBot AI</span><i class="bi bi-x-lg" onclick="toggleChat()" role="button" aria-label="Close chat"></i></div>
     <div id="chatBody"><div class="msg bot">Welcome to Gadget Soko! How can I help?</div></div>
     <div class="chat-foot">
         <input type="text" id="chatInput" placeholder="Type here..." aria-label="Message">
@@ -837,7 +812,7 @@ html.gs-quiet [data-gs-drawer],html.gs-quiet .offcanvas-backdrop,html.gs-quiet .
 
 {% block extra_js %}
 <script>
-// ───────── CART ENGINE: add to cart + fly-to-cart animation ─────────
+// ===== CART ENGINE: add to cart + fly-to-cart animation =====
 // It copies the way your working "Latest arrivals" buttons add to cart.
 // Only fill this in if auto-detection ever fails ("{id}" becomes the product id).
 window.GS_ADD_TO_CART_URL = "";   // e.g. "/cart/add/{id}/"
@@ -845,6 +820,7 @@ window.GS_ADD_TO_CART_URL = "";   // e.g. "/cart/add/{id}/"
 (function () {
     const CSRF = "{{ csrf_token }}";
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const CARD_SEL = ".tv-card,.lo-card,.lo-feature";
 
     function csrf() {
         const m = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
@@ -861,7 +837,7 @@ window.GS_ADD_TO_CART_URL = "";   // e.g. "/cart/add/{id}/"
     }
     function formBody(id) { const fd = new FormData(); fd.append("product_id", id); fd.append("quantity", "1"); return fd; }
 
-    // ---- find out how the existing (working) .tv-add buttons talk to the server ----
+    // find out how the existing (working) .tv-add buttons talk to the server
     let adder = null, searched = false;
     function detect() {
         if (searched) return adder;
@@ -936,13 +912,13 @@ window.GS_ADD_TO_CART_URL = "";   // e.g. "/cart/add/{id}/"
             const count = data.cart_count != null ? data.cart_count : (data.count != null ? data.count : data.cart_total_items);
             if (count != null) badges().forEach(function (el) { el.textContent = count; });
             else if (!data.handled) badges().forEach(function (el) { const n = parseInt(el.textContent, 10); if (!isNaN(n)) el.textContent = n + 1; });
-            // NOTE: no "cart:updated" event here on purpose, so the shopping-bag drawer does not pop open.
+            // No "cart:updated" event on purpose, so the shopping-bag drawer does not pop open.
             document.dispatchEvent(new CustomEvent("gs:cart-added", { detail: data }));
             return data;
         });
     };
 
-    // ---- toast ----
+    // toast
     let toastTimer;
     function toast(msg, ok) {
         let t = document.getElementById("gs-toast");
@@ -962,7 +938,7 @@ window.GS_ADD_TO_CART_URL = "";   // e.g. "/cart/add/{id}/"
     }
     window.gsToast = toast;
 
-    // ---- fly the product image into the cart ----
+    // fly the product image into the cart
     function inView(r) { return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; }
     function cartTarget() {
         const sels = ["[data-cart-icon]", "#cart-icon", ".cart-icon", "#cart-count", ".cart-count", "[data-cart-count]", "a[href*='cart']"];
@@ -982,7 +958,7 @@ window.GS_ADD_TO_CART_URL = "";   // e.g. "/cart/add/{id}/"
                    { duration: 600, easing: "ease-out" });
     }
     window.gsFly = function (btn) {
-        const card = btn.closest(".tr-card,.lo-card,.lo-feature,.tv-card");
+        const card = btn.closest(CARD_SEL);
         const img = card && card.querySelector("img");
         const target = cartTarget();
         let end;
@@ -1016,7 +992,7 @@ window.GS_ADD_TO_CART_URL = "";   // e.g. "/cart/add/{id}/"
         })(t0);
     };
 
-    // ---- keep the Shopping Bag drawer closed after adding ----
+    // keep the Shopping Bag drawer closed after adding
     let drawer = null, quietObs = null, quietTimer = null;
     function drawerNodes() {
         if (drawer && drawer.length && document.contains(drawer[0])) return drawer;
@@ -1060,18 +1036,18 @@ window.GS_ADD_TO_CART_URL = "";   // e.g. "/cart/add/{id}/"
         }, ms);
     }
 
-    // ---- clicks (capture phase so it works with every card) ----
+    // clicks (capture phase so it works with every card)
     document.addEventListener("click", function (e) {
         const old = e.target.closest(".tv-add");
-        if (old && !old.disabled) { quiet(4000); window.gsFly(old); return; }      // Latest arrivals etc.: animation only
+        if (old && !old.disabled) { quiet(4000); window.gsFly(old); return; }   // partial cards: animation only
 
-        const btn = e.target.closest(".gs-add");                        // Trending + Latest offers
+        const btn = e.target.closest(".gs-add");                                 // Trending + Latest offers
         if (!btn) return;
         e.preventDefault();
         if (btn.disabled || btn.classList.contains("loading")) return;
         quiet(4000);
         const icon = btn.querySelector("i");
-        const card = btn.closest(".tr-card,.lo-card,.lo-feature");
+        const card = btn.closest(CARD_SEL);
         const im = card && card.querySelector("img");
         const name = (im && im.alt) || "Item";
 
@@ -1139,25 +1115,39 @@ window.GS_ADD_TO_CART_URL = "";   // e.g. "/cart/add/{id}/"
 
     // latest offers: category tabs
     const tabs = document.querySelectorAll(".lo-tabs button");
+    const empty = document.getElementById("loEmpty");
     tabs.forEach(function (t) {
         t.addEventListener("click", function () {
             tabs.forEach(function (x) { x.classList.toggle("on", x === t); });
             const re = t.dataset.f ? new RegExp(t.dataset.f) : null;
+            let shown = 0;
             document.querySelectorAll(".lo-card").forEach(function (c) {
-                c.hidden = !!(re && !re.test(c.dataset.cat || ""));
+                const hide = !!(re && !re.test(c.dataset.cat || ""));
+                c.hidden = hide;
+                if (!hide) shown++;
             });
+            if (empty) empty.hidden = shown > 0;
         });
     });
+
+    // trending: arrow buttons
+    const track = document.getElementById("trTrack");
+    const prev = document.getElementById("trPrev"), next = document.getElementById("trNext");
+    if (track && prev && next) {
+        const step = function () { return Math.max(track.clientWidth * 0.8, 200); };
+        prev.addEventListener("click", function () { track.scrollBy({ left: -step(), behavior: "smooth" }); });
+        next.addEventListener("click", function () { track.scrollBy({ left: step(), behavior: "smooth" }); });
+    }
 })();
 
-// ───────── CATEGORY IMAGE PLACEHOLDER ─────────
+// ===== CATEGORY IMAGE PLACEHOLDER =====
 document.querySelectorAll('.cat-item img').forEach(function (img) {
     function showPlaceholder() { img.closest('.cat-item').classList.add('no-image'); }
     img.addEventListener('error', showPlaceholder);
     if (img.complete && img.naturalWidth === 0) { showPlaceholder(); }
 });
 
-// ───────── CHATBOT ─────────
+// ===== CHATBOT =====
 (function () {
     const chatWindow = document.getElementById("chat-window");
     const chatInput  = document.getElementById("chatInput");
@@ -1205,7 +1195,7 @@ document.querySelectorAll('.cat-item img').forEach(function (img) {
     }
 })();
 
-// ───────── BRAND STRIP: drag to scroll ─────────
+// ===== BRAND STRIP: drag to scroll =====
 (function () {
     const track = document.getElementById("brandTrack");
     if (!track) return;

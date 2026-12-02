@@ -3,8 +3,6 @@ import re
 from decimal import Decimal, InvalidOperation
 from urllib.parse import urlparse
 
-from django.db.models import Q
-
 from app.models import Product, Brand, Category
 
 
@@ -30,7 +28,6 @@ class ProductValidator:
 
         title = (item.title or "").strip()
 
-        # 1. Product title
         if not title:
             errors.append("Product title is missing.")
         elif len(title) < self.MIN_TITLE_LENGTH:
@@ -38,7 +35,6 @@ class ProductValidator:
         elif len(title) > self.MAX_TITLE_LENGTH:
             errors.append("Product title exceeds 255 characters.")
 
-        # 2. Product price
         price = self._validate_price(item.price)
 
         if price is None:
@@ -46,7 +42,6 @@ class ProductValidator:
         elif price <= Decimal("0"):
             errors.append("Product price must be greater than zero.")
 
-        # 3. Currency
         currency = (item.currency or "").strip().upper()
 
         if not currency:
@@ -54,7 +49,6 @@ class ProductValidator:
         elif len(currency) > 10:
             errors.append("Currency value is invalid.")
 
-        # 4. Short description
         short_description = (item.short_description or "").strip()
 
         if not short_description:
@@ -62,7 +56,6 @@ class ProductValidator:
         elif len(short_description) > self.MAX_SHORT_DESCRIPTION:
             errors.append("Short description exceeds 300 characters.")
 
-        # 5. Detailed description
         detailed_description = (
             item.detailed_description or ""
         ).strip()
@@ -70,13 +63,11 @@ class ProductValidator:
         if not detailed_description:
             warnings.append("Detailed description is missing.")
 
-        # 6. Specifications
         specifications = item.specifications
 
         if not isinstance(specifications, (dict, list)):
             warnings.append("Specifications must be structured data.")
 
-        # 7. Image URLs
         image_urls = item.image_urls or []
 
         if not isinstance(image_urls, list):
@@ -101,7 +92,6 @@ class ProductValidator:
                 f"Only the first {self.MAX_IMAGES} images will be considered."
             )
 
-        # 8. Brand matching
         brand_name = (item.brand_name or "").strip()
         brand = self._match_brand(brand_name)
 
@@ -112,18 +102,19 @@ class ProductValidator:
         elif not brand_name:
             warnings.append("Brand was not detected.")
 
-        # 9. Category matching
+        # Unknown categories are allowed.
         category_name = (item.source_category or "").strip()
         category = self._match_category(category_name)
 
         if category_name and not category:
             warnings.append(
-                f"Category '{category_name}' needs manual matching."
+                f"Category '{category_name}' will use Uncategorized."
             )
         elif not category_name:
-            warnings.append("Category was not detected.")
+            warnings.append(
+                "No source category detected. Uncategorized will be used."
+            )
 
-        # 10. Duplicate detection
         duplicate = self._find_duplicate(
             title=title,
             external_id=item.external_id,
@@ -135,13 +126,13 @@ class ProductValidator:
                 f"Possible duplicate import item: {duplicate.title}"
             )
 
-        # Final result
         return {
             "is_valid": len(errors) == 0,
             "errors": errors,
             "warnings": warnings,
             "matched_brand": brand,
             "matched_category": category,
+            "source_category_name": category_name,
             "valid_image_urls": valid_images,
             "duplicate_item": duplicate,
             "cleaned_data": {
@@ -218,20 +209,9 @@ class ProductValidator:
 
     @staticmethod
     def _find_duplicate(title, external_id, exclude_item=None):
-        """
-        Finds an existing product using exact title matching.
-        External IDs are checked against existing importer records
-        separately in the importer integration stage.
-        """
-
         if not title:
             return None
 
-        product = Product.objects.filter(
+        return Product.objects.filter(
             name__iexact=title
         ).first()
-
-        if product:
-            return product
-
-        return None

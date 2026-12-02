@@ -55,7 +55,7 @@ class JumiaLiveImageDownloadTests(TestCase):
                 name="TEMP TEST - " + extracted.title[:230],
                 price=extracted.price,
                 category=self.category,
-                stock=0,
+                stock=20,
             )
 
             downloader = ProductImageDownloader()

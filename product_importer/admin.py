@@ -355,10 +355,9 @@ class ImportItemAdmin(admin.ModelAdmin):
                 validation = validator.validate(item)
                 errors = list(validation["errors"])
 
-                if not validation.get("matched_category"):
-                    errors.append(
-                        "A matching store category is required."
-                    )
+                # A matching store category is NOT required.
+                # Unknown categories are handled during publishing
+                # by assigning the product to "Uncategorized".
 
                 if (item.currency or "").strip().upper() != "KES":
                     errors.append(
@@ -367,7 +366,9 @@ class ImportItemAdmin(admin.ModelAdmin):
 
                 if errors:
                     item.validation_errors = errors
-                    item.error_message = "Approval failed: " + "; ".join(errors)
+                    item.error_message = (
+                        "Approval failed: " + "; ".join(errors)
+                    )
                     item.save(update_fields=[
                         "validation_errors",
                         "error_message",
@@ -396,6 +397,7 @@ class ImportItemAdmin(admin.ModelAdmin):
 
             except Exception as exc:
                 failed += 1
+
                 self.message_user(
                     request,
                     f"Item #{item.pk} approval error: {exc}",
@@ -442,7 +444,7 @@ class ImportItemAdmin(admin.ModelAdmin):
                     else:
                         failed += 1
 
-                except (ProductPublishingError, Exception) as exc:
+                except Exception as exc:
                     failed += 1
 
                     self.message_user(

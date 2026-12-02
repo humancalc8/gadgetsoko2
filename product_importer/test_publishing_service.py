@@ -157,7 +157,7 @@ class ProductPublishingServiceTests(TestCase):
             slug="test-publishing-product",
             price=Decimal("1000.00"),
             category=self.category,
-            stock=0,
+            stock=20,
         )
 
         service = self.make_service()

@@ -1,45 +1,87 @@
+
 {% load static %}
+
 <div class="tv-card">
-    <a href="{% url 'product_detail' product.id %}" class="card-link" aria-label="{{ product.name }}"></a>
+    <a href="{% url 'product_detail' product.id %}"
+       class="card-link"
+       aria-label="View {{ product.name }}"></a>
 
     <div class="tv-img">
-        {% with img=product.images.first %}
-            <img src="{% if img %}{{ img.image.url }}{% elif product.image %}{{ product.image.url }}{% else %}{% static 'images/default.png' %}{% endif %}"
-                 alt="{{ product.name }}" loading="lazy">
-        {% endwith %}
+        {% if product.image %}
+            <img
+                src="{{ product.image.url }}"
+                alt="{{ product.name }}"
+                loading="lazy"
+                decoding="async"
+            >
+        {% elif product.images.first %}
+            <img
+                src="{{ product.images.first.image.url }}"
+                alt="{{ product.name }}"
+                loading="lazy"
+                decoding="async"
+            >
+        {% else %}
+            <img
+                src="{% static 'images/default.png' %}"
+                alt="{{ product.name }}"
+                loading="lazy"
+                decoding="async"
+            >
+        {% endif %}
 
         <div class="tv-badges">
             {% if product.discount > 0 and product.is_discount_active %}
-                <span class="discount-tag">-{{ product.discount|floatformat:0 }}%</span>
-                {% if product.discount_expiry %}
-                <span class="timer-badge" data-expiry="{{ product.discount_expiry|date:'c' }}">
-                    <i class="bi bi-clock"></i> <span class="cd-text"></span>
+                <span class="discount-tag">
+                    -{{ product.discount|floatformat:0 }}%
                 </span>
+
+                {% if product.discount_expiry %}
+                    <span
+                        class="timer-badge"
+                        data-expiry="{{ product.discount_expiry|date:'c' }}"
+                    >
+                        <i class="bi bi-clock"></i>
+                        <span class="cd-text"></span>
+                    </span>
                 {% endif %}
             {% endif %}
         </div>
 
         {% if product.is_out_of_stock %}
-            <div class="tv-oos"><span>OUT OF STOCK</span></div>
+            <div class="tv-oos">
+                <span>OUT OF STOCK</span>
+            </div>
         {% endif %}
     </div>
 
     <div class="tv-body">
-        {% if product.brand %}<div class="brand-text">{{ product.brand.name }}</div>{% endif %}
+        {% if product.brand %}
+            <div class="brand-text">{{ product.brand.name }}</div>
+        {% endif %}
+
         <h3 class="p-title">{{ product.name }}</h3>
 
         <div class="tv-price-row">
             <div class="price-box">
-                <span class="current-price">KES {{ product.final_price|floatformat:0 }}</span>
+                <span class="current-price">
+                    KES {{ product.final_price|floatformat:0 }}
+                </span>
+
                 {% if product.discount > 0 and product.is_discount_active %}
-                    <span class="old-price">KES {{ product.price|floatformat:0 }}</span>
+                    <span class="old-price">
+                        KES {{ product.price|floatformat:0 }}
+                    </span>
                 {% endif %}
             </div>
 
-            <button type="button" class="tv-add"
-                    onclick="addToCart({{ product.id }}, this)"
-                    aria-label="Add to cart"
-                    {% if product.is_out_of_stock %}disabled{% endif %}>
+            <button
+                type="button"
+                class="tv-add"
+                onclick="addToCart({{ product.id }}, this)"
+                aria-label="Add {{ product.name }} to cart"
+                {% if product.is_out_of_stock %}disabled{% endif %}
+            >
                 <i class="bi bi-bag-plus"></i>
             </button>
         </div>

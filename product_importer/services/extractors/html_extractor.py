@@ -1,4 +1,5 @@
 
+import json
 import re
 from decimal import Decimal, InvalidOperation
 from urllib.parse import urljoin, urlparse
@@ -12,7 +13,8 @@ class HTMLExtractor(BaseExtractor):
     """
     Fallback extractor for ordinary HTML product pages.
 
-    Uses common e-commerce selectors and semantic HTML attributes.
+    Extracts product information, primary/gallery images,
+    selectable colours and embedded product JSON.
     """
 
     name = "html"
@@ -55,6 +57,7 @@ class HTMLExtractor(BaseExtractor):
     ]
 
     IMAGE_SELECTORS = [
+        ".woocommerce-product-gallery__image img",
         ".woocommerce-product-gallery img",
         ".product-gallery img",
         ".product-images img",
@@ -91,7 +94,14 @@ class HTMLExtractor(BaseExtractor):
     def extract(self, html, page_url):
         soup = BeautifulSoup(html, "html.parser")
 
-        # Remove elements that commonly contain unrelated content.
+        # Preserve embedded JSON before removing script elements.
+        script_contents = [
+            script.string or script.get_text(" ", strip=True)
+            for script in soup.find_all("script")
+            if script.get_text(strip=True)
+        ]
+
+        # Remove elements unrelated to visible product content.
         for element in soup.select(
             "script, style, noscript, iframe, svg, nav, footer, header"
         ):
@@ -105,7 +115,7 @@ class HTMLExtractor(BaseExtractor):
                 [
                     ("property", "og:title"),
                     ("name", "twitter:title"),
-                ]
+                ],
             )
 
         if not title:
@@ -113,12 +123,12 @@ class HTMLExtractor(BaseExtractor):
 
         short_description = self._first_text(
             soup,
-            self.SHORT_DESCRIPTION_SELECTORS
+            self.SHORT_DESCRIPTION_SELECTORS,
         )
 
         description = self._first_text(
             soup,
-            self.DESCRIPTION_SELECTORS
+            self.DESCRIPTION_SELECTORS,
         )
 
         if not description:
@@ -127,7 +137,7 @@ class HTMLExtractor(BaseExtractor):
                 [
                     ("property", "og:description"),
                     ("name", "description"),
-                ]
+                ],
             )
 
         if not short_description and description:
@@ -136,17 +146,24 @@ class HTMLExtractor(BaseExtractor):
         price, currency = self._extract_price(soup)
 
         sku = self._first_text(soup, self.SKU_SELECTORS)
-
         brand = self._first_text(soup, self.BRAND_SELECTORS)
 
         category = self._first_text(
             soup,
-            self.CATEGORY_SELECTORS
+            self.CATEGORY_SELECTORS,
         )
 
         images = self._extract_images(soup, page_url)
 
         specifications = self._extract_specifications(soup)
+
+        colours = self._extract_colours(
+            soup,
+            script_contents,
+        )
+
+        if colours:
+            specifications["Color"] = ", ".join(colours)
 
         availability = self._extract_availability(soup)
 
@@ -167,6 +184,7 @@ class HTMLExtractor(BaseExtractor):
             raw_data={
                 "extractor": self.name,
                 "page_url": page_url,
+                "extracted_colours": colours,
             },
         )
 
@@ -194,7 +212,10 @@ class HTMLExtractor(BaseExtractor):
 
     def _meta_content(self, soup, selectors):
         for attribute, value in selectors:
-            element = soup.find("meta", attrs={attribute: value})
+            element = soup.find(
+                "meta",
+                attrs={attribute: value},
+            )
 
             if element and element.get("content"):
                 return self.clean_text(element["content"])
@@ -231,10 +252,9 @@ class HTMLExtractor(BaseExtractor):
 
             return price, currency
 
-        # Last resort: use structured price metadata.
         meta_price = soup.find(
             "meta",
-            attrs={"property": "product:price:amount"}
+            attrs={"property": "product:price:amount"},
         )
 
         if meta_price:
@@ -244,12 +264,13 @@ class HTMLExtractor(BaseExtractor):
 
             currency_meta = soup.find(
                 "meta",
-                attrs={"property": "product:price:currency"}
+                attrs={"property": "product:price:currency"},
             )
 
             currency = (
                 currency_meta.get("content", "")
-                if currency_meta else ""
+                if currency_meta
+                else ""
             )
 
             return price, currency
@@ -295,9 +316,94 @@ class HTMLExtractor(BaseExtractor):
         return ""
 
     def _extract_images(self, soup, page_url):
+        """
+        Extract product images in priority order.
+
+        The first returned image is intended to be the primary image.
+        Product gallery images take priority over generic page images.
+        """
+
         images = []
         seen = set()
 
+        def add_image(candidate, element=None):
+            if not candidate:
+                return
+
+            candidate = str(candidate).strip()
+
+            if not candidate:
+                return
+
+            if candidate.startswith("data:"):
+                return
+
+            image_url = urljoin(page_url, candidate)
+            parsed = urlparse(image_url)
+
+            if parsed.scheme not in ("http", "https"):
+                return
+
+            if image_url in seen:
+                return
+
+            if element and self._is_unwanted_image(
+                image_url,
+                element,
+            ):
+                return
+
+            seen.add(image_url)
+            images.append(image_url)
+
+        # Priority 1: actual product gallery.
+        priority_selectors = [
+            ".woocommerce-product-gallery__image img",
+            ".woocommerce-product-gallery img",
+            ".product-gallery .product-image img",
+            ".product-gallery img",
+            ".product__media img",
+            ".product-media img",
+        ]
+
+        for selector in priority_selectors:
+            for element in soup.select(selector):
+                candidates = [
+                    element.get("data-large_image"),
+                    element.get("data-zoom-image"),
+                    element.get("data-src"),
+                    element.get("data-lazy-src"),
+                    element.get("data-original"),
+                    element.get("src"),
+                ]
+
+                srcset = (
+                    element.get("data-srcset")
+                    or element.get("srcset")
+                )
+
+                if srcset:
+                    candidates.extend(
+                        self._best_srcset_candidate(srcset)
+                    )
+
+                for candidate in candidates:
+                    if candidate:
+                        add_image(candidate, element)
+                        break
+
+        # Priority 2: Open Graph main product image.
+        # Use as fallback if the page has no usable product gallery.
+        if not images:
+            meta_image = soup.find(
+                "meta",
+                attrs={"property": "og:image"},
+            )
+
+            if meta_image:
+                add_image(meta_image.get("content"))
+
+        # Priority 3: remaining product image selectors.
         for selector in self.IMAGE_SELECTORS:
             for element in soup.select(selector):
                 candidates = [
@@ -309,7 +415,10 @@ class HTMLExtractor(BaseExtractor):
                     element.get("src"),
                 ]
 
-                srcset = element.get("data-srcset") or element.get("srcset")
+                srcset = (
+                    element.get("data-srcset")
+                    or element.get("srcset")
+                )
 
                 if srcset:
                     candidates.extend(
@@ -317,29 +426,9 @@ class HTMLExtractor(BaseExtractor):
                     )
 
                 for candidate in candidates:
-                    if not candidate:
-                        continue
-
-                    image_url = urljoin(
-                        page_url,
-                        candidate.strip()
-                    )
-
-                    parsed = urlparse(image_url)
-
-                    if parsed.scheme not in ("http", "https"):
-                        continue
-
-                    if image_url in seen:
-                        continue
-
-                    if self._is_unwanted_image(image_url, element):
-                        continue
-
-                    seen.add(image_url)
-                    images.append(image_url)
-
-                    break
+                    if candidate:
+                        add_image(candidate, element)
+                        break
 
         return images[:20]
 
@@ -352,6 +441,7 @@ class HTMLExtractor(BaseExtractor):
             if parts:
                 candidates.append(parts[0])
 
+        # Normally the final candidate is the largest srcset image.
         return candidates[-1:] if candidates else []
 
     def _is_unwanted_image(self, image_url, element):
@@ -377,7 +467,10 @@ class HTMLExtractor(BaseExtractor):
         if any(term in combined for term in unwanted_terms):
             return True
 
-        if element.get("width") == "1" or element.get("height") == "1":
+        if (
+            element.get("width") == "1"
+            or element.get("height") == "1"
+        ):
             return True
 
         return False
@@ -395,7 +488,10 @@ class HTMLExtractor(BaseExtractor):
             "table"
         ):
             for row in table.select("tr"):
-                cells = row.find_all(["th", "td"], recursive=False)
+                cells = row.find_all(
+                    ["th", "td"],
+                    recursive=False,
+                )
 
                 if len(cells) < 2:
                     continue
@@ -479,3 +575,197 @@ class HTMLExtractor(BaseExtractor):
             or element.get("content")
             or element.get_text(" ", strip=True)
         )
+
+    def _extract_colours(self, soup, script_contents=None):
+        """
+        Extract selectable colours from dropdowns, radio buttons,
+        colour swatches and embedded JSON.
+        """
+
+        colours = []
+        seen = set()
+
+        ignored = {
+            "color",
+            "colour",
+            "select color",
+            "select colour",
+            "choose color",
+            "choose colour",
+            "default",
+            "none",
+            "n/a",
+        }
+
+        def add_colour(value):
+            if not value:
+                return
+
+            if isinstance(value, (list, tuple, set)):
+                for item in value:
+                    add_colour(item)
+                return
+
+            if isinstance(value, dict):
+                for key in (
+                    "label",
+                    "name",
+                    "value",
+                    "title",
+                ):
+                    if value.get(key):
+                        add_colour(value[key])
+                        return
+                return
+
+            value = self.clean_text(str(value))
+
+            if not value:
+                return
+
+            if value.lower() in ignored:
+                return
+
+            if len(value) > 60:
+                return
+
+            if value.lower() not in seen:
+                seen.add(value.lower())
+                colours.append(value)
+
+        # Select dropdowns.
+        for element in soup.select("select"):
+            identifier = " ".join([
+                element.get("name", ""),
+                element.get("id", ""),
+                " ".join(element.get("class", [])),
+            ]).lower()
+
+            if not re.search(r"colou?r", identifier):
+                continue
+
+            for option in element.select("option"):
+                if option.get("disabled"):
+                    continue
+
+                add_colour(
+                    option.get("data-value")
+                    or option.get("value")
+                    or option.get_text(" ", strip=True)
+                )
+
+        # Radio buttons and checkboxes.
+        for element in soup.select(
+            "input[type='radio'], input[type='checkbox']"
+        ):
+            identifier = " ".join([
+                element.get("name", ""),
+                element.get("id", ""),
+                element.get("value", ""),
+                " ".join(element.get("class", [])),
+            ]).lower()
+
+            if not re.search(r"colou?r", identifier):
+                continue
+
+            value = (
+                element.get("value")
+                or element.get("data-value")
+                or element.get("aria-label")
+            )
+
+            if not value and element.get("id"):
+                label = soup.find(
+                    "label",
+                    attrs={"for": element.get("id")},
+                )
+
+                if label:
+                    value = label.get_text(" ", strip=True)
+
+            add_colour(value)
+
+        # Common swatch controls.
+        for element in soup.select(
+            "[data-color], [data-colour], "
+            ".swatch, .color-swatch, .colour-swatch, "
+            ".variable-item"
+        ):
+            identifier = " ".join([
+                element.get("name", ""),
+                element.get("id", ""),
+                " ".join(element.get("class", [])),
+                element.get("data-attribute_name", ""),
+                element.get("data-attribute", ""),
+                element.get("aria-label", ""),
+            ]).lower()
+
+            data_colour = (
+                element.get("data-color")
+                or element.get("data-colour")
+            )
+
+            if data_colour:
+                add_colour(data_colour)
+                continue
+
+            if re.search(r"colou?r", identifier):
+                add_colour(
+                    element.get("data-value")
+                    or element.get("aria-label")
+                    or element.get("title")
+                    or element.get_text(" ", strip=True)
+                )
+
+        # Recursively inspect embedded JSON.
+        def inspect_json(data):
+            if isinstance(data, dict):
+                for key, value in data.items():
+                    normalized_key = re.sub(
+                        r"[^a-z]",
+                        "",
+                        str(key).lower(),
+                    )
+
+                    if normalized_key in ("color", "colour"):
+                        add_colour(value)
+
+                    elif normalized_key in (
+                        "option",
+                        "options",
+                    ):
+                        options = (
+                            value
+                            if isinstance(value, list)
+                            else [value]
+                        )
+
+                        for option in options:
+                            if not isinstance(option, dict):
+                                continue
+
+                            option_name = str(
+                                option.get("name", "")
+                            ).lower()
+
+                            if re.search(r"colou?r", option_name):
+                                add_colour(
+                                    option.get("values")
+                                    or option.get("value")
+                                    or option.get("options")
+                                )
+
+                    inspect_json(value)
+
+            elif isinstance(data, list):
+                for item in data:
+                    inspect_json(item)
+
+        for script in script_contents or []:
+            try:
+                parsed = json.loads(script)
+                inspect_json(parsed)
+            except (ValueError, TypeError):
+                continue
+
+        return colours[:30]

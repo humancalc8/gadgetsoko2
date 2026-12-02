@@ -5,7 +5,7 @@ from decimal import Decimal, InvalidOperation
 from django.core.files.storage import default_storage
 from django.db import transaction
 from django.utils.text import slugify
-
+from app.models import Product, Category
 from app.models import Product
 from product_importer.models import ImportItem, ImportJob
 
@@ -160,10 +160,9 @@ class ProductPublishingService:
         brand = validation.get("matched_brand")
 
         if not category:
-            raise ProductPublishingError(
-                "No matching store category exists. "
-                "Create or match the category before publishing."
-            )
+            category, _ = Category.objects.get_or_create(
+                name="Uncategorized"
+    )
 
         price = self._get_valid_price(item)
 
@@ -217,6 +216,17 @@ class ProductPublishingService:
         if not isinstance(specifications, (dict, list)):
             specifications = {
                 "details": str(specifications)
+    }
+
+        if isinstance(specifications, dict):
+            specifications = dict(specifications)
+            specifications["Imported Source Category"] = (
+                validation.get("source_category_name") or "Not provided"
+    )
+
+        if not isinstance(specifications, (dict, list)):
+            specifications = {
+                "details": str(specifications)
             }
 
         specifications_text = json.dumps(
@@ -240,7 +250,7 @@ class ProductPublishingService:
                     price=price,
                     category=category,
                     brand=brand,
-                    stock=0,
+                    stock=20,
                     short_description=short_description,
                     detailed_description=(
                         item.detailed_description or ""
