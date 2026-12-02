@@ -1,13 +1,11 @@
 {% load static %}
 {% with imgs=product.images.all %}
-<div class="tv-card">
-    <a href="{% url 'product_detail' product.id %}"
-       class="card-link"
-       aria-label="View {{ product.name }}"></a>
+<article class="tv-card">
+    <a href="{% url 'product_detail' product.id %}" class="card-link" aria-label="View {{ product.name }}"></a>
 
     <div class="tv-img" data-gallery>
 
-        {# SLIDE 1: main image (loads immediately) #}
+        {# Main image #}
         {% if product.image %}
             <img class="tv-slide is-active" src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy" decoding="async">
         {% elif imgs %}
@@ -16,7 +14,7 @@
             <img class="tv-slide is-active" src="{% static 'images/default.png' %}" alt="{{ product.name }}" loading="lazy" decoding="async">
         {% endif %}
 
-        {# EXTRA SLIDES: other images of the same product. Loaded only on first hover/touch via data-src #}
+        {# Extra gallery images, loaded on first hover or swipe #}
         {% for img in imgs|slice:":6" %}
             {% if img.image %}
                 {% if product.image %}
@@ -50,18 +48,16 @@
     </div>
 
     <div class="tv-body">
-        {% if product.brand %}
-            <div class="brand-text">{{ product.brand.name }}</div>
-        {% endif %}
+        {% if product.brand %}<div class="brand-text">{{ product.brand.name }}</div>{% endif %}
 
         <h3 class="p-title">{{ product.name }}</h3>
 
         <div class="tv-price-row">
             <div class="price-box">
-                <span class="current-price">KES {{ product.final_price|floatformat:0 }}</span>
                 {% if product.discount > 0 and product.is_discount_active %}
-                    <span class="old-price">KES {{ product.price|floatformat:0 }}</span>
+                    <span class="old-price">KSh {{ product.price|floatformat:"0g" }}</span>
                 {% endif %}
+                <span class="current-price">KSh {{ product.final_price|floatformat:"0g" }}</span>
             </div>
 
             <button type="button"
@@ -73,5 +69,5 @@
             </button>
         </div>
     </div>
-</div>
+</article>
 {% endwith %}

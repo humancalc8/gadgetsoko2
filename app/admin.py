@@ -1,5 +1,10 @@
-from django.contrib import admin
+
+from django import forms
+from django.contrib import admin, messages
+from django.contrib.admin.helpers import ActionForm
+from django.db import transaction
 from django.utils.html import format_html
+
 from .models import (
     Category, Product, ProductImage, Order,
     OrderItem, CartItem, ProductView, Brand,
@@ -11,6 +16,7 @@ from .models import (
 # ─────────────────────────────────────────────────────────────────
 # BRAND
 # ─────────────────────────────────────────────────────────────────
+
 @admin.register(Brand)
 class BrandAdmin(admin.ModelAdmin):
     list_display = ('name', 'brand_logo_preview')
@@ -23,8 +29,13 @@ class BrandAdmin(admin.ModelAdmin):
                 obj.logo.url
             )
         return "—"
+
     brand_logo_preview.short_description = 'Logo'
 
+
+# ─────────────────────────────────────────────────────────────────
+# CATEGORY
+# ─────────────────────────────────────────────────────────────────
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
@@ -41,13 +52,8 @@ class CategoryAdmin(admin.ModelAdmin):
         'homepage_product_limit',
     )
 
-    list_filter = (
-        'show_on_homepage',
-    )
-
-    search_fields = (
-        'name',
-    )
+    list_filter = ('show_on_homepage',)
+    search_fields = ('name',)
 
     ordering = (
         'homepage_priority',
@@ -56,9 +62,7 @@ class CategoryAdmin(admin.ModelAdmin):
 
     fieldsets = (
         ('Category Information', {
-            'fields': (
-                'name',
-            )
+            'fields': ('name',)
         }),
         ('Homepage Section Settings', {
             'fields': (
@@ -73,9 +77,12 @@ class CategoryAdmin(admin.ModelAdmin):
             )
         }),
     )
+
+
 # ─────────────────────────────────────────────────────────────────
-# PRODUCT
+# PRODUCT IMAGE INLINE
 # ─────────────────────────────────────────────────────────────────
+
 class ProductImageInline(admin.TabularInline):
     model = ProductImage
     extra = 3
@@ -89,46 +96,149 @@ class ProductImageInline(admin.TabularInline):
                 obj.image.url
             )
         return "—"
+
     image_preview.short_description = 'Preview'
 
 
+# ─────────────────────────────────────────────────────────────────
+# BULK PRODUCT CATEGORY FORM
+# ─────────────────────────────────────────────────────────────────
+
+class ProductCategoryActionForm(ActionForm):
+    category = forms.ModelChoiceField(
+        queryset=Category.objects.all(),
+        required=False,
+        label="Assign category",
+        empty_label="Choose a category..."
+    )
+
+
+# ─────────────────────────────────────────────────────────────────
+# PRODUCT ADMIN
+# ─────────────────────────────────────────────────────────────────
+
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
+
     list_display = (
-        'product_image_preview', 'name', 'brand', 'category',
-        'price', 'discount', 'discounted_price_display',
-        'stock', 'discount_start_time'
+        'product_image_preview',
+        'name',
+        'brand',
+        'category',
+        'price',
+        'discount',
+        'discounted_price_display',
+        'stock',
+        'discount_start_time'
     )
+
     list_filter = ('category', 'brand')
     search_fields = ('name',)
-    list_editable = ('price', 'discount', 'stock', 'discount_start_time')
+
+    list_editable = (
+        'price',
+        'discount',
+        'stock',
+        'discount_start_time'
+    )
+
     inlines = [ProductImageInline]
     readonly_fields = ('main_image_preview',)
 
+    # Enable the custom category dropdown in the bulk actions area.
+    action_form = ProductCategoryActionForm
+
+    # Register bulk actions.
+    actions = ['assign_category']
+
     fieldsets = (
         ('Basic Info', {
-            'fields': ('name', 'brand', 'category', 'slug', 'short_description', 'specifications')
+            'fields': (
+                'name',
+                'brand',
+                'category',
+                'slug',
+                'short_description',
+                'specifications'
+            )
         }),
         ('Pricing & Stock', {
-            'fields': ('price', 'discount', 'shipping_fees', 'stock')
+            'fields': (
+                'price',
+                'discount',
+                'shipping_fees',
+                'stock'
+            )
         }),
         ('Discount Schedule', {
-            'fields': ('discount_start_time', 'discount_duration_hours')
+            'fields': (
+                'discount_start_time',
+                'discount_duration_hours'
+            )
         }),
         ('Main Image', {
-            'fields': ('image', 'main_image_preview')
+            'fields': (
+                'image',
+                'main_image_preview'
+            )
         }),
     )
 
+    # ─────────────────────────────────────────────────────────────
+    # BULK CATEGORY ASSIGNMENT
+    # ─────────────────────────────────────────────────────────────
+
+    @admin.action(description="Assign selected products to category")
+    def assign_category(self, request, queryset):
+
+        category_id = request.POST.get('category')
+
+        if not category_id:
+            self.message_user(
+                request,
+                "Please choose a category from the dropdown first.",
+                level=messages.ERROR
+            )
+            return
+
+        category = Category.objects.filter(
+            pk=category_id
+        ).first()
+
+        if category is None:
+            self.message_user(
+                request,
+                "The selected category does not exist.",
+                level=messages.ERROR
+            )
+            return
+
+        with transaction.atomic():
+            updated = queryset.update(category=category)
+
+        self.message_user(
+            request,
+            f"Successfully assigned {updated} product(s) "
+            f"to '{category.name}'.",
+            level=messages.SUCCESS
+        )
+
+    # ─────────────────────────────────────────────────────────────
+    # PRODUCT IMAGE PREVIEW
+    # ─────────────────────────────────────────────────────────────
+
     def product_image_preview(self, obj):
-        # Show first available image — main image or first gallery image
+
         img_url = None
+
         if obj.image:
             img_url = obj.image.url
         else:
             first = obj.images.first()
-            if first:
+
+            if first and first.image:
                 img_url = first.image.url
+
         if img_url:
             return format_html(
                 '<img src="{}" width="55" height="55" '
@@ -136,33 +246,52 @@ class ProductAdmin(admin.ModelAdmin):
                 'border:1px solid #e2e8f0;">',
                 img_url
             )
+
         return "—"
+
     product_image_preview.short_description = '📷'
 
+    # ─────────────────────────────────────────────────────────────
+    # MAIN IMAGE PREVIEW
+    # ─────────────────────────────────────────────────────────────
+
     def main_image_preview(self, obj):
+
         if obj.image:
             return format_html(
                 '<img src="{}" width="120" height="120" '
                 'style="object-fit:cover;border-radius:8px;">',
                 obj.image.url
             )
+
         return "No image uploaded"
+
     main_image_preview.short_description = 'Current Image'
 
+    # ─────────────────────────────────────────────────────────────
+    # DISCOUNTED PRICE
+    # ─────────────────────────────────────────────────────────────
+
     def discounted_price_display(self, obj):
+
         dp = obj.discounted_price
+
         if dp < obj.price:
             return format_html(
-                '<span style="color:#16a34a;font-weight:bold;">KSh {}</span>',
+                '<span style="color:#16a34a;font-weight:bold;">'
+                'KSh {}</span>',
                 f"{dp:,.2f}"
             )
+
         return f"KSh {dp:,.2f}"
+
     discounted_price_display.short_description = 'Sale Price'
 
 
 # ─────────────────────────────────────────────────────────────────
 # ORDERS
 # ─────────────────────────────────────────────────────────────────
+
 class OrderItemInline(admin.TabularInline):
     model = OrderItem
     extra = 0
@@ -170,63 +299,141 @@ class OrderItemInline(admin.TabularInline):
 
     def line_total(self, obj):
         return f"KSh {obj.price * obj.quantity:,.2f}"
+
     line_total.short_description = 'Line Total'
 
 
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
-    list_display = ('id', 'name', 'phone', 'region', 'status', 'payment_status', 'total_display', 'created_at')
-    list_filter = ('status', 'payment_status', 'region', 'created_at')
-    search_fields = ('name', 'phone', 'email', 'mpesa_receipt')
-    readonly_fields = ('created_at', 'checkout_request_id', 'mpesa_receipt')
+
+    list_display = (
+        'id',
+        'name',
+        'phone',
+        'region',
+        'status',
+        'payment_status',
+        'total_display',
+        'created_at'
+    )
+
+    list_filter = (
+        'status',
+        'payment_status',
+        'region',
+        'created_at'
+    )
+
+    search_fields = (
+        'name',
+        'phone',
+        'email',
+        'mpesa_receipt'
+    )
+
+    readonly_fields = (
+        'created_at',
+        'checkout_request_id',
+        'mpesa_receipt'
+    )
+
     inlines = [OrderItemInline]
 
     def total_display(self, obj):
         return f"KSh {obj.total:,.2f}"
+
     total_display.short_description = 'Total'
 
 
 @admin.register(OrderItem)
 class OrderItemAdmin(admin.ModelAdmin):
-    list_display = ('order', 'product', 'quantity', 'price', 'line_total')
+
+    list_display = (
+        'order',
+        'product',
+        'quantity',
+        'price',
+        'line_total'
+    )
+
     list_filter = ('order__status',)
     search_fields = ('product__name',)
 
     def line_total(self, obj):
         return f"KSh {obj.price * obj.quantity:,.2f}"
+
     line_total.short_description = 'Total'
 
 
 # ─────────────────────────────────────────────────────────────────
 # CART
 # ─────────────────────────────────────────────────────────────────
+
 @admin.register(CartItem)
 class CartItemAdmin(admin.ModelAdmin):
-    list_display = ('user', 'product', 'quantity', 'added_at')
-    search_fields = ('user__username', 'product__name')
+
+    list_display = (
+        'user',
+        'product',
+        'quantity',
+        'added_at'
+    )
+
+    search_fields = (
+        'user__username',
+        'product__name'
+    )
 
 
 # ─────────────────────────────────────────────────────────────────
 # USER PROFILE
 # ─────────────────────────────────────────────────────────────────
+
 @admin.register(UserProfile)
 class UserProfileAdmin(admin.ModelAdmin):
-    list_display = ('avatar_preview', 'user', 'user_email', 'phone', 'region', 'nairobi_area')
-    search_fields = ('user__username', 'user__email', 'phone')
+
+    list_display = (
+        'avatar_preview',
+        'user',
+        'user_email',
+        'phone',
+        'region',
+        'nairobi_area'
+    )
+
+    search_fields = (
+        'user__username',
+        'user__email',
+        'phone'
+    )
+
     list_filter = ('region',)
     readonly_fields = ('avatar_preview_large',)
 
     fieldsets = (
         ('Account', {
-            'fields': ('user', 'avatar', 'avatar_preview_large', 'phone')
+            'fields': (
+                'user',
+                'avatar',
+                'avatar_preview_large',
+                'phone'
+            )
         }),
         ('Delivery Address', {
-            'fields': ('region', 'nairobi_area', 'upcountry_county', 'upcountry_town', 'address_notes')
+            'fields': (
+                'region',
+                'nairobi_area',
+                'upcountry_county',
+                'upcountry_town',
+                'address_notes'
+            )
         }),
     )
 
     def avatar_preview(self, obj):
+
         url = obj.get_avatar_url()
+
         if url:
             return format_html(
                 '<img src="{}" width="40" height="40" '
@@ -234,8 +441,12 @@ class UserProfileAdmin(admin.ModelAdmin):
                 'border:2px solid #f4330c;">',
                 url
             )
-        # Fallback: initial circle
-        initial = (obj.user.username[0] if obj.user.username else "?").upper()
+
+        initial = (
+            obj.user.username[0]
+            if obj.user.username else "?"
+        ).upper()
+
         return format_html(
             '<div style="width:40px;height:40px;border-radius:50%;'
             'background:linear-gradient(135deg,#f4330c,#ff8c00);'
@@ -243,10 +454,13 @@ class UserProfileAdmin(admin.ModelAdmin):
             'color:#fff;font-weight:900;font-size:16px;">{}</div>',
             initial
         )
+
     avatar_preview.short_description = '👤'
 
     def avatar_preview_large(self, obj):
+
         url = obj.get_avatar_url()
+
         if url:
             return format_html(
                 '<img src="{}" width="100" height="100" '
@@ -254,54 +468,103 @@ class UserProfileAdmin(admin.ModelAdmin):
                 'border:3px solid #f4330c;">',
                 url
             )
+
         return "No avatar uploaded"
+
     avatar_preview_large.short_description = 'Current Avatar'
 
     def user_email(self, obj):
         return obj.user.email
+
     user_email.short_description = 'Email'
 
 
 # ─────────────────────────────────────────────────────────────────
 # ANALYTICS
 # ─────────────────────────────────────────────────────────────────
+
 @admin.register(ProductView)
 class ProductViewAdmin(admin.ModelAdmin):
-    list_display = ('user_email', 'product', 'viewed_at')
-    list_filter = ('viewed_at', 'product')
-    search_fields = ('user__email', 'product__name')
+
+    list_display = (
+        'user_email',
+        'product',
+        'viewed_at'
+    )
+
+    list_filter = (
+        'viewed_at',
+        'product'
+    )
+
+    search_fields = (
+        'user__email',
+        'product__name'
+    )
 
     def user_email(self, obj):
         return obj.user.email
+
     user_email.short_description = 'Customer Email'
 
 
 @admin.register(UserActivity)
 class UserActivityAdmin(admin.ModelAdmin):
-    list_display = ('user', 'action', 'product', 'timestamp')
-    list_filter = ('action', 'timestamp')
+
+    list_display = (
+        'user',
+        'action',
+        'product',
+        'timestamp'
+    )
+
+    list_filter = (
+        'action',
+        'timestamp'
+    )
+
     search_fields = ('user__username',)
 
 
 # ─────────────────────────────────────────────────────────────────
 # OTP MODELS
 # ─────────────────────────────────────────────────────────────────
+
 @admin.register(EmailOTP)
 class EmailOTPAdmin(admin.ModelAdmin):
-    list_display = ('email', 'otp', 'created_at')
+
+    list_display = (
+        'email',
+        'otp',
+        'created_at'
+    )
+
     search_fields = ('email',)
 
 
 @admin.register(SignupOTP)
 class SignupOTPAdmin(admin.ModelAdmin):
-    list_display = ('email', 'username', 'otp', 'created_at')
-    search_fields = ('email', 'username')
+
+    list_display = (
+        'email',
+        'username',
+        'otp',
+        'created_at'
+    )
+
+    search_fields = (
+        'email',
+        'username'
+    )
 
 
 # ─────────────────────────────────────────────────────────────────
-# SITE SETTINGS (singleton — no add permission if one exists)
+# SITE SETTINGS
+# Singleton — no add permission if one exists.
 # ─────────────────────────────────────────────────────────────────
+
 @admin.register(SiteSettings)
 class SiteSettingsAdmin(admin.ModelAdmin):
+
     def has_add_permission(self, request):
         return not SiteSettings.objects.exists()
