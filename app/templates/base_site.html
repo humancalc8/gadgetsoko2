@@ -1,4 +1,3 @@
-
 {% load static %}
 <!doctype html>
 <html lang="en">
@@ -79,17 +78,18 @@
         html {
             scroll-behavior:smooth;
             scroll-padding-top:140px;
+            /* stop the browser's own pull-to-refresh / bounce so ours can run */
+            overscroll-behavior-y:contain;
         }
 
         body {
             margin:0;
             min-height:100vh;
-            display:flex;
-            flex-direction:column;
             background:var(--bg-light);
             color:var(--text-main);
             font:400 14px/1.55 var(--font-body);
             overflow-x:hidden;
+            overscroll-behavior-y:contain;
             -webkit-font-smoothing:antialiased;
         }
 
@@ -150,6 +150,76 @@
             display:none!important;
             visibility:hidden!important;
             pointer-events:none!important;
+        }
+
+        /* ============================================================
+           PULL TO REFRESH (elastic page + reaching paw)
+           ============================================================ */
+        .gs-page {
+            position:relative;
+            display:flex;
+            flex-direction:column;
+            min-height:100vh;
+            will-change:auto;
+        }
+
+        /* while pulling / settling the page is transformed via JS */
+        .gs-page.is-pulling { will-change:transform; }
+        .gs-page.is-settling {
+            transition:transform .55s cubic-bezier(.34,1.45,.64,1);
+        }
+
+        .ptr {
+            position:absolute;
+            left:0;
+            right:0;
+            bottom:100%;
+            height:170px;
+            z-index:1100;
+            display:flex;
+            align-items:flex-end;
+            justify-content:center;
+            overflow:visible;
+            pointer-events:none;
+            visibility:hidden;
+        }
+
+        .gs-page.is-pulling .ptr,
+        .gs-page.is-settling .ptr,
+        .gs-page.is-refreshing .ptr { visibility:visible; }
+
+        .ptr-arm {
+            --p:0;
+            position:relative;
+            width:92px;
+            transform-origin:50% 0;
+            transform:
+                translateY(calc(var(--p) * 38px))
+                rotate(calc((1 - var(--p)) * -8deg));
+            filter:drop-shadow(0 14px 12px rgba(120,60,70,.28));
+        }
+
+        .ptr-arm svg { display:block; width:100%; height:auto; overflow:visible; }
+
+        .gs-page.is-refreshing .ptr-arm {
+            animation:pawTap .7s ease-in-out infinite;
+        }
+
+        @keyframes pawTap {
+            0%,100% { transform:translateY(34px) rotate(-3deg); }
+            50%     { transform:translateY(20px) rotate(4deg); }
+        }
+
+        .ptr-label {
+            position:absolute;
+            left:50%;
+            bottom:6px;
+            transform:translateX(-50%);
+            color:var(--text-muted);
+            font:600 11px var(--font-body);
+            letter-spacing:.02em;
+            white-space:nowrap;
+            opacity:calc(var(--p,0));
         }
 
         /* Header */
@@ -819,7 +889,7 @@
             line-height:1;
         }
 
-        .cart-items-container { flex:1; overflow-y:auto; }
+        .cart-items-container { flex:1; overflow-y:auto; overscroll-behavior:contain; }
 
         .cart-item-row {
             display:flex;
@@ -1105,6 +1175,7 @@
             font-weight:500;
             cursor:pointer;
             animation:toastIn .2s ease;
+            transition:opacity .25s ease;
         }
 
         .gs-toast.toast-success { background:#16794a; }
@@ -1177,7 +1248,8 @@
 
         .cookie-actions { display:flex; gap:8px; margin-top:12px; }
 
-        .btn-accept,.btn-close {
+        /* renamed from .btn-close to avoid clashing with Bootstrap's .btn-close */
+        .btn-accept,.cookie-btn-dismiss {
             flex:1;
             padding:9px 13px;
             border-radius:6px;
@@ -1193,7 +1265,7 @@
 
         .btn-accept:hover { background:var(--primary-hover); }
 
-        .btn-close {
+        .cookie-btn-dismiss {
             border:1px solid rgba(255,255,255,.2);
             background:transparent;
             color:#d7deeb;
@@ -1355,7 +1427,6 @@
             color:var(--text-muted);
         }
 
-        /* Fixed: footer-logo is the image itself */
         .footer-logo {
             display:block;
             width:auto;
@@ -1600,188 +1671,312 @@ document.addEventListener('DOMContentLoaded',function(){
 </script>
 {% endif %}
 
-{% block announcement %}{% endblock %}
+<!-- PAGE WRAPPER: this is what stretches during pull-to-refresh.
+     Fixed-position UI (cart, sheets, bottom nav, toasts) lives OUTSIDE it
+     so a transform never breaks position:fixed. -->
+<div class="gs-page" id="gsPage">
 
-<!-- HEADER -->
-<header class="gs-header" id="gsHeader">
-    <nav class="gs-wrap gs-top" aria-label="Main">
+    <!-- PULL-TO-REFRESH PAW -->
+    <div class="ptr" id="ptr" aria-hidden="true">
+        <div class="ptr-arm" id="ptrArm">
+            <svg viewBox="0 0 92 150" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="pawBody" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0" stop-color="#f3a9b1"/>
+                        <stop offset=".5" stop-color="#ffc9cf"/>
+                        <stop offset="1" stop-color="#eb98a2"/>
+                    </linearGradient>
+                    <radialGradient id="pawToe" cx=".5" cy=".35" r=".7">
+                        <stop offset="0" stop-color="#ffd5d9"/>
+                        <stop offset="1" stop-color="#ee9fa9"/>
+                    </radialGradient>
+                </defs>
+                <!-- arm -->
+                <path d="M26 0 H66 V92 C66 102 74 106 74 116 H18 C18 106 26 102 26 92 Z" fill="url(#pawBody)"/>
+                <!-- paw pad -->
+                <ellipse cx="46" cy="118" rx="34" ry="22" fill="url(#pawBody)"/>
+                <!-- toes -->
+                <ellipse cx="21" cy="134" rx="13" ry="15" fill="url(#pawToe)"/>
+                <ellipse cx="46" cy="140" rx="14" ry="16" fill="url(#pawToe)"/>
+                <ellipse cx="71" cy="134" rx="13" ry="15" fill="url(#pawToe)"/>
+                <!-- soft highlight -->
+                <path d="M34 8 V88" stroke="#fff" stroke-opacity=".35" stroke-width="6" stroke-linecap="round" fill="none"/>
+            </svg>
+        </div>
+        <span class="ptr-label" id="ptrLabel">Pull to refresh</span>
+    </div>
 
-        <div class="gs-top-left">
-            <form action="{% url 'search' %}" method="GET" class="gs-search gs-desktop-search" role="search">
-                <input type="search" name="q" id="searchInput"
-                       placeholder="Search phones, laptops, audio and more"
-                       autocomplete="off" aria-label="Search products">
-                <span class="gs-search-kbd" aria-hidden="true">/</span>
+    {% block announcement %}{% endblock %}
+
+    <!-- HEADER -->
+    <header class="gs-header" id="gsHeader">
+        <nav class="gs-wrap gs-top" aria-label="Main">
+
+            <div class="gs-top-left">
+                <form action="{% url 'search' %}" method="GET" class="gs-search gs-desktop-search" role="search">
+                    <input type="search" name="q" id="searchInput"
+                           placeholder="Search phones, laptops, audio and more"
+                           autocomplete="off" aria-label="Search products">
+                    <span class="gs-search-kbd" aria-hidden="true">/</span>
+                    <button type="submit" class="gs-search-btn" aria-label="Search">
+                        <i class="bi bi-search"></i>
+                    </button>
+                    <div id="search-results" class="search-dropdown"></div>
+                </form>
+
+                <a href="tel:+254759829235" class="gs-mobile-call" aria-label="Call Gadget Soko">
+                    <i class="bi bi-telephone"></i>
+                </a>
+            </div>
+
+            <a class="gs-logo" href="{% url 'index' %}" aria-label="Gadget Soko home">
+                <img src="{% static 'images/FF.png' %}" alt="Gadget Soko">
+            </a>
+
+            <div class="gs-top-right">
+                <div class="gs-links">
+                    <a href="{% url 'index' %}"
+                       class="{% if request.resolver_match.url_name == 'index' %}active{% endif %}">
+                        Home
+                    </a>
+
+                    <a href="{% url 'products' %}"
+                       class="{% if request.resolver_match.url_name == 'products' %}active{% endif %}">
+                        Shop
+                    </a>
+
+                    <a href="{% url 'blog_list' %}"
+                       class="{% if request.resolver_match.url_name == 'blog_list' or request.resolver_match.url_name == 'blog_detail' %}active{% endif %}">
+                        Journal
+                    </a>
+
+                    <a href="{% url 'about' %}"
+                       class="{% if request.resolver_match.url_name == 'about' %}active{% endif %}">
+                        About
+                    </a>
+                </div>
+
+                {% if request.user.is_authenticated %}
+                    <div class="gs-dropdown-wrap gs-desktop-account">
+                        <button class="gs-icon-btn gs-dropdown-trigger" type="button" aria-label="Account menu">
+                            <span class="nav-avatar-initials">
+                                {{ request.user.username|default:"U"|slice:":1"|upper }}
+                            </span>
+                        </button>
+
+                        <div class="gs-dropdown gs-dropdown-right">
+                            <div class="gs-dropdown-head">
+                                <small>Signed in as</small>
+                                <strong>{{ request.user.username }}</strong>
+                            </div>
+
+                            <a href="{% url 'edit_profile' %}" class="gs-dropdown-item">
+                                <i class="bi bi-person"></i>My Profile
+                            </a>
+
+                            <a href="{% url 'my_orders' %}" class="gs-dropdown-item">
+                                <i class="bi bi-list-ul"></i>
+                                My Orders
+                                {% if active_order_count %}
+                                    <span class="gs-drop-badge">{{ active_order_count }}</span>
+                                {% endif %}
+                            </a>
+
+                            <a href="{% url 'check' %}" class="gs-dropdown-item">
+                                <i class="bi bi-credit-card"></i>Checkout
+                            </a>
+
+                            {% if request.user.is_staff %}
+                                <a href="{% url 'dashboard' %}" class="gs-dropdown-item admin">
+                                    <i class="bi bi-shield-lock"></i>Admin Dashboard
+                                </a>
+                            {% endif %}
+
+                            <a href="{% url 'logout' %}" class="gs-dropdown-item">
+                                <i class="bi bi-box-arrow-right"></i>Logout
+                            </a>
+                        </div>
+                    </div>
+                {% else %}
+                    <a href="{% url 'userlog' %}" class="gs-icon-btn gs-desktop-account" aria-label="Login or register">
+                        <i class="bi bi-person"></i>
+                    </a>
+                {% endif %}
+
+                <button class="gs-icon-btn" type="button" onclick="toggleCart()" aria-label="Open shopping cart">
+                    <i class="bi bi-bag"></i>
+                    <span id="cart-badge" class="cart-count">{{ cart_count|default:0 }}</span>
+                </button>
+            </div>
+        </nav>
+
+        <div class="gs-mobile-search-row">
+            <form action="{% url 'search' %}" method="GET" class="gs-search" role="search">
+                <input type="search" name="q" id="searchInputM"
+                       placeholder="Search products" autocomplete="off"
+                       aria-label="Search products">
                 <button type="submit" class="gs-search-btn" aria-label="Search">
                     <i class="bi bi-search"></i>
                 </button>
-                <div id="search-results" class="search-dropdown"></div>
+                <div id="search-results-m" class="search-dropdown"></div>
             </form>
-
-            <a href="tel:+254759829235" class="gs-mobile-call" aria-label="Call Gadget Soko">
-                <i class="bi bi-telephone"></i>
-            </a>
         </div>
 
-        <a class="gs-logo" href="{% url 'index' %}" aria-label="Gadget Soko home">
-            <img src="{% static 'images/FF.png' %}" alt="Gadget Soko">
-        </a>
+        {% block category_bar %}
+        <div class="gs-cats">
+            <div class="gs-wrap gs-cats-inner">
+                <div class="gs-cats-list" aria-label="Shop by category">
 
-        <div class="gs-top-right">
-            <div class="gs-links">
-                <a href="{% url 'index' %}"
-                   class="{% if request.resolver_match.url_name == 'index' %}active{% endif %}">
-                    Home
-                </a>
+                    <a class="gs-cat {% if request.resolver_match.url_name == 'products' %}active{% endif %}"
+                       href="{% url 'products' %}">
+                        <img class="gs-cat-photo"
+                             src="https://images.unsplash.com/photo-1498049794561-7780e7231661?w=120&h=120&fit=crop&crop=entropy&auto=format&q=85"
+                             alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+                        <span>All Gadgets</span>
+                    </a>
 
-                <a href="{% url 'products' %}"
-                   class="{% if request.resolver_match.url_name == 'products' %}active{% endif %}">
-                    Shop
-                </a>
+                    <a class="gs-cat" href="{% url 'search' %}?q=phones">
+                        <img class="gs-cat-photo" src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=120&h=120&fit=crop&crop=entropy&auto=format&q=85" alt="" loading="lazy">
+                        <span>Phones</span>
+                    </a>
 
-                <a href="{% url 'blog_list' %}"
-                   class="{% if request.resolver_match.url_name == 'blog_list' or request.resolver_match.url_name == 'blog_detail' %}active{% endif %}">
-                    Journal
-                </a>
+                    <a class="gs-cat" href="{% url 'search' %}?q=laptops">
+                        <img class="gs-cat-photo" src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=120&h=120&fit=crop&crop=entropy&auto=format&q=85" alt="" loading="lazy">
+                        <span>Laptops</span>
+                    </a>
 
-                <a href="{% url 'about' %}"
-                   class="{% if request.resolver_match.url_name == 'about' %}active{% endif %}">
-                    About
-                </a>
-            </div>
+                    <a class="gs-cat" href="{% url 'search' %}?q=audio">
+                        <img class="gs-cat-photo" src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=120&h=120&fit=crop&crop=entropy&auto=format&q=85" alt="" loading="lazy">
+                        <span>Audio</span>
+                    </a>
 
-            {% if request.user.is_authenticated %}
-                <div class="gs-dropdown-wrap gs-desktop-account">
-                    <button class="gs-icon-btn gs-dropdown-trigger" type="button" aria-label="Account menu">
-                        <span class="nav-avatar-initials">
-                            {{ request.user.username|default:"U"|slice:":1"|upper }}
-                        </span>
-                    </button>
+                    <a class="gs-cat" href="{% url 'search' %}?q=gaming">
+                        <img class="gs-cat-photo" src="https://images.unsplash.com/photo-1593305841991-05c297ba4575?w=120&h=120&fit=crop&crop=entropy&auto=format&q=85" alt="" loading="lazy">
+                        <span>Gaming</span>
+                    </a>
 
-                    <div class="gs-dropdown gs-dropdown-right">
-                        <div class="gs-dropdown-head">
-                            <small>Signed in as</small>
-                            <strong>{{ request.user.username }}</strong>
-                        </div>
+                    <a class="gs-cat" href="{% url 'search' %}?q=smartwatch">
+                        <img class="gs-cat-photo" src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=120&h=120&fit=crop&crop=entropy&auto=format&q=85" alt="" loading="lazy">
+                        <span>Wearables</span>
+                    </a>
 
-                        <a href="{% url 'edit_profile' %}" class="gs-dropdown-item">
-                            <i class="bi bi-person"></i>My Profile
-                        </a>
+                    <a class="gs-cat" href="{% url 'search' %}?q=accessories">
+                        <img class="gs-cat-photo" src="https://images.unsplash.com/photo-1583394838336-acd977736f90?w=120&h=120&fit=crop&crop=entropy&auto=format&q=85" alt="" loading="lazy">
+                        <span>Accessories</span>
+                    </a>
 
-                        <a href="{% url 'my_orders' %}" class="gs-dropdown-item">
-                            <i class="bi bi-list-ul"></i>
-                            My Orders
-                            {% if active_order_count %}
-                                <span class="gs-drop-badge">{{ active_order_count }}</span>
-                            {% endif %}
-                        </a>
+                    <a class="gs-cat" href="{% url 'search' %}?q=home+appliances">
+                        <img class="gs-cat-photo" src="https://images.unsplash.com/photo-1558008258-3256797b43f3?w=120&h=120&fit=crop&crop=entropy&auto=format&q=85" alt="" loading="lazy">
+                        <span>Smart Home</span>
+                    </a>
 
-                        <a href="{% url 'check' %}" class="gs-dropdown-item">
-                            <i class="bi bi-credit-card"></i>Checkout
-                        </a>
+                    <a class="gs-cat" href="{% url 'search' %}?q=cameras">
+                        <img class="gs-cat-photo" src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=120&h=120&fit=crop&crop=entropy&auto=format&q=85" alt="" loading="lazy">
+                        <span>Cameras</span>
+                    </a>
 
-                        {% if request.user.is_staff %}
-                            <a href="{% url 'dashboard' %}" class="gs-dropdown-item admin">
-                                <i class="bi bi-shield-lock"></i>Admin Dashboard
-                            </a>
-                        {% endif %}
-
-                        <a href="{% url 'logout' %}" class="gs-dropdown-item">
-                            <i class="bi bi-box-arrow-right"></i>Logout
-                        </a>
-                    </div>
+                    <a class="gs-cat sale" href="{% url 'index' %}#quick-sales">
+                        <img class="gs-cat-photo" src="https://images.unsplash.com/photo-1607082349566-187342175e2f?w=120&h=120&fit=crop&crop=entropy&auto=format&q=85" alt="" loading="lazy">
+                        <span>Sale</span>
+                    </a>
                 </div>
-            {% else %}
-                <a href="{% url 'userlog' %}" class="gs-icon-btn gs-desktop-account" aria-label="Login or register">
-                    <i class="bi bi-person"></i>
-                </a>
-            {% endif %}
 
-            <button class="gs-icon-btn" type="button" onclick="toggleCart()" aria-label="Open shopping cart">
-                <i class="bi bi-bag"></i>
-                <span id="cart-badge" class="cart-count">{{ cart_count|default:0 }}</span>
-            </button>
-        </div>
-    </nav>
-
-    <div class="gs-mobile-search-row">
-        <form action="{% url 'search' %}" method="GET" class="gs-search" role="search">
-            <input type="search" name="q" id="searchInputM"
-                   placeholder="Search products" autocomplete="off"
-                   aria-label="Search products">
-            <button type="submit" class="gs-search-btn" aria-label="Search">
-                <i class="bi bi-search"></i>
-            </button>
-            <div id="search-results-m" class="search-dropdown"></div>
-        </form>
-    </div>
-
-    {% block category_bar %}
-    <div class="gs-cats">
-        <div class="gs-wrap gs-cats-inner">
-            <div class="gs-cats-list" aria-label="Shop by category">
-
-                <a class="gs-cat {% if request.resolver_match.url_name == 'products' %}active{% endif %}"
-                   href="{% url 'products' %}">
-                    <img class="gs-cat-photo"
-                         src="https://images.unsplash.com/photo-1498049794561-7780e7231661?w=120&h=120&fit=crop&crop=entropy&auto=format&q=85"
-                         alt="" loading="lazy" onerror="this.style.visibility='hidden'">
-                    <span>All Gadgets</span>
-                </a>
-
-                <a class="gs-cat" href="{% url 'search' %}?q=phones">
-                    <img class="gs-cat-photo" src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=120&h=120&fit=crop&crop=entropy&auto=format&q=85" alt="" loading="lazy">
-                    <span>Phones</span>
-                </a>
-
-                <a class="gs-cat" href="{% url 'search' %}?q=laptops">
-                    <img class="gs-cat-photo" src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=120&h=120&fit=crop&crop=entropy&auto=format&q=85" alt="" loading="lazy">
-                    <span>Laptops</span>
-                </a>
-
-                <a class="gs-cat" href="{% url 'search' %}?q=audio">
-                    <img class="gs-cat-photo" src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=120&h=120&fit=crop&crop=entropy&auto=format&q=85" alt="" loading="lazy">
-                    <span>Audio</span>
-                </a>
-
-                <a class="gs-cat" href="{% url 'search' %}?q=gaming">
-                    <img class="gs-cat-photo" src="https://images.unsplash.com/photo-1593305841991-05c297ba4575?w=120&h=120&fit=crop&crop=entropy&auto=format&q=85" alt="" loading="lazy">
-                    <span>Gaming</span>
-                </a>
-
-                <a class="gs-cat" href="{% url 'search' %}?q=smartwatch">
-                    <img class="gs-cat-photo" src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=120&h=120&fit=crop&crop=entropy&auto=format&q=85" alt="" loading="lazy">
-                    <span>Wearables</span>
-                </a>
-
-                <a class="gs-cat" href="{% url 'search' %}?q=accessories">
-                    <img class="gs-cat-photo" src="https://images.unsplash.com/photo-1583394838336-acd977736f90?w=120&h=120&fit=crop&crop=entropy&auto=format&q=85" alt="" loading="lazy">
-                    <span>Accessories</span>
-                </a>
-
-                <a class="gs-cat" href="{% url 'search' %}?q=home+appliances">
-                    <img class="gs-cat-photo" src="https://images.unsplash.com/photo-1558008258-3256797b43f3?w=120&h=120&fit=crop&crop=entropy&auto=format&q=85" alt="" loading="lazy">
-                    <span>Smart Home</span>
-                </a>
-
-                <a class="gs-cat" href="{% url 'search' %}?q=cameras">
-                    <img class="gs-cat-photo" src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=120&h=120&fit=crop&crop=entropy&auto=format&q=85" alt="" loading="lazy">
-                    <span>Cameras</span>
-                </a>
-
-                <a class="gs-cat sale" href="{% url 'index' %}#quick-sales">
-                    <img class="gs-cat-photo" src="https://images.unsplash.com/photo-1607082349566-187342175e2f?w=120&h=120&fit=crop&crop=entropy&auto=format&q=85" alt="" loading="lazy">
-                    <span>Sale</span>
-                </a>
-            </div>
-
-            <div class="gs-cats-meta">
-                <i class="bi bi-geo-alt"></i>Delivering across Kenya
+                <div class="gs-cats-meta">
+                    <i class="bi bi-geo-alt"></i>Delivering across Kenya
+                </div>
             </div>
         </div>
-    </div>
-    {% endblock %}
-</header>
+        {% endblock %}
+    </header>
+
+    <main class="gs-main">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="gs-footer" id="contacts">
+        <div class="gs-wrap footer-container">
+
+            <div class="footer-column">
+                <img class="footer-logo" src="{% static 'images/FF.png' %}" alt="Gadget Soko Kenya">
+
+                <p>Technology, everyday essentials and smart accessories, selected for modern living.</p>
+
+                <p>
+                    <strong style="color:var(--ink);">Laxmi Plaza, CBD</strong><br>
+                    Biashara Street, Shop No. 5<br>
+                    Nairobi, Kenya
+                </p>
+
+                <div class="footer-socials">
+                    <a href="https://www.facebook.com/share/18ZrBkP5AU/?mibextid=wwXIfr" aria-label="Facebook" rel="noopener">
+                        <i class="fa-brands fa-facebook-f"></i>
+                    </a>
+                    <a href="https://www.instagram.com/gadjet_space?igsh=MWUxMTY4Mm1uMGg4dw%3D%3D&utm_source=qr" aria-label="Instagram" rel="noopener">
+                        <i class="fa-brands fa-instagram"></i>
+                    </a>
+                    <a href="https://www.tiktok.com/@gadgetsoko254?lang=en" aria-label="TikTok" rel="noopener">
+                        <i class="fa-brands fa-tiktok"></i>
+                    </a>
+                    <a href="https://wa.me/254759829235" aria-label="WhatsApp" rel="noopener">
+                        <i class="fa-brands fa-whatsapp"></i>
+                    </a>
+                </div>
+
+                <button id="pwa-install-btn" type="button" onclick="triggerPwaInstall()">
+                    <i class="bi bi-phone"></i>Install app
+                </button>
+            </div>
+
+            <div class="footer-column">
+                <h3>Shop</h3>
+                <a href="{% url 'products' %}">All products</a>
+                <a href="{% url 'search' %}?q=phones">Phones</a>
+                <a href="{% url 'search' %}?q=laptops">Laptops</a>
+                <a href="{% url 'search' %}?q=audio">Audio</a>
+                <a href="{% url 'search' %}?q=gaming">Gaming</a>
+            </div>
+
+            <div class="footer-column">
+                <h3>Company</h3>
+                <a href="{% url 'about' %}">About Gadget Soko</a>
+                <a href="{% url 'blog_list' %}">News &amp; guides</a>
+                <a href="{% url 'index' %}#FAQ">Shipping &amp; FAQs</a>
+                <a href="{% url 'index' %}#contacts">Contact</a>
+            </div>
+
+            <div class="footer-column">
+                <h3>Talk to our team</h3>
+                <a href="mailto:info@gadgetsoko.com?subject=Enquiry%20from%20Gadget%20Soko">
+                    <i class="bi bi-envelope"></i>info@gadgetsoko.com
+                </a>
+                <a href="tel:+254759829235">
+                    <i class="bi bi-telephone"></i>0759 829 235
+                </a>
+                <a href="tel:+254738560392">
+                    <i class="bi bi-telephone"></i>0738 560 392
+                </a>
+                <a href="https://wa.me/254759829235?text=Hello%20Gadget%20Soko%2C%20I%27m%20interested%20in%20your%20products">
+                    <i class="bi bi-whatsapp"></i>WhatsApp us
+                </a>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <div class="gs-wrap footer-bottom-inner">
+                <p>&copy; {% now "Y" %} <strong>Gadget Soko Kenya</strong>. All rights reserved.</p>
+
+                <p>
+                    Developed by <strong>TingsTech Technologies</strong> &middot;
+                    <a href="mailto:sammytings2@gmail.com,nabiswaj8@gmail.com?subject=Enquiry%20from%20Gadget%20Soko">
+                        Sammy Tings &amp; Nabiswa James &middot; 0727 698 319
+                    </a>
+                </p>
+            </div>
+        </div>
+    </footer>
+</div>
+<!-- /PAGE WRAPPER -->
 
 <!-- CART DRAWER -->
 <div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
@@ -1834,7 +2029,7 @@ document.addEventListener('DOMContentLoaded',function(){
 
     <div class="cookie-actions">
         <button type="button" onclick="acceptCookies()" class="btn-accept">Allow cookies</button>
-        <button type="button" onclick="closeCookiePopup()" class="btn-close">Not now</button>
+        <button type="button" onclick="closeCookiePopup()" class="cookie-btn-dismiss">Not now</button>
     </div>
 </div>
 
@@ -1858,10 +2053,6 @@ document.addEventListener('DOMContentLoaded',function(){
     </div>
 </div>
 
-<main class="gs-main">
-    {% block content %}{% endblock %}
-</main>
-
 <!-- GOOGLE SIGN-IN -->
 {% if not request.user.is_authenticated %}
 <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -1883,89 +2074,6 @@ document.addEventListener('DOMContentLoaded',function(){
      data-size="large">
 </div>
 {% endif %}
-
-<!-- FOOTER -->
-<footer class="gs-footer" id="contacts">
-    <div class="gs-wrap footer-container">
-
-        <div class="footer-column">
-            <img class="footer-logo" src="{% static 'images/FF.png' %}" alt="Gadget Soko Kenya">
-
-            <p>Technology, everyday essentials and smart accessories, selected for modern living.</p>
-
-            <p>
-                <strong style="color:var(--ink);">Laxmi Plaza, CBD</strong><br>
-                Biashara Street, Shop No. 5<br>
-                Nairobi, Kenya
-            </p>
-
-            <div class="footer-socials">
-                <a href="https://www.facebook.com/share/18ZrBkP5AU/?mibextid=wwXIfr" aria-label="Facebook">
-                    <i class="fa-brands fa-facebook-f"></i>
-                </a>
-                <a href="https://www.instagram.com/gadjet_space?igsh=MWUxMTY4Mm1uMGg4dw%3D%3D&utm_source=qr" aria-label="Instagram">
-                    <i class="fa-brands fa-instagram"></i>
-                </a>
-                <a href="https://www.tiktok.com/@gadgetsoko254?lang=en" aria-label="TikTok">
-                    <i class="fa-brands fa-tiktok"></i>
-                </a>
-                <a href="https://wa.me/254759829235" aria-label="WhatsApp">
-                    <i class="fa-brands fa-whatsapp"></i>
-                </a>
-            </div>
-
-            <button id="pwa-install-btn" type="button" onclick="triggerPwaInstall()">
-                <i class="bi bi-phone"></i>Install app
-            </button>
-        </div>
-
-        <div class="footer-column">
-            <h3>Shop</h3>
-            <a href="{% url 'products' %}">All products</a>
-            <a href="{% url 'search' %}?q=phones">Phones</a>
-            <a href="{% url 'search' %}?q=laptops">Laptops</a>
-            <a href="{% url 'search' %}?q=audio">Audio</a>
-            <a href="{% url 'search' %}?q=gaming">Gaming</a>
-        </div>
-
-        <div class="footer-column">
-            <h3>Company</h3>
-            <a href="{% url 'about' %}">About Gadget Soko</a>
-            <a href="{% url 'blog_list' %}">News &amp; guides</a>
-            <a href="{% url 'index' %}#FAQ">Shipping &amp; FAQs</a>
-            <a href="{% url 'index' %}#contacts">Contact</a>
-        </div>
-
-        <div class="footer-column">
-            <h3>Talk to our team</h3>
-            <a href="mailto:info@gadgetsoko.com?subject=Enquiry%20from%20Gadget%20Soko">
-                <i class="bi bi-envelope"></i>info@gadgetsoko.com
-            </a>
-            <a href="tel:+254759829235">
-                <i class="bi bi-telephone"></i>0759 829 235
-            </a>
-            <a href="tel:+254738560392">
-                <i class="bi bi-telephone"></i>0738 560 392
-            </a>
-            <a href="https://wa.me/254759829235?text=Hello%20Gadget%20Soko%2C%20I%27m%20interested%20in%20your%20products">
-                <i class="bi bi-whatsapp"></i>WhatsApp us
-            </a>
-        </div>
-    </div>
-
-    <div class="footer-bottom">
-        <div class="gs-wrap footer-bottom-inner">
-            <p>&copy; {% now "Y" %} <strong>Gadget Soko Kenya</strong>. All rights reserved.</p>
-
-            <p>
-                Developed by <strong>TingsTech Technologies</strong> &middot;
-                <a href="mailto:sammytings2@gmail.com,nabiswaj8@gmail.com?subject=Enquiry%20from%20Gadget%20Soko">
-                    Sammy Tings &amp; Nabiswa James &middot; 0727 698 319
-                </a>
-            </p>
-        </div>
-    </div>
-</footer>
 
 <!-- MOBILE BOTTOM NAVIGATION -->
 <nav class="gs-bottom-nav" aria-label="Mobile navigation">
@@ -2148,8 +2256,8 @@ document.addEventListener('DOMContentLoaded',function(){
 </section>
 
 <!-- JAVASCRIPT -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 <script>
 "use strict";
@@ -2169,6 +2277,150 @@ const isLoggedIn = "{{ request.user.is_authenticated|yesno:'True,False' }}" === 
 
     updateHeader();
     window.addEventListener('scroll', updateHeader, {passive:true});
+})();
+
+/* ============================================================
+   PULL TO REFRESH — elastic page + reaching paw
+   ============================================================ */
+(function(){
+    const page  = document.getElementById('gsPage');
+    const arm   = document.getElementById('ptrArm');
+    const label = document.getElementById('ptrLabel');
+
+    if (!page || !arm) return;
+
+    const THRESHOLD = 84;     // px of pull needed to trigger refresh
+    const MAX_PULL  = 170;    // hard visual limit
+    const HOLD      = 78;     // where the page rests while refreshing
+    const RESISTANCE = 0.5;   // how "heavy" the pull feels
+
+    let startY = 0;
+    let startX = 0;
+    let pull = 0;
+    let tracking = false;
+    let decided = false;      // direction locked (vertical pull vs. anything else)
+    let refreshing = false;
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function overlayOpen() {
+        return document.getElementById('cartSidebar').classList.contains('active') ||
+               document.querySelector('.gs-sheet.open') !== null;
+    }
+
+    function atTop() {
+        return (window.scrollY || document.documentElement.scrollTop || 0) <= 0;
+    }
+
+    /* rubber-band curve: easy at first, harder the further you go */
+    function rubber(dy) {
+        const x = dy * RESISTANCE;
+        return Math.min(MAX_PULL, MAX_PULL * (1 - Math.exp(-x / MAX_PULL)) * 1.55);
+    }
+
+    function render(px) {
+        const p = Math.min(1, px / THRESHOLD);
+
+        page.style.transform = px > 0 ? 'translate3d(0,' + px + 'px,0)' : '';
+        arm.style.setProperty('--p', p.toFixed(3));
+        label.style.setProperty('--p', p.toFixed(3));
+        label.textContent = p >= 1 ? 'Release to refresh' : 'Pull to refresh';
+    }
+
+    function settle(px, then) {
+        page.classList.remove('is-pulling');
+        page.classList.add('is-settling');
+
+        requestAnimationFrame(() => render(px));
+
+        const done = () => {
+            page.removeEventListener('transitionend', done);
+            page.classList.remove('is-settling');
+            if (px === 0) page.style.transform = '';
+            if (then) then();
+        };
+
+        if (reduceMotion) {
+            done();
+        } else {
+            page.addEventListener('transitionend', done);
+            setTimeout(done, 700); // safety net
+        }
+    }
+
+    function startRefresh() {
+        refreshing = true;
+        page.classList.add('is-refreshing');
+        label.textContent = 'Refreshing…';
+
+        settle(HOLD);
+
+        setTimeout(() => { window.location.reload(); }, 1100);
+    }
+
+    document.addEventListener('touchstart', function(e){
+        if (refreshing || overlayOpen() || e.touches.length !== 1) return;
+        if (!atTop()) return;
+
+        startY = e.touches[0].clientY;
+        startX = e.touches[0].clientX;
+        tracking = true;
+        decided = false;
+        pull = 0;
+    }, {passive:true});
+
+    document.addEventListener('touchmove', function(e){
+        if (!tracking || refreshing) return;
+
+        const dy = e.touches[0].clientY - startY;
+        const dx = e.touches[0].clientX - startX;
+
+        if (!decided) {
+            if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+
+            /* horizontal swipe (category strip, banners) or upward drag = not ours */
+            if (Math.abs(dx) > Math.abs(dy) || dy < 0 || !atTop()) {
+                tracking = false;
+                return;
+            }
+
+            decided = true;
+            page.classList.remove('is-settling');
+            page.classList.add('is-pulling');
+            document.body.style.overflow = 'hidden';
+        }
+
+        if (dy <= 0) {
+            pull = 0;
+            render(0);
+            return;
+        }
+
+        e.preventDefault();
+
+        pull = rubber(dy);
+        render(pull);
+    }, {passive:false});
+
+    function release() {
+        if (!tracking) return;
+
+        tracking = false;
+        document.body.style.overflow = '';
+
+        if (!decided) return;
+
+        if (pull >= THRESHOLD * 0.92) {
+            startRefresh();
+        } else {
+            settle(0, () => {
+                page.classList.remove('is-pulling');
+            });
+        }
+    }
+
+    document.addEventListener('touchend', release, {passive:true});
+    document.addEventListener('touchcancel', release, {passive:true});
 })();
 
 /* Mobile sheets */
@@ -2214,6 +2466,7 @@ function toggleSheet(id) {
 function toggleMenu() {
     toggleSheet('sheetCats');
 }
+
 function toggleCart() {
     closeSheets();
 
@@ -2226,6 +2479,7 @@ function toggleCart() {
         loadCartItems();
     }
 }
+
 function loadCartItems() {
     $('#cartSlides').html(
         '<div class="cart-empty">' +
@@ -2278,6 +2532,15 @@ function showCartLoginPrompt() {
     $('#cartItemCount').text('0 items');
 }
 
+function escapeHtml(str) {
+    return String(str == null ? '' : str)
+        .replace(/&/g,'&amp;')
+        .replace(/</g,'&lt;')
+        .replace(/>/g,'&gt;')
+        .replace(/"/g,'&quot;')
+        .replace(/'/g,'&#39;');
+}
+
 function renderCartItems(data) {
     const items = data.items || [];
     const totalQty = items.reduce((sum,item) => sum + Number(item.quantity || 0),0);
@@ -2305,6 +2568,7 @@ function renderCartItems(data) {
 
     items.forEach(item => {
         const subtotal = Math.round(item.price * item.quantity);
+        const name = escapeHtml(item.name);
 
         let imgSrc = item.image || fallback;
 
@@ -2314,10 +2578,10 @@ function renderCartItems(data) {
 
         html += `
             <div class="cart-item-row" id="cart-row-${item.id}">
-                <img src="${imgSrc}" onerror="this.src='${fallback}'" alt="">
+                <img src="${escapeHtml(imgSrc)}" onerror="this.onerror=null;this.src='${fallback}'" alt="">
 
                 <div class="item-info">
-                    <b title="${item.name}">${item.name}</b>
+                    <b title="${name}">${name}</b>
                     <small>KES ${Math.round(item.price).toLocaleString()} each</small>
 
                     <div class="qty-controls">
@@ -2387,6 +2651,7 @@ function removeCartItem(itemId) {
         complete:loadCartItems
     });
 }
+
 function addToCart(productId, btn) {
     const $btn = btn ? $(btn) : null;
     const original = $btn ? $btn.html() : '';

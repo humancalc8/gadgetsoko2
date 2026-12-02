@@ -5,7 +5,7 @@
 
     <div class="tv-img" data-gallery>
 
-        {# Main image #}
+        {# ===== SLIDES (big image) ===== #}
         {% if product.image %}
             <img class="tv-slide is-active" src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy" decoding="async">
         {% elif imgs %}
@@ -14,23 +14,49 @@
             <img class="tv-slide is-active" src="{% static 'images/default.png' %}" alt="{{ product.name }}" loading="lazy" decoding="async">
         {% endif %}
 
-        {# Extra gallery images, loaded on first hover or swipe #}
-        {% for img in imgs|slice:":6" %}
+        {% for img in imgs|slice:":4" %}
             {% if img.image %}
                 {% if product.image %}
                     {% if img.image.url != product.image.url %}
-                        <img class="tv-slide" data-src="{{ img.image.url }}" alt="{{ product.name }} - view {{ forloop.counter }}" decoding="async">
+                        <img class="tv-slide" src="{{ img.image.url }}" alt="{{ product.name }} - view {{ forloop.counter }}" loading="lazy" decoding="async">
                     {% endif %}
                 {% elif not forloop.first %}
-                    <img class="tv-slide" data-src="{{ img.image.url }}" alt="{{ product.name }} - view {{ forloop.counter }}" decoding="async">
+                    <img class="tv-slide" src="{{ img.image.url }}" alt="{{ product.name }} - view {{ forloop.counter }}" loading="lazy" decoding="async">
                 {% endif %}
             {% endif %}
         {% endfor %}
 
+        {# ===== THUMBNAIL RAIL (beside the main image) ===== #}
+        {% if imgs.count > 1 or product.image and imgs %}
+        <div class="tv-thumbs" role="tablist" aria-label="Product images">
+            {% if product.image %}
+                <button type="button" class="tv-thumb on" role="tab" aria-label="View 1"><img src="{{ product.image.url }}" alt="" loading="lazy" decoding="async"></button>
+            {% elif imgs %}
+                <button type="button" class="tv-thumb on" role="tab" aria-label="View 1"><img src="{{ imgs.0.image.url }}" alt="" loading="lazy" decoding="async"></button>
+            {% endif %}
+
+            {% for img in imgs|slice:":4" %}
+                {% if img.image %}
+                    {% if product.image %}
+                        {% if img.image.url != product.image.url %}
+                            <button type="button" class="tv-thumb" role="tab" aria-label="View {{ forloop.counter|add:1 }}"><img src="{{ img.image.url }}" alt="" loading="lazy" decoding="async"></button>
+                        {% endif %}
+                    {% elif not forloop.first %}
+                        <button type="button" class="tv-thumb" role="tab" aria-label="View {{ forloop.counter }}"><img src="{{ img.image.url }}" alt="" loading="lazy" decoding="async"></button>
+                    {% endif %}
+                {% endif %}
+            {% endfor %}
+
+            {% if imgs|length > 4 %}
+                <span class="tv-more">+{{ imgs|length|add:"-4" }}</span>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {# ===== BADGES ===== #}
         {% if product.discount > 0 and product.is_discount_active %}
-            <span class="sale-pill">Sale</span>
             <div class="tv-badges">
-                <span class="discount-tag">-{{ product.discount|floatformat:0 }}%</span>
+                <span class="sale-pill">Sale -{{ product.discount|floatformat:0 }}%</span>
                 {% if product.discount_expiry %}
                     <span class="timer-badge" data-expiry="{{ product.discount_expiry|date:'c' }}">
                         <i class="bi bi-clock"></i>
@@ -39,8 +65,6 @@
                 {% endif %}
             </div>
         {% endif %}
-
-        <div class="tv-dots" aria-hidden="true"></div>
 
         {% if product.is_out_of_stock %}
             <div class="tv-oos"><span>OUT OF STOCK</span></div>
@@ -54,10 +78,10 @@
 
         <div class="tv-price-row">
             <div class="price-box">
+                <span class="current-price">KSh {{ product.final_price|floatformat:"0g" }}</span>
                 {% if product.discount > 0 and product.is_discount_active %}
                     <span class="old-price">KSh {{ product.price|floatformat:"0g" }}</span>
                 {% endif %}
-                <span class="current-price">KSh {{ product.final_price|floatformat:"0g" }}</span>
             </div>
 
             <button type="button"
