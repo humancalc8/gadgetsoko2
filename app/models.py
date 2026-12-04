@@ -889,3 +889,50 @@ class BlogImage(models.Model):
 
     def __str__(self):
         return f"{self.post.title} - Image {self.position}"
+
+# =========================================================
+# 360 DEGREE AI PRODUCT VIEWER
+# =========================================================
+
+class Product360Image(models.Model):
+    product = models.ForeignKey(
+        Product,
+        on_delete=models.CASCADE,
+        related_name="product_360_images"
+    )
+
+    image = models.ImageField(
+        upload_to="products/360/"
+    )
+
+    angle = models.PositiveIntegerField(
+        default=0,
+        help_text="Rotation angle in degrees (0–359)."
+    )
+
+    position = models.PositiveIntegerField(
+        default=0,
+        help_text="Display order for smooth product rotation."
+    )
+
+    ai_generated = models.BooleanField(
+        default=True
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    class Meta:
+        ordering = ["position", "id"]
+        verbose_name = "360 Degree Product Image"
+        verbose_name_plural = "360 Degree Product Images"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["product", "position"],
+                name="unique_product_360_position"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.product.name} - {self.angle} degrees"

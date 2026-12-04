@@ -10,7 +10,11 @@ from .services.publishing_service import (
     ProductPublishingService,
     ProductPublishingError,
 )
-
+from django.contrib import messages
+from app.services.product_360_generator import (
+    generate_product_360_images,
+    Product360GenerationError,
+)
 
 @admin.register(ImportSource)
 class ImportSourceAdmin(admin.ModelAdmin):
@@ -230,7 +234,11 @@ class ImportJobAdmin(admin.ModelAdmin):
             ),
             messages.SUCCESS if failed == 0 else messages.WARNING,
         )
-
+from django.contrib import messages
+from app.services.product_360_generator import (
+    generate_product_360_images,
+    Product360GenerationError,
+)
 
 @admin.register(ImportItem)
 class ImportItemAdmin(admin.ModelAdmin):
