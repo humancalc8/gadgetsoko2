@@ -316,11 +316,16 @@ class Product(models.Model):
 
     def __str__(self):
         return self.name
-# 4. PRODUCT IMAGES
 class ProductImage(models.Model):
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='images')
     image = models.ImageField(upload_to='products/')
     views = models.PositiveIntegerField(default=0)
+
+    alt_text = models.CharField(
+        max_length=200,
+        blank=True,
+        default=""
+    )
 
     class Meta:
         ordering = ['id']
@@ -905,14 +910,22 @@ class Product360Image(models.Model):
         upload_to="products/360/"
     )
 
+    # Horizontal rotation around the product.
     angle = models.PositiveIntegerField(
         default=0,
-        help_text="Rotation angle in degrees (0–359)."
+        help_text="Horizontal rotation angle in degrees (0-359)."
+    )
+
+    # Vertical camera elevation.
+    # 0 = eye-level, 90 = directly above, -90 = directly below.
+    elevation = models.SmallIntegerField(
+        default=0,
+        help_text="Camera elevation: -90 bottom, 0 eye-level, 90 top."
     )
 
     position = models.PositiveIntegerField(
         default=0,
-        help_text="Display order for smooth product rotation."
+        help_text="Unique display order for this product's 360 viewer."
     )
 
     ai_generated = models.BooleanField(
@@ -935,4 +948,8 @@ class Product360Image(models.Model):
         ]
 
     def __str__(self):
-        return f"{self.product.name} - {self.angle} degrees"
+        return (
+            f"{self.product.name} - "
+            f"Azimuth {self.angle}° - "
+            f"Elevation {self.elevation}°"
+        )
