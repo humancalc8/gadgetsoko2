@@ -2,6 +2,8 @@ import os
 import requests
 import base64
 import json
+from app.models import Category, Brand
+from product_importer.models import ImportSource
 import random
 import logging
 import traceback
@@ -424,7 +426,6 @@ def index_view(request):
             expired_ids.append(product.id)
             continue
 
-        # Only display the first 8 active discounted products.
         if len(quick_sales) < 8:
             quick_sales.append(product)
 
@@ -455,6 +456,25 @@ def index_view(request):
     # BRANDS
     # ---------------------------------------------------------
     brands = Brand.objects.all()
+
+    # ---------------------------------------------------------
+    # CATEGORY LINKS
+    # ---------------------------------------------------------
+    categories = [
+        "phones",
+        "laptops",
+        "watches",
+        "audio",
+        "gaming",
+        "accessories",
+        "smart-home",
+        "cameras",
+        "security",
+        "kitchen",
+        "tvs",
+        "monitors",
+        "printers",
+    ]
 
     # ---------------------------------------------------------
     # HOMEPAGE CATEGORY SECTIONS
@@ -490,7 +510,6 @@ def index_view(request):
             :product_limit
         ]
 
-        # Do not display empty category sections.
         if not category_products:
             continue
 
@@ -539,6 +558,7 @@ def index_view(request):
             'featured_products': featured_products,
             'homepage_sections': homepage_sections,
             'cart_count': cart_count,
+            'categories': categories,
         }
     )
 
@@ -2465,8 +2485,13 @@ def dashboard_view(request):
     top_products = Product.objects.annotate(
         total_sold=Sum('orderitem__quantity')
     ).order_by('-total_sold')[:5]
-
+    import_sources = ImportSource.objects.filter(is_active=True).order_by("name")
+    import_categories = Category.objects.order_by("name")
+    import_brands = Brand.objects.order_by("name")
     return render(request, "dashboard.html", {
+        "import_sources": import_sources,
+        "import_categories": import_categories,
+        "import_brands": import_brands,
         "products_count": products_count,
         "orders_count": orders_count,
         "users_count": users_count,

@@ -4,10 +4,13 @@ from django.db import models
 from django.utils import timezone
 
 
+# =========================================================
+# 1. IMPORT SOURCE
+# =========================================================
+
 class ImportSource(models.Model):
     """
-    Stores information about websites from which products
-    may be imported using authorised access methods.
+    Stores supplier websites and their permitted import methods.
     """
 
     name = models.CharField(max_length=200)
@@ -43,17 +46,24 @@ class ImportSource(models.Model):
         return f"{self.name} ({self.platform})"
 
 
+# =========================================================
+# 2. IMPORT JOB
+# =========================================================
+
 class ImportJob(models.Model):
     """
-    Represents one importing operation.
+    Represents one product importing operation.
 
-    A job can import one product or discover multiple products
-    from an authorised catalogue.
+    Supports:
+    - Individual product imports
+    - Multiple product URL imports
+    - Catalogue imports
     """
 
     class ImportScope(models.TextChoices):
         SINGLE = "single", "Individual product"
         CATALOGUE = "catalogue", "Entire catalogue"
+        BULK = "bulk", "Multiple product URLs"
 
     class PublishingMode(models.TextChoices):
         DRAFT = "draft", "Save as drafts"
@@ -75,6 +85,24 @@ class ImportJob(models.Model):
         null=True,
         blank=True,
         related_name="import_jobs"
+    )
+
+    selected_category = models.ForeignKey(
+        "app.Category",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="product_import_jobs",
+        help_text="Default store category for this import job."
+    )
+
+    selected_brand = models.ForeignKey(
+        "app.Brand",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="product_import_jobs",
+        help_text="Default store brand for this import job."
     )
 
     source_url = models.URLField(max_length=1000)
@@ -153,14 +181,25 @@ class ImportJob(models.Model):
         return min(
             100,
             round(
-                self.total_processed / self.total_discovered * 100
+                self.total_processed
+                / self.total_discovered
+                * 100
             )
         )
 
     def mark_started(self):
         self.status = self.Status.RUNNING
-        self.started_at = timezone.now()
-        self.save(update_fields=["status", "started_at", "updated_at"])
+
+        if not self.started_at:
+            self.started_at = timezone.now()
+
+        self.save(
+            update_fields=[
+                "status",
+                "started_at",
+                "updated_at",
+            ]
+        )
 
     def mark_finished(self):
         self.finished_at = timezone.now()
@@ -171,24 +210,36 @@ class ImportJob(models.Model):
                 if self.total_imported or self.total_duplicates
                 else self.Status.FAILED
             )
+
         elif self.publishing_mode == self.PublishingMode.DRAFT:
             self.status = self.Status.REVIEW
+
         else:
             self.status = self.Status.COMPLETED
 
-        self.save(update_fields=[
-            "status",
-            "finished_at",
-            "updated_at"
-        ])
+        self.save(
+            update_fields=[
+                "status",
+                "finished_at",
+                "updated_at",
+            ]
+        )
 
+
+# =========================================================
+# 3. IMPORT ITEM
+# =========================================================
 
 class ImportItem(models.Model):
     """
-    Represents one discovered product within an import job.
+    Represents one discovered supplier product.
 
-    Extracted data is kept separately from the actual store Product
-    so it can be reviewed and corrected before publishing.
+    Preserves:
+    - Original supplier information
+    - Normalised product information
+    - Flexible product-specific details
+    - Administrator-reviewed information
+    - Final published product relationship
     """
 
     class Status(models.TextChoices):
@@ -202,11 +253,19 @@ class ImportItem(models.Model):
         FAILED = "failed", "Failed"
         REJECTED = "rejected", "Rejected"
 
+    # -----------------------------------------------------
+    # IMPORT JOB
+    # -----------------------------------------------------
+
     job = models.ForeignKey(
         ImportJob,
         on_delete=models.CASCADE,
         related_name="items"
     )
+
+    # -----------------------------------------------------
+    # SUPPLIER IDENTIFICATION
+    # -----------------------------------------------------
 
     product_url = models.URLField(max_length=1000)
 
@@ -234,48 +293,151 @@ class ImportItem(models.Model):
         default=""
     )
 
+    # -----------------------------------------------------
+    # STORE BRAND AND CATEGORY
+    # -----------------------------------------------------
+
+    selected_brand = models.ForeignKey(
+        "app.Brand",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="reviewed_import_items"
+    )
+
+    selected_category = models.ForeignKey(
+        "app.Category",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="reviewed_import_items"
+    )
+
+    brand_was_cleared = models.BooleanField(default=False)
+
+    # -----------------------------------------------------
+    # ORIGINAL SUPPLIER PRICING
+    # -----------------------------------------------------
+
     price = models.DecimalField(
         max_digits=12,
         decimal_places=2,
         null=True,
-        blank=True
+        blank=True,
+        help_text="Original supplier price. Never overwrite with KSh."
     )
 
     currency = models.CharField(
         max_length=10,
         blank=True,
-        default=""
+        default="",
+        help_text="Original supplier currency, e.g. USD, EUR or KES."
     )
 
-    short_description = models.TextField(blank=True)
-    detailed_description = models.TextField(blank=True)
+    # -----------------------------------------------------
+    # FINAL GADGET SOKO SELLING PRICE
+    # -----------------------------------------------------
+
+    selling_price_kes = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        help_text=(
+            "Final administrator-approved selling price in KSh. "
+            "This is the price published on Gadget Soko."
+        )
+    )
+
+    # -----------------------------------------------------
+    # PRODUCT DESCRIPTIONS
+    # -----------------------------------------------------
+
+    short_description = models.TextField(
+        blank=True,
+        help_text="Short product summary extracted from the supplier."
+    )
+
+    detailed_description = models.TextField(
+        blank=True,
+        help_text="Full product description from the supplier."
+    )
+
+    # -----------------------------------------------------
+    # TECHNICAL SPECIFICATIONS
+    # -----------------------------------------------------
 
     specifications = models.JSONField(
         default=dict,
-        blank=True
+        blank=True,
+        help_text=(
+            "Structured technical specifications such as "
+            "processor, memory, display, battery and connectivity."
+        )
     )
+
+    # -----------------------------------------------------
+    # FLEXIBLE PRODUCT DETAILS
+    # -----------------------------------------------------
+
+    product_details = models.JSONField(
+        default=dict,
+        blank=True,
+        help_text=(
+            "Additional supplier product information including "
+            "features, highlights, warranty, compatibility, "
+            "included accessories, dimensions and custom sections."
+        )
+    )
+
+    # -----------------------------------------------------
+    # PRODUCT IMAGES
+    # -----------------------------------------------------
 
     image_urls = models.JSONField(
         default=list,
-        blank=True
+        blank=True,
+        help_text="Supplier product image URLs in display order."
     )
+
+    # -----------------------------------------------------
+    # ORIGINAL EXTRACTION
+    # -----------------------------------------------------
 
     extracted_data = models.JSONField(
         default=dict,
         blank=True,
-        help_text="Original extracted information before cleaning."
+        help_text=(
+            "Original extracted supplier information before "
+            "normalisation or administrator editing."
+        )
     )
+
+    # -----------------------------------------------------
+    # REVIEWED AND NORMALISED DATA
+    # -----------------------------------------------------
 
     cleaned_data = models.JSONField(
         default=dict,
         blank=True,
-        help_text="Normalised product information ready for review."
+        help_text=(
+            "Normalised and reviewed product information "
+            "ready for publication."
+        )
     )
+
+    # -----------------------------------------------------
+    # VALIDATION
+    # -----------------------------------------------------
 
     validation_errors = models.JSONField(
         default=list,
         blank=True
     )
+
+    # -----------------------------------------------------
+    # DUPLICATE DETECTION
+    # -----------------------------------------------------
 
     duplicate_product = models.ForeignKey(
         "app.Product",
@@ -285,6 +447,10 @@ class ImportItem(models.Model):
         related_name="import_duplicate_candidates"
     )
 
+    # -----------------------------------------------------
+    # PUBLISHED PRODUCT
+    # -----------------------------------------------------
+
     product = models.ForeignKey(
         "app.Product",
         on_delete=models.SET_NULL,
@@ -292,6 +458,10 @@ class ImportItem(models.Model):
         blank=True,
         related_name="imported_from_items"
     )
+
+    # -----------------------------------------------------
+    # IMPORT STATUS
+    # -----------------------------------------------------
 
     status = models.CharField(
         max_length=20,
@@ -301,22 +471,87 @@ class ImportItem(models.Model):
 
     error_message = models.TextField(blank=True)
 
+    # -----------------------------------------------------
+    # TIMESTAMPS
+    # -----------------------------------------------------
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    # -----------------------------------------------------
+    # DATABASE SETTINGS
+    # -----------------------------------------------------
+
     class Meta:
         ordering = ["-created_at"]
+
         constraints = [
             models.UniqueConstraint(
                 fields=["job", "product_url"],
                 name="unique_product_url_per_import_job"
             )
         ]
+
         indexes = [
             models.Index(fields=["job", "status"]),
             models.Index(fields=["external_id"]),
             models.Index(fields=["title"]),
         ]
+
+        verbose_name = "Imported Product"
+        verbose_name_plural = "Imported Products"
+
+    # -----------------------------------------------------
+    # HELPER METHODS
+    # -----------------------------------------------------
+
+    def get_product_details(self):
+        """
+        Return additional product information safely.
+        """
+
+        if isinstance(self.product_details, dict):
+            return self.product_details
+
+        return {}
+
+    def get_specifications(self):
+        """
+        Return specifications in their stored structure.
+        """
+
+        if isinstance(self.specifications, (dict, list)):
+            return self.specifications
+
+        return {}
+
+    def get_features(self):
+        """
+        Return extracted product features.
+        """
+
+        features = self.get_product_details().get("features", [])
+
+        if isinstance(features, list):
+            return features
+
+        return []
+
+    def get_sections(self):
+        """
+        Return custom product information sections.
+        """
+
+        sections = self.get_product_details().get("sections", [])
+
+        if isinstance(sections, list):
+            return [
+                section
+                for section in sections
+                if isinstance(section, dict)
+            ]
+
+        return []
 
     def __str__(self):
         return self.title or self.product_url

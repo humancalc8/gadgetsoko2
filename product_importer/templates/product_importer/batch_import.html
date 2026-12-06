@@ -1,0 +1,395 @@
+
+{% extends "baseadmin.html" %}
+
+{% block title %}Batch Product Import | Gadget Soko{% endblock %}
+{% block header %}Create Import Batch{% endblock %}
+
+{% block extra_css %}
+<style>
+.batch-wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.batch-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+}
+
+.batch-heading h2 {
+    margin: 0 0 6px;
+    color: #172033;
+    font-size: 24px;
+    font-weight: 750;
+}
+
+.batch-heading p {
+    margin: 0;
+    color: #778091;
+    font-size: 13px;
+}
+
+.batch-back {
+    color: #344054;
+    text-decoration: none;
+    border: 1px solid #dce0e6;
+    background: #fff;
+    padding: 10px 15px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.batch-card {
+    background: #fff;
+    border: 1px solid #e6e8ed;
+    border-radius: 10px;
+    padding: 26px;
+    box-shadow: 0 3px 12px rgba(20, 30, 50, .035);
+}
+
+.batch-section {
+    margin-bottom: 26px;
+}
+
+.batch-section:last-child {
+    margin-bottom: 0;
+}
+
+.batch-section h3 {
+    margin: 0 0 16px;
+    color: #172033;
+    font-size: 15px;
+    font-weight: 750;
+}
+
+.batch-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.batch-field {
+    min-width: 0;
+}
+
+.batch-field.full {
+    grid-column: 1 / -1;
+}
+
+.batch-field label {
+    display: block;
+    margin-bottom: 7px;
+    color: #344054;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.batch-field input,
+.batch-field select,
+.batch-field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #d8dce3;
+    border-radius: 7px;
+    background: #fff;
+    color: #172033;
+    padding: 11px 12px;
+    font: inherit;
+    font-size: 13px;
+    outline: none;
+    transition: border-color .15s ease;
+}
+
+.batch-field input:focus,
+.batch-field select:focus,
+.batch-field textarea:focus {
+    border-color: #d71920;
+}
+
+.batch-field textarea {
+    min-height: 240px;
+    resize: vertical;
+    line-height: 1.7;
+}
+
+.batch-help {
+    display: block;
+    margin-top: 7px;
+    color: #8490a0;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.batch-count {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 9px;
+    color: #788293;
+    font-size: 12px;
+}
+
+.batch-count strong {
+    color: #172033;
+}
+
+.batch-notice {
+    padding: 13px 15px;
+    border: 1px solid #e7e9ee;
+    border-left: 3px solid #d71920;
+    background: #fafafa;
+    border-radius: 6px;
+    color: #596273;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.batch-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid #edf0f3;
+}
+
+.batch-cancel {
+    color: #596273;
+    text-decoration: none;
+    padding: 11px 16px;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.batch-submit {
+    border: 0;
+    border-radius: 7px;
+    background: #d71920;
+    color: #fff;
+    padding: 12px 20px;
+    font-size: 13px;
+    font-weight: 750;
+    cursor: pointer;
+}
+
+.batch-submit:hover {
+    background: #b9141b;
+}
+
+.batch-submit:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+.batch-messages {
+    margin-bottom: 18px;
+}
+
+.batch-message {
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    border-radius: 6px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+    font-size: 13px;
+}
+
+.batch-message.success {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+    color: #166534;
+}
+
+@media (max-width: 700px) {
+    .batch-card {
+        padding: 18px;
+    }
+
+    .batch-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .batch-field.full {
+        grid-column: auto;
+    }
+
+    .batch-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .batch-submit,
+    .batch-cancel {
+        text-align: center;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="batch-wrap">
+
+    <div class="batch-heading">
+        <div>
+            <h2>Create Product Import Batch</h2>
+            <p>Add product URLs and organise them into import jobs.</p>
+        </div>
+
+        <a href="{% url 'import_job_list' %}" class="batch-back">
+            View Import Jobs
+        </a>
+    </div>
+
+    {% if messages %}
+    <div class="batch-messages">
+        {% for message in messages %}
+        <div class="batch-message {% if message.tags == 'success' %}success{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="post" action="{% url 'bulk_product_import' %}" class="batch-card">
+        {% csrf_token %}
+
+        <div class="batch-section">
+            <h3>1. Import source</h3>
+
+            <div class="batch-grid">
+                <div class="batch-field full">
+                    <label for="source">Supplier / Website *</label>
+                    <select name="source" id="source" required>
+                        <option value="">Select import source</option>
+                        {% for source in sources %}
+                        <option value="{{ source.pk }}"
+                            {% if selected_source == source.pk|stringformat:"s" %}selected{% endif %}>
+                            {{ source.name }} — {{ source.platform }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    <span class="batch-help">
+                        All URLs in this batch must belong to the selected supplier's website.
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="batch-section">
+            <h3>2. Product organisation</h3>
+
+            <div class="batch-grid">
+                <div class="batch-field">
+                    <label for="category">Default category</label>
+                    <select name="category" id="category">
+                        <option value="">Choose category</option>
+                        {% for category in categories %}
+                        <option value="{{ category.pk }}"
+                            {% if selected_category == category.pk|stringformat:"s" %}selected{% endif %}>
+                            {{ category.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    <span class="batch-help">
+                        Applied to every product in this batch. You can change individual products later.
+                    </span>
+                </div>
+
+                <div class="batch-field">
+                    <label for="brand">Default brand</label>
+                    <select name="brand" id="brand">
+                        <option value="">No default brand</option>
+                        {% for brand in brands %}
+                        <option value="{{ brand.pk }}"
+                            {% if selected_brand == brand.pk|stringformat:"s" %}selected{% endif %}>
+                            {{ brand.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    <span class="batch-help">
+                        You can assign or change brands during product review.
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="batch-section">
+            <h3>3. Product URLs</h3>
+
+            <div class="batch-field full">
+                <label for="urls">Paste product links *</label>
+
+                <textarea
+                    name="urls"
+                    id="urls"
+                    required
+                    placeholder="https://supplier.com/product/product-one&#10;https://supplier.com/product/product-two&#10;https://supplier.com/product/product-three"
+                >{{ submitted_urls|default:"" }}</textarea>
+
+                <div class="batch-count">
+                    <span>One product URL per line. Maximum {{ max_bulk_urls|default:15 }} URLs.</span>
+                    <strong id="urlCount">0 / {{ max_bulk_urls|default:15 }}</strong>
+                </div>
+
+                <span class="batch-help">
+                    Duplicate links are ignored. Only HTTP and HTTPS product URLs are accepted.
+                </span>
+            </div>
+        </div>
+
+        <div class="batch-notice">
+            <strong>What happens next?</strong><br>
+            Creating this batch adds individual jobs to Import Jobs. It does not publish products.
+            Open Import Jobs and run the imports. Extracted products will then appear under Product Review,
+            where you can edit, approve and publish them.
+        </div>
+
+        <div class="batch-actions">
+            <a href="{% url 'import_job_list' %}" class="batch-cancel">Cancel</a>
+            <button type="submit" class="batch-submit" id="submitBatch">
+                Create Import Jobs
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+(function () {
+    const textarea = document.getElementById("urls");
+    const counter = document.getElementById("urlCount");
+    const submit = document.getElementById("submitBatch");
+    const maximum = {{ max_bulk_urls|default:15 }};
+
+    function updateCount() {
+        const urls = textarea.value
+            .split(/\r?\n/)
+            .map(value => value.trim())
+            .filter(Boolean);
+
+        const uniqueUrls = [...new Set(urls)];
+
+        counter.textContent = uniqueUrls.length + " / " + maximum;
+
+        if (uniqueUrls.length > maximum) {
+            counter.style.color = "#d71920";
+            submit.disabled = true;
+            submit.textContent = "Too many URLs";
+        } else {
+            counter.style.color = "";
+            submit.disabled = false;
+            submit.textContent = "Create Import Jobs";
+        }
+    }
+
+    textarea.addEventListener("input", updateCount);
+    updateCount();
+})();
+</script>
+{% endblock %}

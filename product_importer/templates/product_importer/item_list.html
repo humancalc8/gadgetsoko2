@@ -1,0 +1,432 @@
+
+{% extends 'baseadmin.html' %}
+
+{% block title %}Import Items | Gadget Soko{% endblock %}
+{% block header %}Product Review & Publishing{% endblock %}
+
+{% block extra_css %}
+<style>
+.import-wrap{max-width:1550px;margin:auto}
+.page-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.page-heading h2{font-size:23px;font-weight:750;color:#172033;margin:0}
+.page-heading p{font-size:13px;color:#778092;margin:6px 0 0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:20px}
+.stat-card{background:#fff;border:1px solid #e8eaf0;border-radius:9px;padding:17px}
+.stat-label{font-size:11px;color:#8992a0;text-transform:uppercase;font-weight:750;letter-spacing:.4px}
+.stat-value{font-size:25px;color:#172033;font-weight:800;margin-top:7px}
+.panel{background:#fff;border:1px solid #e8eaf0;border-radius:10px;padding:18px;margin-bottom:20px}
+.filters{display:flex;gap:10px;flex-wrap:wrap}
+.filters input,.filters select,.bulk-controls select,.bulk-controls input{height:40px;border:1px solid #dfe3ea;border-radius:6px;padding:0 11px;background:#fff;color:#263247;font-size:13px}
+.filters input{flex:1;min-width:200px}
+.filters select{min-width:170px}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:6px;padding:10px 14px;font-size:12px;font-weight:750;text-decoration:none;cursor:pointer}
+.btn-dark{background:#172033;color:#fff}
+.btn-red{background:#d71920;color:#fff}
+.btn-light{background:#f1f3f6;color:#344054}
+.btn:hover{opacity:.88}
+.bulk-header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.bulk-header h3{font-size:15px;color:#172033;margin:0}
+.bulk-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bulk-controls select{min-width:175px}
+.bulk-controls input{width:125px}
+.bulk-extra{display:none}
+.bulk-note{font-size:11px;color:#858e9d;margin-top:10px}
+.table-wrap{overflow-x:auto}
+.items-table{width:100%;border-collapse:collapse;min-width:1050px}
+.items-table th{background:#f7f8fa;text-align:left;padding:12px 10px;color:#778092;font-size:10px;text-transform:uppercase;letter-spacing:.45px;white-space:nowrap}
+.items-table td{padding:13px 10px;border-bottom:1px solid #edf0f4;color:#344054;font-size:12px;vertical-align:middle}
+.items-table tr:last-child td{border-bottom:0}
+.product-title{font-size:13px;font-weight:750;color:#172033;max-width:260px}
+.product-url{display:block;max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#8992a0;font-size:10px;margin-top:5px;text-decoration:none}
+.product-meta{font-size:11px;color:#8992a0;margin-top:4px}
+.price{font-weight:750;color:#172033;white-space:nowrap}
+.status{display:inline-block;padding:5px 8px;border-radius:20px;font-size:9px;font-weight:800;text-transform:uppercase;white-space:nowrap;background:#f0f1f4;color:#626b7a}
+.status-approved,.status-imported{background:#e8f6ee;color:#187344}
+.status-extracted,.status-needs_review{background:#fff4df;color:#946000}
+.status-failed,.status-rejected,.status-duplicate{background:#fdebed;color:#b4232c}
+.status-discovered,.status-extracting{background:#eaf2ff;color:#2458a6}
+.row-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.row-actions form{display:inline}
+.action-link{color:#d71920;font-weight:750;text-decoration:none;font-size:11px}
+.small-btn{border:0;border-radius:5px;padding:8px 10px;font-size:10px;font-weight:750;cursor:pointer}
+.small-publish{background:#d71920;color:#fff}
+.small-approve{background:#172033;color:#fff}
+.small-disabled{color:#8992a0;font-size:10px}
+.empty{text-align:center;padding:45px 15px;color:#8992a0}
+.empty strong{display:block;color:#263247;font-size:15px;margin-bottom:6px}
+.pagination{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px;color:#778092;font-size:12px}
+.pagination a,.pagination span{padding:8px 11px;border:1px solid #e3e6ec;border-radius:5px;text-decoration:none;color:#344054}
+.pagination .current{background:#172033;color:#fff}
+@media(max-width:700px){
+ .stats{grid-template-columns:1fr}
+ .panel{padding:13px}
+ .filters{display:grid;grid-template-columns:1fr}
+ .filters input,.filters select{width:100%;min-width:0}
+ .bulk-controls{display:grid;grid-template-columns:1fr 1fr;width:100%}
+ .bulk-controls select{min-width:0;width:100%}
+ .bulk-controls input{width:100%}
+ .bulk-controls .btn{width:100%}
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="import-wrap">
+
+    <div class="page-heading">
+        <div>
+            <h2>Imported Products</h2>
+            <p>Review extracted products, approve them and publish them to your live catalogue.</p>
+        </div>
+        <a href="{% url 'import_job_list' %}" class="btn btn-dark">
+            View Import Jobs
+        </a>
+    </div>
+
+    <div class="stats">
+        <div class="stat-card">
+            <div class="stat-label">Awaiting Review</div>
+            <div class="stat-value">{{ review_count }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Approved, Ready to Publish</div>
+            <div class="stat-value">{{ approved_count }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Published to Catalogue</div>
+            <div class="stat-value">{{ published_count }}</div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <form method="get" class="filters">
+            <input
+                type="search"
+                name="q"
+                value="{{ search_query }}"
+                placeholder="Search product, brand, URL or external ID..."
+            >
+
+            <select name="status">
+                <option value="">All statuses</option>
+                {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <button class="btn btn-dark" type="submit">Filter</button>
+            <a class="btn btn-light" href="{% url 'import_item_list' %}">Clear</a>
+        </form>
+    </div>
+
+    <div class="panel">
+
+        <form
+            id="bulk-form"
+            method="post"
+            action="{% url 'bulk_manage_import_items' %}"
+        >
+            {% csrf_token %}
+
+            <div class="bulk-header">
+                <h3>Bulk Product Operations</h3>
+
+                <div class="bulk-controls">
+                    <select name="bulk_action" id="bulk-action" required>
+                        <option value="">Choose an action</option>
+                        <option value="approve">Approve selected</option>
+                        <option value="publish">Publish selected</option>
+                        <option value="reject">Reject selected</option>
+                        <option value="set_brand">Set brand</option>
+                        <option value="clear_brand">Clear brand</option>
+                        <option value="set_category">Set category</option>
+                        <option value="set_price">Set price</option>
+                        <option value="adjust_price_fixed">Adjust price by amount</option>
+                        <option value="adjust_price_percent">Adjust price by percentage</option>
+                        <option value="set_stock">Set stock quantity</option>
+                        <option value="adjust_stock">Adjust stock quantity</option>
+                    </select>
+
+                    <select name="brand_id" id="bulk-brand" class="bulk-extra">
+                        <option value="">Select brand</option>
+                        {% for brand in brands %}
+                            <option value="{{ brand.pk }}">{{ brand.name }}</option>
+                        {% endfor %}
+                    </select>
+
+                    <select name="category_id" id="bulk-category" class="bulk-extra">
+                        <option value="">Select category</option>
+                        {% for category in categories %}
+                            <option value="{{ category.pk }}">{{ category.name }}</option>
+                        {% endfor %}
+                    </select>
+
+                    <input
+                        type="number"
+                        name="bulk_value"
+                        id="bulk-value"
+                        class="bulk-extra"
+                        step="0.01"
+                        placeholder="Enter value"
+                    >
+
+                    <button type="submit" class="btn btn-red">
+                        Apply to Selected
+                    </button>
+                </div>
+            </div>
+
+            <div class="bulk-note">
+                Select products using the checkboxes below. Bulk operations apply to selected products on this page only.
+                Publishing is available only for approved, unpublished products.
+            </div>
+        </form>
+
+        <div class="table-wrap" style="margin-top:16px">
+            <table class="items-table">
+                <thead>
+                    <tr>
+                        <th>
+                            <input type="checkbox" id="select-all" aria-label="Select all visible products">
+                        </th>
+                        <th>Product</th>
+                        <th>Source / Job</th>
+                        <th>Price</th>
+                        <th>Brand</th>
+                        <th>Status</th>
+                        <th>Catalogue Product</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in items %}
+                    <tr>
+                        <td>
+                            <input
+                                type="checkbox"
+                                class="item-checkbox"
+                                name="selected_items"
+                                value="{{ item.pk }}"
+                                form="bulk-form"
+                                aria-label="Select {{ item.title|default:item.product_url }}"
+                            >
+                        </td>
+
+                        <td>
+                            <div class="product-title">
+                                {{ item.title|default:"Untitled product" }}
+                            </div>
+                            <a
+                                class="product-url"
+                                href="{{ item.product_url }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                {{ item.product_url }}
+                            </a>
+                            {% if item.external_id %}
+                                <div class="product-meta">ID: {{ item.external_id }}</div>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <strong>Job #{{ item.job_id }}</strong>
+                            <div class="product-meta">
+                                {{ item.job.source|default:"Manual source" }}
+                            </div>
+                        </td>
+
+                        <td>
+                            {% if item.price %}
+                                <span class="price">{{ item.currency }} {{ item.price|floatformat:2 }}</span>
+                            {% else %}
+                                <span class="small-disabled">Not available</span>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ item.brand_name|default:"—" }}</td>
+
+                        <td>
+                            <span class="status status-{{ item.status|lower }}">
+                                {{ item.get_status_display }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {% if item.product %}
+                                <strong>{{ item.product.name }}</strong>
+                                <div class="product-meta">Product #{{ item.product_id }}</div>
+                            {% elif item.duplicate_product %}
+                                <span class="product-meta">
+                                    Duplicate: {{ item.duplicate_product.name }}
+                                </span>
+                            {% else %}
+                                <span class="small-disabled">Not published</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <div class="row-actions">
+
+                                <a
+                                    class="action-link"
+                                    href="{% url 'import_item_detail' item.pk %}"
+                                >
+                                    Review
+                                </a>
+
+                                {% if item.status == "extracted" or item.status == "needs_review" %}
+                                    <form method="post" action="{% url 'approve_import_item' item.pk %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="small-btn small-approve">
+                                            Approve
+                                        </button>
+                                    </form>
+
+                                {% elif item.status == "approved" and not item.product_id %}
+                                    <form
+                                        method="post"
+                                        action="{% url 'publish_import_item' item.pk %}"
+                                        onsubmit="return confirm('Publish this product to the Gadget Soko catalogue?');"
+                                    >
+                                        {% csrf_token %}
+                                        <button type="submit" class="small-btn small-publish">
+                                            Publish
+                                        </button>
+                                    </form>
+
+                                {% elif item.status == "imported" %}
+                                    <span class="small-disabled">Published</span>
+
+                                {% else %}
+                                    <span class="small-disabled">Review required</span>
+                                {% endif %}
+
+                            </div>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="8">
+                            <div class="empty">
+                                <strong>No imported items found</strong>
+                                Run an import job first. Extracted products will appear here for review.
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if items.has_other_pages %}
+        <div class="pagination">
+            <span>
+                Page {{ items.number }} of {{ items.paginator.num_pages }}
+            </span>
+
+            <div>
+                {% if items.has_previous %}
+                    <a href="?page={{ items.previous_page_number }}&q={{ search_query|urlencode }}&status={{ selected_status|urlencode }}">Previous</a>
+                {% endif %}
+
+                <span class="current">{{ items.number }}</span>
+
+                {% if items.has_next %}
+                    <a href="?page={{ items.next_page_number }}&q={{ search_query|urlencode }}&status={{ selected_status|urlencode }}">Next</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+
+<script>
+(function () {
+    const action = document.getElementById("bulk-action");
+    const brand = document.getElementById("bulk-brand");
+    const category = document.getElementById("bulk-category");
+    const value = document.getElementById("bulk-value");
+    const selectAll = document.getElementById("select-all");
+    const checkboxes = document.querySelectorAll(".item-checkbox");
+    const bulkForm = document.getElementById("bulk-form");
+
+    function updateBulkFields() {
+        const selected = action.value;
+
+        brand.style.display = selected === "set_brand" ? "block" : "none";
+        category.style.display = selected === "set_category" ? "block" : "none";
+
+        const needsValue = [
+            "set_price",
+            "adjust_price_fixed",
+            "adjust_price_percent",
+            "set_stock",
+            "adjust_stock"
+        ].includes(selected);
+
+        value.style.display = needsValue ? "block" : "none";
+
+        if (selected === "set_stock" || selected === "adjust_stock") {
+            value.step = "1";
+            value.placeholder = "Whole number";
+        } else if (selected === "adjust_price_percent") {
+            value.step = "0.01";
+            value.placeholder = "Percentage";
+        } else {
+            value.step = "0.01";
+            value.placeholder = "Enter value";
+        }
+    }
+
+    action.addEventListener("change", updateBulkFields);
+    updateBulkFields();
+
+    selectAll.addEventListener("change", function () {
+        checkboxes.forEach(function (checkbox) {
+            checkbox.checked = selectAll.checked;
+        });
+    });
+
+    checkboxes.forEach(function (checkbox) {
+        checkbox.addEventListener("change", function () {
+            selectAll.checked = Array.from(checkboxes).every(
+                item => item.checked
+            );
+        });
+    });
+
+    bulkForm.addEventListener("submit", function (event) {
+        const selectedItems = Array.from(checkboxes).filter(
+            checkbox => checkbox.checked
+        );
+
+        if (!selectedItems.length) {
+            event.preventDefault();
+            alert("Select at least one product.");
+            return;
+        }
+
+        if (!action.value) {
+            event.preventDefault();
+            alert("Choose a bulk action.");
+            return;
+        }
+
+        if (action.value === "publish") {
+            if (!confirm(
+                "Publish " + selectedItems.length +
+                " selected products to the live catalogue?"
+            )) {
+                event.preventDefault();
+            }
+        }
+    });
+})();
+</script>
+{% endblock %}

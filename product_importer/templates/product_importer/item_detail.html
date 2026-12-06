@@ -1,0 +1,390 @@
+
+{% extends 'baseadmin.html' %}
+
+{% block title %}Review Imported Product | Gadget Soko{% endblock %}
+{% block header %}Product Review{% endblock %}
+
+{% block extra_css %}
+<style>
+.review-wrap{max-width:1250px;margin:auto;padding:8px 0 40px}
+.review-heading{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:22px}
+.review-heading h2{font-size:23px;color:#172033;margin:0 0 5px;font-weight:750}
+.review-heading p{font-size:13px;color:#818a99;margin:0}
+.back-link{font-size:12px;font-weight:700;color:#d71920;text-decoration:none}
+.review-grid{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:18px;align-items:start}
+.panel{background:#fff;border:1px solid #e8eaf0;border-radius:9px;margin-bottom:17px;overflow:hidden}
+.panel-head{padding:17px 20px;border-bottom:1px solid #edf0f4}
+.panel-head h3{font-size:14px;font-weight:750;color:#263247;margin:0}
+.panel-body{padding:20px}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:17px}
+.field{margin-bottom:16px;min-width:0}
+.field.full{grid-column:1/-1}
+.field label{display:block;color:#596477;font-size:11px;font-weight:750;margin-bottom:7px}
+.field input,.field select,.field textarea{width:100%;box-sizing:border-box;border:1px solid #dfe3e9;border-radius:6px;padding:10px 11px;color:#273246;font-size:12px;background:#fff;outline:none}
+.field textarea{resize:vertical;min-height:90px;line-height:1.6}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:#d71920;box-shadow:0 0 0 3px rgba(215,25,32,.07)}
+.field-help{font-size:10px;color:#929aa7;margin-top:5px;line-height:1.5}
+.error-text{font-size:11px;color:#bd252d;margin-top:5px}
+.field input[readonly]{background:#f5f6f8;color:#687386;cursor:not-allowed}
+.price-section{grid-column:1/-1;background:#f8f9fb;border:1px solid #e7eaf0;border-radius:8px;padding:16px}
+.price-section h4{font-size:12px;color:#263247;margin:0 0 5px}
+.price-section>p{font-size:11px;color:#7e8795;line-height:1.6;margin:0 0 14px}
+.price-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.supplier-price{background:#eef1f5;border:1px solid #e1e5eb;border-radius:7px;padding:13px}
+.supplier-price label,.kes-price label{display:block;font-size:10px;font-weight:750;color:#687386;margin-bottom:7px}
+.supplier-value{font-size:20px;font-weight:800;color:#364256;overflow-wrap:anywhere}
+.supplier-note{font-size:10px;color:#87909e;margin-top:5px;line-height:1.5}
+.kes-price{background:#fff;border:1px solid #dce2e9;border-radius:7px;padding:13px}
+.kes-price label{color:#263247}
+.kes-price input{width:100%;box-sizing:border-box;padding:11px;border:1px solid #dfe3e9;border-radius:6px;font-size:17px;font-weight:750;color:#172033;outline:none}
+.kes-price input:focus{border-color:#d71920;box-shadow:0 0 0 3px rgba(215,25,32,.07)}
+.price-warning{font-size:10px;color:#a16b16;margin-top:7px;line-height:1.5}
+.save-button,.action-button{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:6px;padding:11px 16px;font-size:12px;font-weight:750;cursor:pointer;text-decoration:none}
+.save-button{background:#172033;color:#fff}
+.save-button:hover{background:#29364e}
+.action-button{width:100%;margin-top:9px}
+.approve-button{background:#16865b;color:#fff}
+.publish-button{background:#d71920;color:#fff}
+.reject-button{background:#fff;color:#b4232d;border:1px solid #f0c7ca}
+.neutral-button{background:#f1f3f6;color:#455064}
+.action-button:disabled{opacity:.45;cursor:not-allowed}
+.status-line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.status-badge{display:inline-block;padding:6px 10px;border-radius:5px;background:#f0f2f5;color:#596477;font-size:10px;font-weight:750}
+.status-approved,.status-imported{background:#e8f6ef;color:#147a4c}
+.status-failed,.status-rejected{background:#fff0f0;color:#b4232d}
+.status-needs_review,.status-discovered,.status-extracted{background:#fff5df;color:#94620b}
+.status-duplicate{background:#f0edff;color:#6751a5}
+.status-extracting{background:#eaf2ff;color:#315eaa}
+.validation-box{padding:14px;background:#fff5f2;border:1px solid #f4d4cb;border-radius:7px;margin-bottom:17px}
+.validation-box h4{font-size:12px;color:#a43b2a;margin:0 0 8px}
+.validation-box ul{margin:0;padding-left:18px;color:#8d4438;font-size:11px;line-height:1.8}
+.success-box{padding:13px;background:#eaf7f0;border:1px solid #ccebd9;border-radius:7px;color:#16764d;font-size:12px;margin-bottom:15px}
+.image-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.image-grid img{width:100%;height:135px;object-fit:contain;border:1px solid #edf0f4;border-radius:6px;background:#f8f9fb}
+.source-url{display:block;color:#d71920;font-size:11px;overflow-wrap:anywhere;text-decoration:none;line-height:1.6}
+.meta-row{padding:11px 0;border-bottom:1px solid #eff1f4}
+.meta-row:last-child{border-bottom:0}
+.meta-label{display:block;font-size:10px;color:#929aa7;margin-bottom:4px}
+.meta-value{font-size:12px;color:#354156;font-weight:650;overflow-wrap:anywhere}
+.side-note{font-size:11px;color:#858e9c;line-height:1.6;margin-top:12px}
+.form-footer{border-top:1px solid #edf0f4;padding-top:17px;display:flex;justify-content:flex-end}
+.duplicate-link{font-size:11px;color:#d71920;font-weight:700;text-decoration:none}
+@media(max-width:850px){.review-grid{grid-template-columns:1fr}}
+@media(max-width:550px){
+.field-grid,.price-grid{grid-template-columns:1fr}
+.field.full,.price-section{grid-column:auto}
+.panel-body{padding:15px}
+.review-heading h2{font-size:20px}
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="review-wrap">
+
+    <div class="review-heading">
+        <div>
+            <h2>Review Product</h2>
+            <p>Inspect and correct extracted information before publishing it to your store.</p>
+        </div>
+        <a href="{% url 'import_item_list' %}" class="back-link">← All Imported Products</a>
+    </div>
+
+    <div class="review-grid">
+
+        <div class="main-column">
+
+            {% if item.validation_errors %}
+            <div class="validation-box">
+                <h4>Validation issues to resolve</h4>
+                <ul>
+                    {% for error in item.validation_errors %}
+                    <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            {% if item.error_message %}
+            <div class="validation-box">
+                <h4>Importer message</h4>
+                {{ item.error_message }}
+            </div>
+            {% endif %}
+
+            {% if item.status == 'IMPORTED' %}
+            <div class="success-box">
+                This product has already been added to your store.
+            </div>
+            {% endif %}
+
+            <section class="panel">
+                <div class="panel-head">
+                    <h3>Product Information</h3>
+                </div>
+
+                <div class="panel-body">
+                    <form method="post">
+                        {% csrf_token %}
+
+                        {% if form.non_field_errors %}
+                        <div class="validation-box">{{ form.non_field_errors }}</div>
+                        {% endif %}
+
+                        <div class="field-grid">
+
+                            <div class="price-section">
+                                <h4>Product Pricing</h4>
+                                <p>
+                                    The supplier price is the original extracted amount.
+                                    Enter a separate final selling price in Kenyan shillings.
+                                    The original supplier price will not be overwritten.
+                                </p>
+
+                                <div class="price-grid">
+
+                                    <div class="supplier-price">
+                                        <label>ORIGINAL SUPPLIER PRICE</label>
+                                        <div class="supplier-value">
+                                            {% if item.price %}
+                                                {{ item.currency|default:"Currency not identified" }}
+                                                {{ item.price|floatformat:2 }}
+                                            {% else %}
+                                                Not available
+                                            {% endif %}
+                                        </div>
+                                        <div class="supplier-note">
+                                            Extracted from the supplier's product page.
+                                            This value is preserved for reference.
+                                        </div>
+                                    </div>
+
+                                    <div class="kes-price">
+                                        <label for="{{ form.selling_price_kes.id_for_label }}">
+                                            FINAL GADGET SOKO SELLING PRICE (KSh)
+                                        </label>
+
+                                        {{ form.selling_price_kes }}
+
+                                        {% if form.selling_price_kes.errors %}
+                                        <div class="error-text">
+                                            {{ form.selling_price_kes.errors }}
+                                        </div>
+                                        {% endif %}
+
+                                        <div class="price-warning">
+                                            Enter the price customers will pay on Gadget Soko.
+                                            This is the price that will be published to your store.
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            {% for field in form %}
+                                {% if field.name != 'price' and field.name != 'currency' and field.name != 'selling_price_kes' %}
+
+                                <div class="field
+                                    {% if field.name == 'short_description' or field.name == 'detailed_description' or field.name == 'specifications' or field.name == 'image_urls' %}full{% endif %}">
+
+                                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+
+                                    {{ field }}
+
+                                    {% if field.help_text %}
+                                    <div class="field-help">{{ field.help_text }}</div>
+                                    {% endif %}
+
+                                    {% if field.errors %}
+                                    <div class="error-text">{{ field.errors }}</div>
+                                    {% endif %}
+                                </div>
+
+                                {% endif %}
+                            {% endfor %}
+
+                        </div>
+
+                        {% if item.status != 'IMPORTED' and item.status != 'REJECTED' %}
+                        <div class="form-footer">
+                            <button type="submit" class="save-button">
+                                Save Product Changes
+                            </button>
+                        </div>
+                        {% endif %}
+                    </form>
+                </div>
+            </section>
+
+            {% if item.image_urls %}
+            <section class="panel">
+                <div class="panel-head">
+                    <h3>Extracted Product Images</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="image-grid">
+                        {% for image_url in item.image_urls %}
+                            <img
+                                src="{{ image_url }}"
+                                alt="{{ item.title }}"
+                                loading="lazy"
+                                decoding="async"
+                                {% if forloop.first %}fetchpriority="high"{% endif %}
+                            >
+                        {% endfor %}
+                    </div>
+                </div>
+            </section>
+            {% endif %}
+
+            {% if item.duplicate_product %}
+            <section class="panel">
+                <div class="panel-head">
+                    <h3>Possible Duplicate Product</h3>
+                </div>
+                <div class="panel-body">
+                    <p class="side-note">The importer has associated this item with an existing product:</p>
+                    <div class="meta-value">{{ item.duplicate_product }}</div>
+                </div>
+            </section>
+            {% endif %}
+
+        </div>
+
+        <aside class="side-column">
+
+            <section class="panel">
+                <div class="panel-head">
+                    <h3>Import Status</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="status-line">
+                        <span class="meta-label">Current status</span>
+                        <span class="status-badge status-{{ item.status|lower }}">
+                            {{ item.get_status_display }}
+                        </span>
+                    </div>
+
+                    <div class="meta-row">
+                        <span class="meta-label">Import item ID</span>
+                        <span class="meta-value">#{{ item.pk }}</span>
+                    </div>
+
+                    <div class="meta-row">
+                        <span class="meta-label">Import job</span>
+                        <span class="meta-value">
+                            {% if item.job %}
+                            <a class="duplicate-link" href="{% url 'import_job_detail' item.job.pk %}">
+                                Job #{{ item.job.pk }}
+                            </a>
+                            {% else %}—{% endif %}
+                        </span>
+                    </div>
+
+                    <div class="meta-row">
+                        <span class="meta-label">Discovered</span>
+                        <span class="meta-value">{{ item.created_at|date:"d M Y, H:i" }}</span>
+                    </div>
+
+                    <div class="meta-row">
+                        <span class="meta-label">Last updated</span>
+                        <span class="meta-value">{{ item.updated_at|date:"d M Y, H:i" }}</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-head">
+                    <h3>Review Actions</h3>
+                </div>
+                <div class="panel-body">
+
+                    {% if item.status == 'DISCOVERED' or item.status == 'EXTRACTED' %}
+                    <form method="post" action="{% url 'mark_item_for_review' item.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="action-button neutral-button">
+                            Mark as Ready for Review
+                        </button>
+                    </form>
+                    {% endif %}
+
+                    {% if item.status == 'NEEDS_REVIEW' or item.status == 'EXTRACTED' %}
+                    <form method="post" action="{% url 'approve_import_item' item.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="action-button approve-button">
+                            Approve Product
+                        </button>
+                    </form>
+                    {% endif %}
+
+                    {% if item.status == 'APPROVED' and not item.product_id %}
+                    <form method="post" action="{% url 'publish_import_item' item.pk %}"
+                          onsubmit="return confirm('Publish this approved product into the Gadget Soko catalogue?');">
+                        {% csrf_token %}
+                        <button type="submit" class="action-button publish-button">
+                            Publish to Store
+                        </button>
+                    </form>
+                    {% endif %}
+
+                    {% if item.status != 'IMPORTED' and item.status != 'REJECTED' %}
+                    <form method="post" action="{% url 'reject_import_item' item.pk %}"
+                          onsubmit="return confirm('Are you sure you want to reject this product?');">
+                        {% csrf_token %}
+                        <button type="submit" class="action-button reject-button">
+                            Reject Product
+                        </button>
+                    </form>
+                    {% endif %}
+
+                    {% if item.status == 'IMPORTED' and item.product %}
+                    <div class="success-box">
+                        Successfully published.
+                    </div>
+                    {% endif %}
+
+                    {% if item.status == 'APPROVED' %}
+                    <p class="side-note">
+                        This product has passed approval and is ready to be published.
+                    </p>
+                    {% elif item.status == 'REJECTED' %}
+                    <p class="side-note">
+                        This item has been rejected and cannot be edited.
+                    </p>
+                    {% elif item.status == 'IMPORTED' %}
+                    <p class="side-note">
+                        This product has already been imported.
+                    </p>
+                    {% else %}
+                    <p class="side-note">
+                        Save your changes before approving. The supplier currency
+                        does not need to be KES. The final Gadget Soko selling
+                        price must be entered in KSh.
+                    </p>
+                    {% endif %}
+
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-head">
+                    <h3>Original Product Source</h3>
+                </div>
+                <div class="panel-body">
+                    <a class="source-url" href="{{ item.product_url }}" target="_blank" rel="noopener noreferrer">
+                        Open original product page ↗
+                    </a>
+
+                    {% if item.external_id %}
+                    <div class="meta-row">
+                        <span class="meta-label">External ID</span>
+                        <span class="meta-value">{{ item.external_id }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </section>
+
+        </aside>
+    </div>
+</div>
+{% endblock %}

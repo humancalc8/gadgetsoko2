@@ -9,6 +9,9 @@ from typing import Any
 class ExtractedProduct:
     """
     Standard product structure returned by every extractor.
+
+    Stock is optional because many supplier websites disclose
+    availability without disclosing an actual quantity.
     """
 
     title: str = ""
@@ -29,7 +32,9 @@ class ExtractedProduct:
     specifications: dict[str, Any] = field(default_factory=dict)
     image_urls: list[str] = field(default_factory=list)
 
+    stock: int | None = None
     availability: str = ""
+
     source_platform: str = "unknown"
 
     raw_data: dict[str, Any] = field(default_factory=dict)
@@ -58,6 +63,8 @@ class BaseExtractor(ABC):
             return ""
 
         if isinstance(value, list):
-            value = " ".join(str(item) for item in value)
+            value = " ".join(
+                str(item) for item in value
+            )
 
         return " ".join(str(value).split())

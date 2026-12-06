@@ -1,20 +1,32 @@
 
 import json
+import logging
 import re
+
 from decimal import Decimal, InvalidOperation
-from urllib.parse import urljoin, urlparse
+from urllib.parse import urljoin, urlsplit
 
 from bs4 import BeautifulSoup
 
 from .base import BaseExtractor, ExtractedProduct
 
 
+logger = logging.getLogger(__name__)
+
+
 class HTMLExtractor(BaseExtractor):
     """
     Fallback extractor for ordinary HTML product pages.
 
-    Extracts product information, primary/gallery images,
-    selectable colours and embedded product JSON.
+    Extracts:
+    - Product name, price and currency
+    - SKU, brand and category
+    - Product descriptions
+    - Primary and gallery images
+    - Product specifications
+    - Colour variations
+    - Explicit numeric stock quantities
+    - Product availability
     """
 
     name = "html"
@@ -31,11 +43,11 @@ class HTMLExtractor(BaseExtractor):
     PRICE_SELECTORS = [
         "[itemprop='price']",
         ".woocommerce-Price-amount",
-        ".price",
         ".product-price",
         ".price-box .price",
         ".current-price",
         "[data-product-price]",
+        ".price",
     ]
 
     DESCRIPTION_SELECTORS = [
@@ -91,23 +103,47 @@ class HTMLExtractor(BaseExtractor):
         ".breadcrumb a",
     ]
 
+    STOCK_SELECTORS = [
+        "[itemprop='inventoryLevel']",
+        "[itemprop='inventoryQuantity']",
+        "[data-stock-quantity]",
+        "[data-inventory-quantity]",
+        "[data-stock]",
+        ".stock-quantity",
+        ".inventory-quantity",
+    ]
+
+    AVAILABILITY_SELECTORS = [
+        "[itemprop='availability']",
+        ".stock",
+        ".stock-status",
+        ".availability",
+        ".product-availability",
+    ]
+
+    MAX_IMAGES = 20
+    MAX_SPECIFICATIONS = 100
+
+    # ---------------------------------------------------------
+    # MAIN EXTRACTION
+    # ---------------------------------------------------------
+
     def extract(self, html, page_url):
+        if not isinstance(html, str) or not html.strip():
+            return []
+
         soup = BeautifulSoup(html, "html.parser")
 
-        # Preserve embedded JSON before removing script elements.
         script_contents = [
             script.string or script.get_text(" ", strip=True)
             for script in soup.find_all("script")
             if script.get_text(strip=True)
         ]
 
-        # Remove elements unrelated to visible product content.
-        for element in soup.select(
-            "script, style, noscript, iframe, svg, nav, footer, header"
-        ):
-            element.decompose()
-
-        title = self._first_text(soup, self.TITLE_SELECTORS)
+        title = self._first_text(
+            soup,
+            self.TITLE_SELECTORS,
+        )
 
         if not title:
             title = self._meta_content(
@@ -145,17 +181,26 @@ class HTMLExtractor(BaseExtractor):
 
         price, currency = self._extract_price(soup)
 
-        sku = self._first_text(soup, self.SKU_SELECTORS)
-        brand = self._first_text(soup, self.BRAND_SELECTORS)
-
-        category = self._first_text(
+        sku = self._first_text(
             soup,
-            self.CATEGORY_SELECTORS,
+            self.SKU_SELECTORS,
         )
 
-        images = self._extract_images(soup, page_url)
+        brand = self._first_text(
+            soup,
+            self.BRAND_SELECTORS,
+        )
 
-        specifications = self._extract_specifications(soup)
+        category = self._extract_category(soup)
+
+        images = self._extract_images(
+            soup,
+            page_url,
+        )
+
+        specifications = self._extract_specifications(
+            soup
+        )
 
         colours = self._extract_colours(
             soup,
@@ -165,11 +210,14 @@ class HTMLExtractor(BaseExtractor):
         if colours:
             specifications["Color"] = ", ".join(colours)
 
+        stock = self._extract_stock(soup)
+
         availability = self._extract_availability(soup)
 
         product = ExtractedProduct(
             title=title,
             product_url=page_url,
+            external_id=sku,
             sku=sku,
             brand=brand,
             category=category,
@@ -179,16 +227,24 @@ class HTMLExtractor(BaseExtractor):
             description=description,
             specifications=specifications,
             image_urls=images,
+            stock=stock,
             availability=availability,
-            source_platform="unknown",
+            source_platform=self._detect_source_platform(
+                page_url
+            ),
             raw_data={
                 "extractor": self.name,
                 "page_url": page_url,
                 "extracted_colours": colours,
+                "stock_extracted": stock is not None,
             },
         )
 
         return [product]
+
+    # ---------------------------------------------------------
+    # TEXT HELPERS
+    # ---------------------------------------------------------
 
     def _first_text(self, soup, selectors):
         for selector in selectors:
@@ -200,6 +256,7 @@ class HTMLExtractor(BaseExtractor):
             value = (
                 element.get("content")
                 or element.get("data-price")
+                or element.get("data-value")
                 or element.get_text(" ", strip=True)
             )
 
@@ -218,40 +275,47 @@ class HTMLExtractor(BaseExtractor):
             )
 
             if element and element.get("content"):
-                return self.clean_text(element["content"])
+                return self.clean_text(
+                    element["content"]
+                )
 
         return ""
 
+    # ---------------------------------------------------------
+    # PRICE AND CURRENCY
+    # ---------------------------------------------------------
+
     def _extract_price(self, soup):
         for selector in self.PRICE_SELECTORS:
-            element = soup.select_one(selector)
+            elements = soup.select(selector)
 
-            if not element:
-                continue
+            for element in elements:
+                raw_price = (
+                    element.get("content")
+                    or element.get("data-product-price")
+                    or element.get("data-price")
+                    or element.get_text(" ", strip=True)
+                )
 
-            raw_price = (
-                element.get("content")
-                or element.get("data-product-price")
-                or element.get("data-price")
-                or element.get_text(" ", strip=True)
-            )
+                price = self._parse_decimal(raw_price)
 
-            price = self._parse_decimal(raw_price)
+                if price is None or price <= 0:
+                    continue
 
-            if price is None:
-                continue
+                currency = (
+                    element.get("data-currency")
+                    or element.get("data-currency-code")
+                    or ""
+                )
 
-            currency = (
-                element.get("data-currency")
-                or element.get("data-currency-code")
-                or ""
-            )
+                if not currency:
+                    currency = self._detect_currency(
+                        raw_price
+                    )
 
-            if not currency:
-                currency = self._detect_currency(raw_price)
+                return price, currency
 
-            return price, currency
-
+        # Open Graph price metadata.
         meta_price = soup.find(
             "meta",
             attrs={"property": "product:price:amount"},
@@ -273,24 +337,55 @@ class HTMLExtractor(BaseExtractor):
                 else ""
             )
 
-            return price, currency
+            if price is not None and price > 0:
+                return price, currency.upper()
 
         return None, ""
 
     def _parse_decimal(self, value):
+        if value is None or isinstance(value, bool):
+            return None
+
+        value = str(value).strip()
+
         if not value:
             return None
 
-        value = str(value).replace(",", "").strip()
+        # Remove common currency symbols and separators.
+        cleaned = re.sub(
+            r"[^\d.,]",
+            "",
+            value,
+        )
 
-        match = re.search(r"\d+(?:\.\d{1,4})?", value)
-
-        if not match:
+        if not cleaned:
             return None
 
+        # Do not interpret multiple decimal separators blindly.
+        if cleaned.count(".") > 1:
+            return None
+
+        if "," in cleaned:
+            # Treat comma as thousands separator where appropriate.
+            if re.fullmatch(r"\d{1,3}(,\d{3})+(\.\d+)?", cleaned):
+                cleaned = cleaned.replace(",", "")
+            elif "." not in cleaned and re.fullmatch(
+                r"\d+,\d{1,2}",
+                cleaned,
+            ):
+                cleaned = cleaned.replace(",", ".")
+            else:
+                return None
+
         try:
-            return Decimal(match.group())
-        except InvalidOperation:
+            result = Decimal(cleaned)
+
+            if not result.is_finite():
+                return None
+
+            return result
+
+        except (InvalidOperation, ValueError, TypeError):
             return None
 
     def _detect_currency(self, value):
@@ -315,48 +410,56 @@ class HTMLExtractor(BaseExtractor):
 
         return ""
 
+    # ---------------------------------------------------------
+    # PRODUCT IMAGES
+    # ---------------------------------------------------------
+
     def _extract_images(self, soup, page_url):
-        """
-        Extract product images in priority order.
-
-        The first returned image is intended to be the primary image.
-        Product gallery images take priority over generic page images.
-        """
-
         images = []
         seen = set()
 
         def add_image(candidate, element=None):
             if not candidate:
-                return
+                return False
 
             candidate = str(candidate).strip()
 
-            if not candidate:
-                return
+            if not candidate or candidate.startswith("data:"):
+                return False
 
-            if candidate.startswith("data:"):
-                return
+            try:
+                image_url = urljoin(
+                    page_url,
+                    candidate,
+                )
 
-            image_url = urljoin(page_url, candidate)
-            parsed = urlparse(image_url)
+                parsed = urlsplit(image_url)
 
-            if parsed.scheme not in ("http", "https"):
-                return
+                if (
+                    parsed.scheme.lower() not in ("http", "https")
+                    or not parsed.hostname
+                    or parsed.username
+                    or parsed.password
+                ):
+                    return False
+
+            except (ValueError, TypeError):
+                return False
 
             if image_url in seen:
-                return
+                return False
 
             if element and self._is_unwanted_image(
                 image_url,
                 element,
             ):
-                return
+                return False
 
             seen.add(image_url)
             images.append(image_url)
 
-        # Priority 1: actual product gallery.
+            return True
+
         priority_selectors = [
             ".woocommerce-product-gallery__image img",
             ".woocommerce-product-gallery img",
@@ -366,34 +469,17 @@ class HTMLExtractor(BaseExtractor):
             ".product-media img",
         ]
 
+        # First: actual product gallery.
         for selector in priority_selectors:
             for element in soup.select(selector):
-                candidates = [
-                    element.get("data-large_image"),
-                    element.get("data-zoom-image"),
-                    element.get("data-src"),
-                    element.get("data-lazy-src"),
-                    element.get("data-original"),
-                    element.get("src"),
-                ]
-
-                srcset = (
-                    element.get("data-srcset")
-                    or element.get("srcset")
-                )
-
-                if srcset:
-                    candidates.extend(
-                        self._best_srcset_candidate(srcset)
-                    )
-
-                for candidate in candidates:
-                    if candidate:
-                        add_image(candidate, element)
+                for candidate in self._image_candidates(element):
+                    if add_image(candidate, element):
                         break
 
-        # Priority 2: Open Graph main product image.
-        # Use as fallback if the page has no usable product gallery.
+                    if len(images) >= self.MAX_IMAGES:
+                        return images
+
+        # Second: Open Graph image if no gallery was found.
         if not images:
             meta_image = soup.find(
                 "meta",
@@ -403,34 +489,43 @@ class HTMLExtractor(BaseExtractor):
             if meta_image:
                 add_image(meta_image.get("content"))
 
-        # Priority 3: remaining product image selectors.
+        # Third: remaining product image selectors.
         for selector in self.IMAGE_SELECTORS:
             for element in soup.select(selector):
-                candidates = [
-                    element.get("data-large_image"),
-                    element.get("data-zoom-image"),
-                    element.get("data-src"),
-                    element.get("data-lazy-src"),
-                    element.get("data-original"),
-                    element.get("src"),
-                ]
-
-                srcset = (
-                    element.get("data-srcset")
-                    or element.get("srcset")
-                )
-
-                if srcset:
-                    candidates.extend(
-                        self._best_srcset_candidate(srcset)
-                    )
-
-                for candidate in candidates:
-                    if candidate:
-                        add_image(candidate, element)
+                for candidate in self._image_candidates(element):
+                    if add_image(candidate, element):
                         break
 
-        return images[:20]
+                    if len(images) >= self.MAX_IMAGES:
+                        return images
+
+        return images[:self.MAX_IMAGES]
+
+    def _image_candidates(self, element):
+        candidates = [
+            element.get("data-large_image"),
+            element.get("data-zoom-image"),
+            element.get("data-src"),
+            element.get("data-lazy-src"),
+            element.get("data-original"),
+            element.get("src"),
+        ]
+
+        srcset = (
+            element.get("data-srcset")
+            or element.get("srcset")
+        )
+
+        if srcset:
+            candidates.extend(
+                self._best_srcset_candidate(srcset)
+            )
+
+        return [
+            candidate
+            for candidate in candidates
+            if candidate
+        ]
 
     def _best_srcset_candidate(self, srcset):
         candidates = []
@@ -438,33 +533,58 @@ class HTMLExtractor(BaseExtractor):
         for item in srcset.split(","):
             parts = item.strip().split()
 
-            if parts:
-                candidates.append(parts[0])
+            if not parts:
+                continue
 
-        # Normally the final candidate is the largest srcset image.
-        return candidates[-1:] if candidates else []
+            url = parts[0]
+            width = 0
+
+            if len(parts) > 1:
+                match = re.search(
+                    r"(\d+)w",
+                    parts[1],
+                )
+
+                if match:
+                    width = int(match.group(1))
+
+            candidates.append((width, url))
+
+        if not candidates:
+            return []
+
+        candidates.sort(
+            key=lambda item: item[0]
+        )
+
+        return [candidates[-1][1]]
 
     def _is_unwanted_image(self, image_url, element):
         url = image_url.lower()
 
         unwanted_terms = [
-            "logo",
-            "banner",
             "favicon",
-            "icon",
             "avatar",
             "placeholder",
             "payment",
             "shipping",
             "social",
+            "tracking",
+            "spacer",
         ]
 
         alt = (element.get("alt") or "").lower()
-        classes = " ".join(element.get("class", [])).lower()
+
+        classes = " ".join(
+            element.get("class", [])
+        ).lower()
 
         combined = f"{url} {alt} {classes}"
 
-        if any(term in combined for term in unwanted_terms):
+        if any(
+            term in combined
+            for term in unwanted_terms
+        ):
             return True
 
         if (
@@ -475,113 +595,185 @@ class HTMLExtractor(BaseExtractor):
 
         return False
 
+    # ---------------------------------------------------------
+    # SPECIFICATIONS
+    # ---------------------------------------------------------
+
     def _extract_specifications(self, soup):
         specifications = {}
 
-        # HTML tables.
-        for table in soup.select(
-            ".woocommerce-product-attributes, "
-            ".product-attributes, "
-            ".product-specifications, "
-            ".specifications, "
-            ".product-details table, "
-            "table"
-        ):
-            for row in table.select("tr"):
-                cells = row.find_all(
-                    ["th", "td"],
-                    recursive=False,
+        selectors = [
+            ".woocommerce-product-attributes",
+            ".product-attributes",
+            ".product-specifications",
+            ".specifications",
+            ".product-details table",
+            ".product-specification-table",
+        ]
+
+        for selector in selectors:
+            for table in soup.select(selector):
+                for row in table.select("tr"):
+                    cells = row.find_all(
+                        ["th", "td"],
+                        recursive=False,
+                    )
+
+                    if len(cells) < 2:
+                        continue
+
+                    key = self.clean_text(
+                        cells[0].get_text(" ", strip=True)
+                    )
+
+                    value = self.clean_text(
+                        cells[1].get_text(" ", strip=True)
+                    )
+
+                    self._add_specification(
+                        specifications,
+                        key,
+                        value,
+                    )
+
+        # Definition lists inside product specification sections.
+        for selector in [
+            ".product-specifications dl",
+            ".specifications dl",
+            ".product-details dl",
+        ]:
+            for dl in soup.select(selector):
+                terms = dl.find_all("dt")
+                values = dl.find_all("dd")
+
+                for term, value in zip(terms, values):
+                    self._add_specification(
+                        specifications,
+                        term.get_text(" ", strip=True),
+                        value.get_text(" ", strip=True),
+                    )
+
+        # Common key/value specification rows.
+        for selector in [
+            ".woocommerce-product-attributes-item",
+            ".product-specification",
+            ".specification-item",
+        ]:
+            for row in soup.select(selector):
+                key_element = row.select_one(
+                    ".woocommerce-product-attributes-item__label, "
+                    ".label, .name, strong"
                 )
 
-                if len(cells) < 2:
-                    continue
-
-                key = self.clean_text(
-                    cells[0].get_text(" ", strip=True)
+                value_element = row.select_one(
+                    ".woocommerce-product-attributes-item__value, "
+                    ".value"
                 )
 
-                value = self.clean_text(
-                    cells[1].get_text(" ", strip=True)
-                )
-
-                if key and value and len(key) <= 120:
-                    specifications[key] = value
-
-        # Definition lists.
-        for dl in soup.select(
-            ".product-specifications dl, "
-            ".specifications dl, "
-            "dl"
-        ):
-            terms = dl.find_all("dt")
-            values = dl.find_all("dd")
-
-            for term, value in zip(terms, values):
-                key = self.clean_text(
-                    term.get_text(" ", strip=True)
-                )
-
-                val = self.clean_text(
-                    value.get_text(" ", strip=True)
-                )
-
-                if key and val:
-                    specifications[key] = val
-
-        # Common key-value specification lists.
-        for row in soup.select(
-            ".woocommerce-product-attributes-item, "
-            ".product-specification, "
-            ".specification-item"
-        ):
-            key_element = row.select_one(
-                ".woocommerce-product-attributes-item__label, "
-                ".label, .name, strong"
-            )
-
-            value_element = row.select_one(
-                ".woocommerce-product-attributes-item__value, "
-                ".value"
-            )
-
-            if key_element and value_element:
-                key = self.clean_text(
-                    key_element.get_text(" ", strip=True)
-                )
-
-                value = self.clean_text(
-                    value_element.get_text(" ", strip=True)
-                )
-
-                if key and value:
-                    specifications[key] = value
+                if key_element and value_element:
+                    self._add_specification(
+                        specifications,
+                        key_element.get_text(" ", strip=True),
+                        value_element.get_text(" ", strip=True),
+                    )
 
         return specifications
 
+    def _add_specification(self, specifications, key, value):
+        key = self.clean_text(key)
+        value = self.clean_text(value)
+
+        if not key or not value:
+            return
+
+        if len(key) > 120 or len(value) > 2000:
+            return
+
+        if len(specifications) >= self.MAX_SPECIFICATIONS:
+            return
+
+        specifications[key] = value
+
+    # ---------------------------------------------------------
+    # STOCK QUANTITY
+    # ---------------------------------------------------------
+
+    def _extract_stock(self, soup):
+        """
+        Only return a numeric stock quantity when the page
+        explicitly provides one.
+
+        Availability text such as 'In Stock' is not a quantity.
+        """
+
+        for selector in self.STOCK_SELECTORS:
+            for element in soup.select(selector):
+                candidates = [
+                    element.get("content"),
+                    element.get("value"),
+                    element.get("data-stock-quantity"),
+                    element.get("data-inventory-quantity"),
+                    element.get("data-stock"),
+                    element.get_text(" ", strip=True),
+                ]
+
+                for candidate in candidates:
+                    stock = self._parse_stock(candidate)
+
+                    if stock is not None:
+                        return stock
+
+        return None
+
+    def _parse_stock(self, value):
+        if value is None or isinstance(value, bool):
+            return None
+
+        value = str(value).strip()
+
+        if not re.fullmatch(r"\d+", value):
+            return None
+
+        try:
+            stock = int(value)
+
+            if stock < 0 or stock > 2147483647:
+                return None
+
+            return stock
+
+        except (ValueError, TypeError):
+            return None
+
+    # ---------------------------------------------------------
+    # AVAILABILITY
+    # ---------------------------------------------------------
+
     def _extract_availability(self, soup):
-        element = soup.select_one(
-            "[itemprop='availability'], "
-            ".stock, "
-            ".stock-status, "
-            ".availability, "
-            ".product-availability"
-        )
+        for selector in self.AVAILABILITY_SELECTORS:
+            element = soup.select_one(selector)
 
-        if not element:
-            return ""
+            if not element:
+                continue
 
-        return self.clean_text(
-            element.get("href")
-            or element.get("content")
-            or element.get_text(" ", strip=True)
-        )
+            value = (
+                element.get("href")
+                or element.get("content")
+                or element.get_text(" ", strip=True)
+            )
+
+            value = self.clean_text(value)
+
+            if value:
+                return value
+
+        return ""
+
+    # ---------------------------------------------------------
+    # COLOUR VARIATIONS
+    # ---------------------------------------------------------
 
     def _extract_colours(self, soup, script_contents=None):
-        """
-        Extract selectable colours from dropdowns, radio buttons,
-        colour swatches and embedded JSON.
-        """
-
         colours = []
         seen = set()
 
@@ -604,6 +796,7 @@ class HTMLExtractor(BaseExtractor):
             if isinstance(value, (list, tuple, set)):
                 for item in value:
                     add_colour(item)
+
                 return
 
             if isinstance(value, dict):
@@ -616,17 +809,15 @@ class HTMLExtractor(BaseExtractor):
                     if value.get(key):
                         add_colour(value[key])
                         return
+
                 return
 
-            value = self.clean_text(str(value))
+            value = self.clean_text(value)
 
             if not value:
                 return
 
-            if value.lower() in ignored:
-                return
-
-            if len(value) > 60:
+            if value.lower() in ignored or len(value) > 60:
                 return
 
             if value.lower() not in seen:
@@ -685,7 +876,7 @@ class HTMLExtractor(BaseExtractor):
 
             add_colour(value)
 
-        # Common swatch controls.
+        # Colour swatches.
         for element in soup.select(
             "[data-color], [data-colour], "
             ".swatch, .color-swatch, .colour-swatch, "
@@ -717,7 +908,7 @@ class HTMLExtractor(BaseExtractor):
                     or element.get_text(" ", strip=True)
                 )
 
-        # Recursively inspect embedded JSON.
+        # Embedded product JSON.
         def inspect_json(data):
             if isinstance(data, dict):
                 for key, value in data.items():
@@ -730,10 +921,7 @@ class HTMLExtractor(BaseExtractor):
                     if normalized_key in ("color", "colour"):
                         add_colour(value)
 
-                    elif normalized_key in (
-                        "option",
-                        "options",
-                    ):
+                    elif normalized_key in ("option", "options"):
                         options = (
                             value
                             if isinstance(value, list)
@@ -765,7 +953,71 @@ class HTMLExtractor(BaseExtractor):
             try:
                 parsed = json.loads(script)
                 inspect_json(parsed)
+
             except (ValueError, TypeError):
                 continue
 
         return colours[:30]
+
+    # ---------------------------------------------------------
+    # CATEGORY AND SOURCE
+    # ---------------------------------------------------------
+
+    def _extract_category(self, soup):
+        elements = soup.select(
+            ".posted_in a, "
+            ".product-category a, "
+            ".product-categories a"
+        )
+
+        if elements:
+            return self.clean_text(
+                elements[-1].get_text(" ", strip=True)
+            )
+
+        # Breadcrumbs can include Home, category and product.
+        breadcrumbs = soup.select(
+            ".breadcrumb a, "
+            ".breadcrumbs a, "
+            "[aria-label='breadcrumb'] a"
+        )
+
+        if breadcrumbs:
+            values = [
+                self.clean_text(
+                    item.get_text(" ", strip=True)
+                )
+                for item in breadcrumbs
+            ]
+
+            values = [
+                item for item in values
+                if item and item.lower() not in ("home", "shop")
+            ]
+
+            if values:
+                return values[-1]
+
+        return ""
+
+    def _detect_source_platform(self, page_url):
+        try:
+            hostname = (
+                urlsplit(page_url).hostname or ""
+            ).lower()
+
+            hostname = hostname.removeprefix("www.")
+
+            if hostname == "jumia.co.ke" or hostname.endswith(".jumia.co.ke"):
+                return "jumia"
+
+            if hostname == "jumia.com" or hostname.endswith(".jumia.com"):
+                return "jumia"
+
+            if "myshopify.com" in hostname:
+                return "shopify"
+
+        except (ValueError, TypeError):
+            pass
+
+        return "unknown"

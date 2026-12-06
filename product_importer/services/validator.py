@@ -1,217 +1,506 @@
 
-import re
 from decimal import Decimal, InvalidOperation
-from urllib.parse import urlparse
+
+from django.core.validators import URLValidator
+from django.core.exceptions import ValidationError
 
 from app.models import Product, Brand, Category
-
-
-class ProductValidationError(Exception):
-    pass
+from product_importer.models import ImportItem
 
 
 class ProductValidator:
     """
-    Validates extracted product information before it can be
-    approved for import into the Gadget Soko catalogue.
+    Validates extracted and reviewed products before approval
+    or publication to the Gadget Soko catalogue.
+
+    Missing or unconfirmed stock defaults to 10 units.
+
+    Source price and currency remain separate from the
+    administrator-approved KSh selling price.
     """
 
-    MIN_TITLE_LENGTH = 3
-    MAX_TITLE_LENGTH = 255
-    MAX_SHORT_DESCRIPTION = 300
-    MAX_META_DESCRIPTION = 320
-    MAX_IMAGES = 20
+    MAX_PRODUCT_PRICE = Decimal("99999999.99")
+    MAX_PRODUCT_NAME_LENGTH = 255
+    MAX_STOCK = 2147483647
+    DEFAULT_STOCK = 10
 
-    def validate(self, item):
-        errors = []
-        warnings = []
+    def __init__(self):
+        self.url_validator = URLValidator(
+            schemes=["http", "https"]
+        )
+
+    # =========================================================
+    # PRICE HELPERS
+    # =========================================================
+
+    def _parse_price(self, value):
+
+        if value is None or isinstance(value, bool):
+            return None
+
+        try:
+            price = Decimal(str(value).strip())
+
+        except (InvalidOperation, TypeError, ValueError):
+            return None
+
+        if not price.is_finite() or price <= 0:
+            return None
+
+        if price > self.MAX_PRODUCT_PRICE:
+            return None
+
+        if price.as_tuple().exponent < -2:
+            return None
+
+        return price
+
+    # =========================================================
+    # STOCK HELPERS
+    # =========================================================
+
+    def _resolve_stock(self, cleaned_data):
+        """
+        Return a valid stock quantity.
+
+        Missing, blank, or unconfirmed stock defaults to 10.
+
+        Explicitly confirmed quantities, including zero,
+        are preserved.
+        """
+
+        raw_stock = cleaned_data.get("stock")
+
+        stock_confirmed = cleaned_data.get(
+            "stock_confirmed",
+            True,
+        )
+
+        if (
+            raw_stock is None
+            or str(raw_stock).strip() == ""
+            or stock_confirmed is False
+        ):
+            cleaned_data["stock"] = self.DEFAULT_STOCK
+            cleaned_data["stock_defaulted"] = True
+
+            return self.DEFAULT_STOCK, None
+
+        if isinstance(raw_stock, bool):
+            return None, (
+                "Stock quantity must be a valid whole number."
+            )
+
+        try:
+            stock_decimal = Decimal(
+                str(raw_stock).strip()
+            )
+
+        except (
+            InvalidOperation,
+            TypeError,
+            ValueError,
+        ):
+            return None, (
+                "Stock quantity must be a valid whole number."
+            )
+
+        if not stock_decimal.is_finite():
+            return None, (
+                "Stock quantity must be a finite number."
+            )
+
+        if stock_decimal != stock_decimal.to_integral_value():
+            return None, (
+                "Stock quantity must be a whole number."
+            )
+
+        if (
+            stock_decimal < 0
+            or stock_decimal > self.MAX_STOCK
+        ):
+            return None, (
+                "Stock quantity is outside the permitted range."
+            )
+
+        stock = int(stock_decimal)
+
+        cleaned_data["stock"] = stock
+        cleaned_data["stock_defaulted"] = False
+
+        return stock, None
+
+    # =========================================================
+    # BRAND MATCHING
+    # =========================================================
+
+    def _match_brand(self, item):
+
+        if item.selected_brand_id:
+            return item.selected_brand
+
+        if item.brand_was_cleared:
+            return None
+
+        job = item.job
+
+        if job.selected_brand_id:
+            return job.selected_brand
+
+        brand_name = (item.brand_name or "").strip()
+
+        if not brand_name:
+            return None
+
+        return Brand.objects.filter(
+            name__iexact=brand_name
+        ).first()
+
+    # =========================================================
+    # CATEGORY MATCHING
+    # =========================================================
+
+    def _match_category(self, item):
+
+        if item.selected_category_id:
+            return item.selected_category
+
+        job = item.job
+
+        if job.selected_category_id:
+            return job.selected_category
+
+        category_name = (
+            item.source_category or ""
+        ).strip()
+
+        if not category_name:
+            return None
+
+        return Category.objects.filter(
+            name__iexact=category_name
+        ).first()
+
+    # =========================================================
+    # IMAGE VALIDATION
+    # =========================================================
+
+    def _valid_images(self, image_urls):
+
+        valid_urls = []
+
+        if not isinstance(image_urls, list):
+            return valid_urls
+
+        for url in image_urls:
+
+            if not isinstance(url, str):
+                continue
+
+            url = url.strip()
+
+            if not url:
+                continue
+
+            try:
+                self.url_validator(url)
+                valid_urls.append(url)
+
+            except ValidationError:
+                continue
+
+        return list(dict.fromkeys(valid_urls))
+
+    # =========================================================
+    # DUPLICATE DETECTION
+    # =========================================================
+
+    def _find_duplicate(self, item):
 
         title = (item.title or "").strip()
 
         if not title:
-            errors.append("Product title is missing.")
-        elif len(title) < self.MIN_TITLE_LENGTH:
-            errors.append("Product title is too short.")
-        elif len(title) > self.MAX_TITLE_LENGTH:
-            errors.append("Product title exceeds 255 characters.")
+            return None
 
-        price = self._validate_price(item.price)
+        products = Product.objects.filter(
+            name__iexact=title
+        )
 
-        if price is None:
-            errors.append("A valid product price is required.")
-        elif price <= Decimal("0"):
-            errors.append("Product price must be greater than zero.")
+        if item.product_id:
+            products = products.exclude(
+                pk=item.product_id
+            )
 
-        currency = (item.currency or "").strip().upper()
+        return products.first()
+
+    # =========================================================
+    # MAIN VALIDATION
+    # =========================================================
+
+    def validate(self, item, *, for_publication=False):
+
+        if not isinstance(item, ImportItem):
+            raise TypeError(
+                "ProductValidator requires an ImportItem instance."
+            )
+
+        errors = []
+        warnings = []
+
+        title = (item.title or "").strip()
+        brand_name = (item.brand_name or "").strip()
+        category_name = (item.source_category or "").strip()
+
+        cleaned_data = (
+            dict(item.cleaned_data)
+            if isinstance(item.cleaned_data, dict)
+            else {}
+        )
+
+        # -----------------------------------------------------
+        # STOCK
+        # -----------------------------------------------------
+
+        stock_quantity, stock_error = self._resolve_stock(
+            cleaned_data
+        )
+
+        if stock_error:
+            errors.append(stock_error)
+
+        # -----------------------------------------------------
+        # TITLE
+        # -----------------------------------------------------
+
+        if not title:
+            errors.append(
+                "Product title is missing."
+            )
+
+        elif len(title) > self.MAX_PRODUCT_NAME_LENGTH:
+            errors.append(
+                "Product title exceeds the store's "
+                "255-character limit."
+            )
+
+        # -----------------------------------------------------
+        # ORIGINAL SOURCE PRICE
+        # -----------------------------------------------------
+
+        source_price = self._parse_price(item.price)
+
+        if source_price is None:
+            warnings.append(
+                "Original supplier price was not extracted. "
+                "The administrator must confirm the final "
+                "KSh selling price."
+            )
+
+        # Currency is informational here. Foreign currencies
+        # are accepted and preserved.
+        currency = (
+            item.currency or ""
+        ).strip().upper()
 
         if not currency:
-            warnings.append("Currency was not detected.")
-        elif len(currency) > 10:
-            errors.append("Currency value is invalid.")
+            warnings.append(
+                "Supplier currency was not identified. "
+                "Confirm the original price currency during review."
+            )
 
-        short_description = (item.short_description or "").strip()
+        # -----------------------------------------------------
+        # FINAL SELLING PRICE IN KES
+        # -----------------------------------------------------
 
-        if not short_description:
-            warnings.append("Short description is missing.")
-        elif len(short_description) > self.MAX_SHORT_DESCRIPTION:
-            errors.append("Short description exceeds 300 characters.")
+        selling_price = self._parse_price(
+            item.selling_price_kes
+        )
+
+        if selling_price is None:
+
+            if for_publication:
+                errors.append(
+                    "Enter a valid final selling price in KSh "
+                    "before publishing."
+                )
+
+            else:
+                warnings.append(
+                    "Final KSh selling price has not been entered."
+                )
+
+        # -----------------------------------------------------
+        # BRAND
+        # -----------------------------------------------------
+
+        matched_brand = self._match_brand(item)
+
+        if not matched_brand and not item.brand_was_cleared:
+
+            if brand_name:
+                warnings.append(
+                    f"Store brand '{brand_name}' was not found. "
+                    "Select an existing brand or intentionally "
+                    "leave the product without a brand."
+                )
+
+            else:
+                warnings.append(
+                    "No brand is assigned. You may select a "
+                    "brand or publish without one."
+                )
+
+        # -----------------------------------------------------
+        # CATEGORY
+        # -----------------------------------------------------
+
+        matched_category = self._match_category(item)
+
+        if not matched_category:
+
+            if category_name:
+                errors.append(
+                    f"Store category '{category_name}' was not found. "
+                    "Select a valid store category before publishing."
+                )
+
+            else:
+                errors.append(
+                    "A store category must be selected before publishing."
+                )
+
+        # -----------------------------------------------------
+        # IMAGES
+        # -----------------------------------------------------
+
+        valid_image_urls = self._valid_images(
+            item.image_urls
+        )
+
+        if not valid_image_urls:
+            errors.append(
+                "At least one valid product image URL is required."
+            )
+
+        # -----------------------------------------------------
+        # DESCRIPTIONS
+        # -----------------------------------------------------
+
+        short_description = (
+            item.short_description or ""
+        ).strip()
 
         detailed_description = (
             item.detailed_description or ""
         ).strip()
 
-        if not detailed_description:
-            warnings.append("Detailed description is missing.")
+        if not short_description and not detailed_description:
+            warnings.append(
+                "No product description was extracted."
+            )
+
+        # -----------------------------------------------------
+        # SPECIFICATIONS
+        # -----------------------------------------------------
 
         specifications = item.specifications
 
         if not isinstance(specifications, (dict, list)):
-            warnings.append("Specifications must be structured data.")
+            specifications = {}
 
-        image_urls = item.image_urls or []
-
-        if not isinstance(image_urls, list):
-            errors.append("Image URLs must be a list.")
-            image_urls = []
-
-        valid_images = []
-
-        for image_url in image_urls[:self.MAX_IMAGES]:
-            if self._valid_image_url(image_url):
-                valid_images.append(image_url)
-            else:
-                warnings.append(
-                    f"Invalid image URL skipped: {str(image_url)[:150]}"
-                )
-
-        if not valid_images:
-            warnings.append("No valid product image URLs were found.")
-
-        if len(image_urls) > self.MAX_IMAGES:
+        if not specifications:
             warnings.append(
-                f"Only the first {self.MAX_IMAGES} images will be considered."
+                "No technical specifications were extracted."
             )
 
-        brand_name = (item.brand_name or "").strip()
-        brand = self._match_brand(brand_name)
+        # -----------------------------------------------------
+        # DUPLICATES
+        # -----------------------------------------------------
 
-        if brand_name and not brand:
-            warnings.append(
-                f"Brand '{brand_name}' does not exist in the store."
-            )
-        elif not brand_name:
-            warnings.append("Brand was not detected.")
+        duplicate_product = self._find_duplicate(item)
 
-        # Unknown categories are allowed.
-        category_name = (item.source_category or "").strip()
-        category = self._match_category(category_name)
-
-        if category_name and not category:
-            warnings.append(
-                f"Category '{category_name}' will use Uncategorized."
-            )
-        elif not category_name:
-            warnings.append(
-                "No source category detected. Uncategorized will be used."
+        if duplicate_product:
+            errors.append(
+                "A store product with this exact title already exists: "
+                f"{duplicate_product.name}"
             )
 
-        duplicate = self._find_duplicate(
-            title=title,
-            external_id=item.external_id,
-            exclude_item=item,
-        )
+        # -----------------------------------------------------
+        # CLEANED DATA
+        # -----------------------------------------------------
 
-        if duplicate:
-            warnings.append(
-                f"Possible duplicate import item: {duplicate.title}"
-            )
+        cleaned_data.update({
+
+            "title": title,
+
+            "brand_name": brand_name,
+
+            "source_category": category_name,
+
+            "price": (
+                str(source_price)
+                if source_price is not None
+                else ""
+            ),
+
+            "currency": currency,
+
+            "selling_price_kes": (
+                str(selling_price)
+                if selling_price is not None
+                else ""
+            ),
+
+            "stock": stock_quantity,
+
+            "short_description": short_description,
+
+            "detailed_description": detailed_description,
+
+            "specifications": specifications,
+
+            "image_urls": valid_image_urls,
+
+            "selected_brand_id": (
+                matched_brand.pk
+                if matched_brand
+                else None
+            ),
+
+            "selected_category_id": (
+                matched_category.pk
+                if matched_category
+                else None
+            ),
+
+            "brand_was_cleared": item.brand_was_cleared,
+
+        })
+
+        # -----------------------------------------------------
+        # RESULT
+        # -----------------------------------------------------
 
         return {
-            "is_valid": len(errors) == 0,
+            "is_valid": not errors,
+
             "errors": errors,
+
             "warnings": warnings,
-            "matched_brand": brand,
-            "matched_category": category,
+
+            "matched_brand": matched_brand,
+
+            "matched_category": matched_category,
+
+            "source_brand_name": brand_name,
+
             "source_category_name": category_name,
-            "valid_image_urls": valid_images,
-            "duplicate_item": duplicate,
-            "cleaned_data": {
-                "title": title,
-                "price": str(price) if price is not None else None,
-                "currency": currency,
-                "short_description": short_description,
-                "detailed_description": detailed_description,
-                "specifications": specifications,
-                "image_urls": valid_images,
-                "brand_name": brand.name if brand else brand_name,
-                "category_name": (
-                    category.name if category else category_name
-                ),
-            },
+
+            "valid_image_urls": valid_image_urls,
+
+            "duplicate_item": None,
+
+            "duplicate_product": duplicate_product,
+
+            "cleaned_data": cleaned_data,
         }
-
-    @staticmethod
-    def _validate_price(value):
-        if value in (None, ""):
-            return None
-
-        try:
-            price = Decimal(str(value).replace(",", "").strip())
-
-            if not price.is_finite():
-                return None
-
-            return price
-
-        except (InvalidOperation, ValueError, TypeError):
-            return None
-
-    @staticmethod
-    def _valid_image_url(value):
-        if not isinstance(value, str):
-            return False
-
-        value = value.strip()
-
-        if len(value) > 2048:
-            return False
-
-        try:
-            parsed = urlparse(value)
-
-            return (
-                parsed.scheme in ("http", "https")
-                and bool(parsed.hostname)
-                and not parsed.username
-                and not parsed.password
-            )
-
-        except (ValueError, TypeError):
-            return False
-
-    @staticmethod
-    def _match_brand(name):
-        if not name:
-            return None
-
-        return Brand.objects.filter(
-            name__iexact=name.strip()
-        ).first()
-
-    @staticmethod
-    def _match_category(name):
-        if not name:
-            return None
-
-        return Category.objects.filter(
-            name__iexact=name.strip()
-        ).first()
-
-    @staticmethod
-    def _find_duplicate(title, external_id, exclude_item=None):
-        if not title:
-            return None
-
-        return Product.objects.filter(
-            name__iexact=title
-        ).first()

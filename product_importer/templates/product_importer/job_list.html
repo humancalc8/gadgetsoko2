@@ -1,0 +1,386 @@
+
+{% extends 'baseadmin.html' %}
+
+{% block title %}Import Jobs | Gadget Soko{% endblock %}
+{% block header %}Product Import Jobs{% endblock %}
+
+{% block extra_css %}
+<style>
+.import-wrap{max-width:1500px;margin:auto}
+.import-heading{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:24px}
+.import-heading h2{font-size:23px;font-weight:750;color:#172033;margin:0}
+.import-heading p{color:#778092;font-size:13px;margin:6px 0 0}
+.import-btn{display:inline-flex;align-items:center;justify-content:center;padding:11px 17px;background:#d71920;color:#fff!important;border-radius:7px;text-decoration:none;font-size:13px;font-weight:700;border:0;cursor:pointer}
+.import-btn:hover{background:#b9151b}
+.import-panel{background:#fff;border:1px solid #e8eaf0;border-radius:10px;padding:20px;margin-bottom:20px}
+.filter-form{display:flex;gap:10px;flex-wrap:wrap}
+.filter-form input,.filter-form select{height:42px;border:1px solid #dfe3ea;border-radius:6px;padding:0 12px;background:#fff;color:#263247;font-size:13px;min-width:190px}
+.filter-form input{flex:1}
+.filter-form button{height:42px;padding:0 20px;border:0;border-radius:6px;background:#172033;color:#fff;font-weight:700;cursor:pointer}
+.filter-form a{display:flex;align-items:center;padding:0 12px;color:#687386;text-decoration:none;font-size:13px}
+
+.bulk-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px;padding:14px;background:#fafbfc;border:1px solid #edf0f4;border-radius:7px}
+.bulk-toolbar select{height:40px;min-width:230px;border:1px solid #dfe3ea;border-radius:6px;padding:0 11px;background:#fff;color:#263247;font-size:12px}
+.bulk-submit{height:40px;padding:0 17px;border:0;border-radius:6px;background:#172033;color:#fff;font-size:12px;font-weight:750;cursor:pointer}
+.bulk-submit:hover{background:#303e57}
+.bulk-submit:disabled{opacity:.45;cursor:not-allowed}
+.selected-count{font-size:12px;color:#778092;margin-left:auto}
+.bulk-help{font-size:11px;color:#8992a0;width:100%}
+
+.table-wrap{overflow-x:auto}
+.jobs-table{width:100%;border-collapse:collapse;min-width:1080px}
+.jobs-table th{text-align:left;padding:13px 12px;background:#f7f8fa;color:#778092;font-size:11px;text-transform:uppercase;letter-spacing:.5px;font-weight:700;white-space:nowrap}
+.jobs-table td{padding:15px 12px;border-bottom:1px solid #edf0f4;color:#344054;font-size:13px;vertical-align:middle}
+.jobs-table tr:last-child td{border-bottom:0}
+.jobs-table tbody tr:has(.job-checkbox:checked){background:#fffafa}
+.jobs-table input[type=checkbox],.bulk-toolbar input[type=checkbox]{width:16px;height:16px;accent-color:#d71920;cursor:pointer}
+.job-id{font-weight:750;color:#172033}
+.job-source{font-weight:650;color:#263247;max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.job-meta{font-size:11px;color:#8a93a3;margin-top:4px}
+.status{display:inline-block;padding:5px 9px;border-radius:20px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.3px;background:#f0f1f4;color:#626b7a;white-space:nowrap}
+.status-running,.status-queued{background:#eaf2ff;color:#2458a6}
+.status-completed{background:#e8f6ee;color:#187344}
+.status-review,.status-partial{background:#fff4df;color:#946000}
+.status-failed,.status-cancelled{background:#fdebed;color:#b4232c}
+.status-pending{background:#f0f1f4;color:#626b7a}
+.progress-track{height:6px;width:100px;background:#edf0f4;border-radius:10px;overflow:hidden}
+.progress-fill{height:100%;background:#d71920;border-radius:10px}
+.progress-label{font-size:11px;color:#7b8493;margin-top:5px}
+.action-cell{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.view-link{color:#d71920;font-weight:750;text-decoration:none}
+.view-link:hover{text-decoration:underline}
+.run-btn{border:0;border-radius:6px;padding:9px 12px;background:#172033;color:#fff;font-size:11px;font-weight:750;cursor:pointer}
+.run-btn:hover{background:#303e57}
+.run-btn:disabled{opacity:.5;cursor:not-allowed}
+.review-link{display:inline-flex;align-items:center;padding:8px 11px;background:#fcebed;color:#b9151b;border-radius:6px;text-decoration:none;font-size:11px;font-weight:750}
+.review-link:hover{background:#f8dfe1}
+.completed-label{font-size:11px;color:#187344;font-weight:700}
+.disabled-label{font-size:11px;color:#8992a0}
+.empty-state{text-align:center;padding:55px 20px;color:#7b8493}
+.empty-state strong{display:block;color:#263247;font-size:16px;margin-bottom:7px}
+.pagination{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:20px;color:#7b8493;font-size:12px}
+.pagination-links{display:flex;gap:6px}
+.pagination-links a,.pagination-links span{padding:8px 11px;border:1px solid #e3e6ec;border-radius:5px;text-decoration:none;color:#344054}
+.pagination-links .current{background:#172033;color:#fff;border-color:#172033}
+
+@media(max-width:650px){
+    .import-panel{padding:13px}
+    .filter-form{display:grid;grid-template-columns:1fr}
+    .filter-form input,.filter-form select{width:100%;min-width:0}
+    .filter-form button{width:100%}
+    .import-heading h2{font-size:20px}
+    .bulk-toolbar{align-items:stretch}
+    .bulk-toolbar select,.bulk-submit{width:100%}
+    .selected-count{margin-left:0}
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="import-wrap">
+
+    <div class="import-heading">
+        <div>
+            <h2>Import Jobs</h2>
+            <p>Create, run and manage multiple product extraction jobs.</p>
+        </div>
+
+        <a href="{% url 'bulk_product_import' %}" class="import-btn">
+            + Create Import Job
+        </a>
+    </div>
+
+    <div class="import-panel">
+        <form method="get" class="filter-form">
+            <input
+                type="search"
+                name="q"
+                value="{{ search_query|default:'' }}"
+                placeholder="Search source, URL, job ID or error..."
+                aria-label="Search import jobs"
+            >
+
+            <select name="status" aria-label="Filter by status">
+                <option value="">All statuses</option>
+                {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit">Apply Filters</button>
+            <a href="{% url 'import_job_list' %}">Clear</a>
+        </form>
+    </div>
+
+    <div class="import-panel">
+
+        <!-- BULK JOB ACTIONS -->
+        <form
+            method="post"
+            action="{% url 'bulk_manage_import_jobs' %}"
+            id="bulkJobsForm"
+            onsubmit="return confirmBulkAction();"
+        >
+            {% csrf_token %}
+
+            <div class="bulk-toolbar">
+                <select name="action" id="bulkAction" required>
+                    <option value="">Choose bulk action...</option>
+                    <option value="run">Run selected jobs</option>
+                    <option value="publish_fetched">Import fetched items into catalogue</option>
+                    <option value="delete">Delete selected jobs</option>
+                </select>
+
+                <button type="submit" class="bulk-submit" id="bulkSubmit" disabled>
+                    Apply Action
+                </button>
+
+                <span class="selected-count" id="selectedCount">
+                    0 jobs selected
+                </span>
+
+                <div class="bulk-help">
+                    Select jobs using the checkboxes. Publishing only processes products that pass validation and have been approved.
+                </div>
+            </div>
+        </form>
+
+        <div class="table-wrap">
+            <table class="jobs-table">
+                <thead>
+                    <tr>
+                        <th>
+                            <input
+                                type="checkbox"
+                                id="selectAllJobs"
+                                aria-label="Select all jobs on this page"
+                                title="Select all jobs on this page"
+                            >
+                        </th>
+                        <th>Job</th>
+                        <th>Source</th>
+                        <th>Scope</th>
+                        <th>Status</th>
+                        <th>Progress</th>
+                        <th>Products</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for job in jobs %}
+                    <tr>
+                        <td>
+                            <input
+                                type="checkbox"
+                                class="job-checkbox"
+                                name="job_ids"
+                                value="{{ job.pk }}"
+                                form="bulkJobsForm"
+                                aria-label="Select import job {{ job.pk }}"
+                            >
+                        </td>
+
+                        <td>
+                            <div class="job-id">#{{ job.pk }}</div>
+                            <div class="job-meta">
+                                {{ job.get_publishing_mode_display }}
+                            </div>
+                        </td>
+
+                        <td>
+                            <div class="job-source" title="{{ job.source_url }}">
+                                {% if job.source %}
+                                    {{ job.source.name }}
+                                {% elif job.source_url %}
+                                    {{ job.source_url }}
+                                {% else %}
+                                    Manual import
+                                {% endif %}
+                            </div>
+
+                            {% if job.selected_category %}
+                                <div class="job-meta">
+                                    Category: {{ job.selected_category }}
+                                </div>
+                            {% endif %}
+
+                            {% if job.selected_brand %}
+                                <div class="job-meta">
+                                    Brand: {{ job.selected_brand }}
+                                </div>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ job.get_scope_display }}</td>
+
+                        <td>
+                            <span class="status status-{{ job.status|lower }}">
+                                {{ job.get_status_display }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="progress-track">
+                                <div
+                                    class="progress-fill"
+                                    style="width:{{ job.progress_percent|default:0 }}%"
+                                ></div>
+                            </div>
+                            <div class="progress-label">
+                                {{ job.progress_percent|default:0 }}%
+                            </div>
+                        </td>
+
+                        <td>
+                            <strong>{{ job.total_discovered|default:0 }}</strong>
+                            <div class="job-meta">
+                                {{ job.total_imported|default:0 }} imported
+                                · {{ job.total_failed|default:0 }} failed
+                            </div>
+                        </td>
+
+                        <td>
+                            {{ job.created_at|date:"d M Y" }}
+                            <div class="job-meta">
+                                {{ job.created_at|date:"H:i" }}
+                            </div>
+                        </td>
+
+                        <td>
+                            <div class="action-cell">
+                                <a
+                                    class="view-link"
+                                    href="{% url 'import_job_detail' job.pk %}"
+                                >
+                                    View
+                                </a>
+
+                                {% if job.status == "pending" or job.status == "queued" %}
+                                    <form
+                                        method="post"
+                                        action="{% url 'run_import_job' job.pk %}"
+                                        onsubmit="return confirm('Run extraction for import job #{{ job.pk }}?');"
+                                    >
+                                        {% csrf_token %}
+                                        <button type="submit" class="run-btn">
+                                            Run Import
+                                        </button>
+                                    </form>
+
+                                {% elif job.status == "running" %}
+                                    <span class="disabled-label">Processing...</span>
+
+                                {% elif job.status == "completed" or job.status == "review" or job.status == "partial" %}
+                                    <a
+                                        class="review-link"
+                                        href="{% url 'import_item_list' %}"
+                                    >
+                                        Review Products
+                                    </a>
+
+                                {% elif job.status == "failed" %}
+                                    <span class="disabled-label">Failed</span>
+
+                                {% else %}
+                                    <span class="disabled-label">View job</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="9">
+                            <div class="empty-state">
+                                <strong>No import jobs found</strong>
+                                Create a new job or change your search filters.
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if jobs.has_other_pages %}
+        <div class="pagination">
+            <span>
+                Page {{ jobs.number }} of {{ jobs.paginator.num_pages }}
+            </span>
+
+            <div class="pagination-links">
+                {% if jobs.has_previous %}
+                    <a href="?page={{ jobs.previous_page_number }}&q={{ search_query|urlencode }}&status={{ selected_status|urlencode }}">
+                        Previous
+                    </a>
+                {% endif %}
+
+                <span class="current">{{ jobs.number }}</span>
+
+                {% if jobs.has_next %}
+                    <a href="?page={{ jobs.next_page_number }}&q={{ search_query|urlencode }}&status={{ selected_status|urlencode }}">
+                        Next
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+(function () {
+    const selectAll = document.getElementById("selectAllJobs");
+    const checkboxes = Array.from(document.querySelectorAll(".job-checkbox"));
+    const count = document.getElementById("selectedCount");
+    const submit = document.getElementById("bulkSubmit");
+    const action = document.getElementById("bulkAction");
+
+    function updateSelection() {
+        const selected = checkboxes.filter(box => box.checked).length;
+
+        count.textContent = selected + (selected === 1 ? " job selected" : " jobs selected");
+        submit.disabled = selected === 0 || !action.value;
+
+        selectAll.checked = checkboxes.length > 0 && selected === checkboxes.length;
+        selectAll.indeterminate = selected > 0 && selected < checkboxes.length;
+    }
+
+    selectAll.addEventListener("change", function () {
+        checkboxes.forEach(box => {
+            box.checked = selectAll.checked;
+        });
+        updateSelection();
+    });
+
+    checkboxes.forEach(box => {
+        box.addEventListener("change", updateSelection);
+    });
+
+    action.addEventListener("change", updateSelection);
+
+    window.confirmBulkAction = function () {
+        const selected = checkboxes.filter(box => box.checked).length;
+
+        if (!selected || !action.value) {
+            alert("Select at least one job and choose an action.");
+            return false;
+        }
+
+        const messages = {
+            run: "Run extraction for " + selected + " selected job(s)?",
+            publish_fetched: "Import eligible approved products from " + selected + " selected job(s) into the Gadget Soko catalogue?",
+            delete: "Permanently delete " + selected + " selected import job(s) and their unpublished import items? Published products will be protected."
+        };
+
+        return confirm(messages[action.value] || "Apply this action?");
+    };
+
+    updateSelection();
+})();
+</script>
+{% endblock %}

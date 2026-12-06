@@ -1,0 +1,74 @@
+
+{% extends 'baseadmin.html' %}
+
+{% block title %}{{ page_title|default:"Add Import Source" }} | Gadget Soko{% endblock %}
+{% block header %}{{ page_title|default:"Add Import Source" }}{% endblock %}
+
+{% block extra_css %}
+<style>
+.source-form-wrap{max-width:850px;margin:0 auto;padding:10px 0 35px}
+.form-heading{margin-bottom:24px}
+.form-heading h2{font-size:24px;font-weight:750;color:#172033;margin:0 0 7px}
+.form-heading p{font-size:14px;color:#7b8493;margin:0}
+.form-card{background:#fff;border:1px solid #e8eaf0;border-radius:10px;padding:26px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.field{margin-bottom:19px}
+.field.full{grid-column:1/-1}
+.field label{display:block;font-size:13px;font-weight:700;color:#344054;margin-bottom:8px}
+.field input,.field select,.field textarea{width:100%;box-sizing:border-box;border:1px solid #dfe3e9;border-radius:6px;padding:11px 12px;font:inherit;font-size:13px;color:#273246;background:#fff;outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#d71920;box-shadow:0 0 0 3px rgba(215,25,32,.08)}
+.field textarea{min-height:110px;resize:vertical}
+.help-text{display:block;color:#8992a0;font-size:11px;margin-top:6px;line-height:1.5}
+.checkbox-row{display:flex;align-items:center;gap:10px;margin:2px 0 22px}
+.checkbox-row input{width:16px;height:16px;accent-color:#d71920}
+.checkbox-row label{font-size:13px;color:#344054;font-weight:600}
+.form-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #edf0f4;padding-top:20px;flex-wrap:wrap}
+.btn-primary{background:#d71920;color:#fff;border:0;border-radius:6px;padding:11px 20px;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none}
+.btn-primary:hover{background:#b9151b}
+.btn-secondary{color:#596477;text-decoration:none;font-size:13px;font-weight:650;padding:10px 14px}
+.error-list{background:#fff1f1;border:1px solid #ffd4d4;color:#a91d25;padding:12px 15px;border-radius:6px;font-size:12px;margin-bottom:20px}
+.error-list ul{margin:7px 0 0;padding-left:18px}
+@media(max-width:650px){.form-card{padding:18px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.form-heading h2{font-size:21px}}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="source-form-wrap">
+    <div class="form-heading">
+        <h2>{{ page_title|default:"Add Import Source" }}</h2>
+        <p>Configure a website or catalogue that can be used for product discovery.</p>
+    </div>
+
+    <div class="form-card">
+        <form method="post">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="error-list">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <div class="form-grid">
+                {% for field in form %}
+                    <div class="field {% if field.name == 'access_notes' %}full{% endif %}">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}
+                            <span class="help-text">{{ field.help_text }}</span>
+                        {% endif %}
+                        {% if field.errors %}
+                            <div class="error-list">{{ field.errors }}</div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="form-actions">
+                <a href="{% url 'import_source_list' %}" class="btn-secondary">Cancel</a>
+                <button type="submit" class="btn-primary">
+                    {% if source %}Save Changes{% else %}Create Source{% endif %}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

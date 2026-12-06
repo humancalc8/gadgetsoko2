@@ -1,104 +1,489 @@
+
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>{% block title %}Admin | Gadget Soko{% endblock %}</title>
-     <script type="application/ld+json">
+
+    <script type="application/ld+json">
     {
-      "@context": "https://schema.org",
-      "@type": "Organization",
-      "name": "Gadget Soko Kenya",
-      "url": "https://gadgetsoko.com/",
-      "logo": "https://gadgetsoko.com/static/images/favicon-32x32.png"
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "Gadget Soko Kenya",
+        "url": "https://gadgetsoko.com/",
+        "logo": "https://gadgetsoko.com/static/images/favicon-32x32.png"
     }
     </script>
 
-<link rel="apple-touch-icon" sizes="180x180" href="{% static 'images/apple-touch-icon.png' %}">
-
-<link rel="icon" type="image/png" sizes="32x32" href="{% static 'images/favicon-32x32.png' %}">
-
-<link rel="icon" type="image/png" sizes="16x16" href="{% static 'images/favicon-16x16.png' %}">
-
-<link rel="manifest" href="{% static 'site.webmanifest' %}">
-   
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'images/apple-touch-icon.png' %}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'images/favicon-32x32.png' %}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{% static 'images/favicon-16x16.png' %}">
+    <link rel="manifest" href="{% static 'site.webmanifest' %}">
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
         :root {
-            --primary-color: #ff5a2c;
-            --sidebar-bg: #111;
-            --body-bg: #f4f6f9;
-            --header-height: 60px;
-            --sidebar-width: 240px;
+            --primary: #d71920;
+            --primary-dark: #b9151b;
+            --sidebar: #15171c;
+            --sidebar-hover: #24272e;
+            --sidebar-text: #b8bec9;
+            --sidebar-muted: #7f8795;
+            --body: #f4f5f7;
+            --white: #ffffff;
+            --border: #e6e8ed;
+            --text: #20242c;
+            --muted: #737b89;
+            --sidebar-width: 260px;
+            --sidebar-small: 76px;
+            --header-height: 68px;
         }
-        body { margin:0; font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background:var(--body-bg); display:flex; }
 
-        /* NAVBAR */
-        .navbar {
-            background:white;
-            height: var(--header-height);
-            padding:0 30px;
-            display:flex;
-            justify-content:space-between;
-            align-items:center;
-            position:fixed;
-            top:0;
-            right:0;
-            left: var(--sidebar-width);
-            z-index:1000;
-            box-shadow:0 2px 4px rgba(0,0,0,0.05);
-            transition:left 0.3s ease;
+        * {
+            box-sizing: border-box;
         }
-        .navbar h2 { margin:0; font-size:1.2rem; color:var(--primary-color); }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: var(--body);
+            color: var(--text);
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        button {
+            font-family: inherit;
+        }
 
         /* SIDEBAR */
+
         .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
             width: var(--sidebar-width);
             height: 100vh;
-            background: var(--sidebar-bg);
+            background: var(--sidebar);
+            color: white;
+            z-index: 1100;
+            overflow-y: auto;
+            overflow-x: hidden;
+            transition: width .25s ease, transform .25s ease;
+            scrollbar-width: thin;
+            scrollbar-color: #414650 transparent;
+        }
+
+        .sidebar-brand {
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-bottom: 1px solid rgba(255,255,255,.07);
+            padding: 0 15px;
+            color: white;
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: .5px;
+            white-space: nowrap;
+        }
+
+        .sidebar-brand span {
+            color: var(--primary);
+        }
+
+        .sidebar-menu {
+            padding: 17px 12px 30px;
+        }
+
+        .sidebar-label {
+            padding: 13px 13px 8px;
+            color: var(--sidebar-muted);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.3px;
+            text-transform: uppercase;
+        }
+
+        .sidebar-link,
+        .imports-toggle {
+            width: 100%;
+            min-height: 46px;
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 0 14px;
+            margin: 3px 0;
+            border: 0;
+            border-radius: 7px;
+            background: transparent;
+            color: var(--sidebar-text);
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 500;
+            text-align: left;
+            cursor: pointer;
+            transition: background .2s ease, color .2s ease;
+        }
+
+        .sidebar-link i,
+        .imports-toggle i:first-child {
+            width: 20px;
+            text-align: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .sidebar-link:hover,
+        .imports-toggle:hover {
+            color: white;
+            background: var(--sidebar-hover);
+        }
+
+        .sidebar-link.active {
+            background: var(--primary);
+            color: white;
+            font-weight: 650;
+        }
+
+        .sidebar-link:focus-visible,
+        .imports-toggle:focus-visible,
+        .imports-submenu a:focus-visible,
+        .menu-toggle:focus-visible {
+            outline: 2px solid white;
+            outline-offset: 2px;
+        }
+
+        /* IMPORTS DROPDOWN */
+
+        .imports-menu {
+            margin: 4px 0;
+        }
+
+        .imports-toggle {
+            justify-content: flex-start;
+            list-style: none;
+        }
+
+        .imports-toggle::-webkit-details-marker {
+            display: none;
+        }
+
+        .imports-toggle .dropdown-arrow {
+            margin-left: auto;
+            width: auto;
+            font-size: 11px;
+            transition: transform .2s ease;
+        }
+
+        .imports-menu[open] > .imports-toggle {
+            color: white;
+            background: #252830;
+        }
+
+        .imports-menu[open] > .imports-toggle .dropdown-arrow {
+            transform: rotate(180deg);
+        }
+
+        .imports-menu.has-active > .imports-toggle {
+            color: white;
+        }
+
+        .imports-submenu {
+            padding: 5px 0 5px 17px;
+            margin: 3px 0 7px 23px;
+            border-left: 1px solid #414650;
+        }
+
+        .imports-submenu a {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-height: 39px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            color: #aeb5c1;
+            font-size: 13px;
+            transition: background .2s ease, color .2s ease;
+        }
+
+        .imports-submenu a i {
+            width: 16px;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        .imports-submenu a:hover {
+            background: var(--sidebar-hover);
+            color: white;
+        }
+
+        .imports-submenu a.active {
+            color: white;
+            background: rgba(215,25,32,.2);
+            border-left: 2px solid var(--primary);
+        }
+
+        .sidebar-divider {
+            border: 0;
+            border-top: 1px solid rgba(255,255,255,.09);
+            margin: 17px 8px;
+        }
+
+        /* NAVBAR */
+
+        .navbar {
             position: fixed;
-            top:0;
-            left:0;
-            color:white;
-            z-index:1001;
-            overflow-y:auto;
-            transition:width 0.3s ease;
-        }
-        .sidebar h3 { text-align:center; padding:25px 0; background: rgba(255,255,255,0.05); margin:0; font-size:1.1rem; }
-        .sidebar a { display:flex; align-items:center; padding:15px 25px; color:#b8c7ce; text-decoration:none; transition:0.3s; font-size:0.9rem; }
-        .sidebar a i { width:25px; margin-right:10px; }
-        .sidebar a span { transition:opacity 0.2s; }
-        .sidebar a:hover, .sidebar a.active { background:var(--primary-color); color:white; }
-
-        /* COLLAPSED SIDEBAR */
-        .sidebar.collapsed { width:70px; }
-        .sidebar.collapsed span { display:none; }
-        .sidebar.collapsed ~ .navbar { left:70px; }
-        .sidebar.collapsed ~ .main { margin-left:70px; }
-
-        /* MAIN */
-        .main { margin-left: var(--sidebar-width); margin-top: var(--header-height); padding:30px; width:100%; transition:margin-left 0.3s ease; }
-
-        /* MOBILE */
-        @media (max-width:768px){
-            .sidebar { width:70px; }
-            .sidebar span { display:none; }
-            .navbar { left:70px; }
-            .main { margin-left:70px; }
-            .sidebar.active { width:240px; }
-            .sidebar.active span { display:inline; }
-            .sidebar.active ~ .navbar { left:240px; }
-            .sidebar.active ~ .main { margin-left:240px; }
+            top: 0;
+            right: 0;
+            left: var(--sidebar-width);
+            height: var(--header-height);
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 28px;
+            background: white;
+            border-bottom: 1px solid var(--border);
+            transition: left .25s ease;
         }
 
-        .table-container { background:white; border-radius:12px; overflow:hidden; margin-top:20px; }
-        table { width:100%; border-collapse:collapse; }
-        table th, table td { padding:15px; border-bottom:1px solid #eee; }
-        .status-badge { padding:5px 10px; border-radius:20px; font-size:0.8rem; font-weight:bold; }
+        .navbar-left {
+            display: flex;
+            align-items: center;
+            gap: 17px;
+            min-width: 0;
+        }
+
+        .menu-toggle {
+            border: 0;
+            background: transparent;
+            color: #333;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 7px;
+        }
+
+        .navbar h2 {
+            margin: 0;
+            color: var(--text);
+            font-size: 19px;
+            font-weight: 700;
+        }
+
+        .navbar-user {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            color: #454b55;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .navbar-user i {
+            font-size: 21px;
+            color: var(--primary);
+        }
+
+        /* MAIN CONTENT */
+
+        .main {
+            min-height: 100vh;
+            width: calc(100% - var(--sidebar-width));
+            margin-left: var(--sidebar-width);
+            padding: calc(var(--header-height) + 27px) 30px 35px;
+            transition: margin-left .25s ease, width .25s ease;
+        }
+
+        .sidebar.collapsed {
+            width: var(--sidebar-small);
+        }
+
+        .sidebar.collapsed .sidebar-brand {
+            font-size: 0;
+        }
+
+        .sidebar.collapsed .sidebar-brand::after {
+            content: "GS";
+            font-size: 21px;
+            color: white;
+        }
+
+        .sidebar.collapsed .sidebar-label,
+        .sidebar.collapsed .sidebar-link span,
+        .sidebar.collapsed .imports-toggle span,
+        .sidebar.collapsed .imports-toggle .dropdown-arrow {
+            display: none;
+        }
+
+        .sidebar.collapsed .sidebar-link,
+        .sidebar.collapsed .imports-toggle {
+            justify-content: center;
+            padding: 0;
+        }
+
+        .sidebar.collapsed .sidebar-link i,
+        .sidebar.collapsed .imports-toggle i:first-child {
+            margin: 0;
+        }
+
+        .sidebar.collapsed .imports-submenu {
+            display: none;
+        }
+
+        body.sidebar-collapsed .navbar {
+            left: var(--sidebar-small);
+        }
+
+        body.sidebar-collapsed .main {
+            width: calc(100% - var(--sidebar-small));
+            margin-left: var(--sidebar-small);
+        }
+
+        /* TABLES */
+
+        .table-container {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow-x: auto;
+            margin-top: 20px;
+            box-shadow: 0 2px 8px rgba(20,30,50,.035);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table th,
+        table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #edf0f3;
+            text-align: left;
+        }
+
+        table th {
+            background: #f8f9fb;
+            color: #515966;
+            font-size: 12px;
+            font-weight: 750;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+        }
+
+        table td {
+            color: #444b56;
+            font-size: 13px;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            padding: 5px 10px;
+            border-radius: 20px;
+            background: #f1f2f4;
+            color: #555;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 900px) {
+            .sidebar {
+                width: var(--sidebar-small);
+            }
+
+            .sidebar .sidebar-brand {
+                font-size: 0;
+            }
+
+            .sidebar .sidebar-brand::after {
+                content: "GS";
+                font-size: 21px;
+            }
+
+            .sidebar .sidebar-label,
+            .sidebar .sidebar-link span,
+            .sidebar .imports-toggle span,
+            .sidebar .imports-toggle .dropdown-arrow {
+                display: none;
+            }
+
+            .sidebar .sidebar-link,
+            .sidebar .imports-toggle {
+                justify-content: center;
+                padding: 0;
+            }
+
+            .sidebar .imports-submenu {
+                display: none;
+            }
+
+            .navbar {
+                left: var(--sidebar-small);
+            }
+
+            .main {
+                width: calc(100% - var(--sidebar-small));
+                margin-left: var(--sidebar-small);
+            }
+
+            .sidebar.mobile-expanded {
+                width: var(--sidebar-width);
+                box-shadow: 8px 0 25px rgba(0,0,0,.2);
+            }
+
+            .sidebar.mobile-expanded .sidebar-brand {
+                font-size: 20px;
+            }
+
+            .sidebar.mobile-expanded .sidebar-brand::after {
+                display: none;
+            }
+
+            .sidebar.mobile-expanded .sidebar-label,
+            .sidebar.mobile-expanded .sidebar-link span,
+            .sidebar.mobile-expanded .imports-toggle span,
+            .sidebar.mobile-expanded .imports-toggle .dropdown-arrow {
+                display: inline;
+            }
+
+            .sidebar.mobile-expanded .sidebar-link,
+            .sidebar.mobile-expanded .imports-toggle {
+                justify-content: flex-start;
+                padding: 0 14px;
+            }
+
+            .sidebar.mobile-expanded .imports-submenu {
+                display: block;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .navbar {
+                padding: 0 14px;
+            }
+
+            .navbar h2 {
+                font-size: 16px;
+            }
+
+            .navbar-user {
+                font-size: 12px;
+            }
+
+            .main {
+                padding: calc(var(--header-height) + 18px) 14px 25px;
+            }
+        }
     </style>
 
     {% block extra_css %}{% endblock %}
@@ -108,86 +493,243 @@
 
 {% with request.resolver_match.url_name as url_name %}
 
-<div class="sidebar">
-    <h3>GADGET SOKO</h3>
+<aside class="sidebar" id="adminSidebar">
 
-    <a href="{% url 'dashboard' %}" class="{% if url_name == 'dashboard' %}active{% endif %}">
-        <i class="fa fa-chart-line"></i><span>Overview</span>
-    </a>
+    <div class="sidebar-brand">
+        GADGET <span>SOKO</span>
+    </div>
 
-    <a href="{% url 'activity' %}" class="{% if url_name == 'activity' %}active{% endif %}">
-        <i class="fa fa-eye"></i><span>Customer Activity</span>
-    </a>
+    <nav class="sidebar-menu">
 
-    <a href="{% url 'add_product' %}" class="{% if url_name == 'add_product' %}active{% endif %}">
-        <i class="fa fa-add"></i><span>Add products</span>
-    </a>
+        <div class="sidebar-label">Main menu</div>
 
-    <a href="{% url 'manage_orders' %}" class="{% if url_name == 'manage_orders' %}active{% endif %}">
-        <i class="fa fa-shopping-cart"></i><span>Orders</span>
-    </a>
+        <a href="{% url 'dashboard' %}"
+           class="sidebar-link {% if url_name == 'dashboard' %}active{% endif %}">
+            <i class="fa-solid fa-chart-line"></i>
+            <span>Overview</span>
+        </a>
 
-    <a href="{% url 'manage_products' %}" class="{% if url_name == 'manage_products' %}active{% endif %}">
-        <i class="fa fa-box"></i><span>Products</span>
-    </a>
+        <a href="{% url 'activity' %}"
+           class="sidebar-link {% if url_name == 'activity' %}active{% endif %}">
+            <i class="fa-solid fa-eye"></i>
+            <span>Customer Activity</span>
+        </a>
 
-    <a href="{% url 'customers' %}" class="{% if url_name == 'customers' %}active{% endif %}">
-        <i class="fa fa-users"></i><span>Customers</span>
-    </a>
+        <a href="{% url 'add_product' %}"
+           class="sidebar-link {% if url_name == 'add_product' %}active{% endif %}">
+            <i class="fa-solid fa-plus"></i>
+            <span>Add Products</span>
+        </a>
 
-    <a href="{% url 'analytics' %}" class="{% if url_name == 'analytics' %}active{% endif %}">
-        <i class="fa fa-chart-bar"></i><span>Analytics</span>
-    </a>
-    <li class="sidebar-item">
-    <a href="{% url 'dashboard_blog' %}">
-    <i class="fas fa-blog"></i>
-    <span>Blog</span>
-</a>
-<a href="{% url 'dashboard_add_blog' %}">
-    <i class="fas fa-plus"></i>
-    Add Blog
-</a>
-    <a href="{% url 'settings' %}" class="{% if url_name == 'settings' %}active{% endif %}">
-        <i class="fa fa-cog"></i><span>Settings</span>
-    </a>
-    <a href="{% url 'market_product' %}" class="{% if url_name == 'market_product' %}active{% endif %}">
-    <i class="fa fa-bullhorn"></i><span>Market Product</span>
-</a>
-    <hr style="border-top:1px solid #333; margin:20px 0;">
+        <a href="{% url 'manage_orders' %}"
+           class="sidebar-link {% if url_name == 'manage_orders' %}active{% endif %}">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span>Orders</span>
+        </a>
 
-    <a href="{% url 'logout' %}">
-        <i class="fa fa-sign-out"></i><span>Logout</span>
-    </a>
-</div>
+        <a href="{% url 'manage_products' %}"
+           class="sidebar-link {% if url_name == 'manage_products' %}active{% endif %}">
+            <i class="fa-solid fa-box"></i>
+            <span>Products</span>
+        </a>
+
+        <!-- PRODUCT IMPORTER -->
+        <details class="imports-menu
+            {% if url_name == 'importer_dashboard' or url_name == 'bulk_product_import' or url_name == 'import_job_list' or url_name == 'import_job_detail' or url_name == 'run_import_job' or url_name == 'import_source_list' or url_name == 'import_source_create' or url_name == 'import_source_edit' or url_name == 'import_source_toggle' or url_name == 'import_item_list' or url_name == 'import_item_detail' or url_name == 'mark_item_for_review' or url_name == 'approve_import_item' or url_name == 'publish_import_item' or url_name == 'reject_import_item' or url_name == 'bulk_manage_import_items' %}
+                has-active
+            {% endif %}"
+            {% if url_name == 'importer_dashboard' or url_name == 'bulk_product_import' or url_name == 'import_job_list' or url_name == 'import_job_detail' or url_name == 'run_import_job' or url_name == 'import_source_list' or url_name == 'import_source_create' or url_name == 'import_source_edit' or url_name == 'import_source_toggle' or url_name == 'import_item_list' or url_name == 'import_item_detail' or url_name == 'mark_item_for_review' or url_name == 'approve_import_item' or url_name == 'publish_import_item' or url_name == 'reject_import_item' or url_name == 'bulk_manage_import_items' %}
+                open
+            {% endif %}>
+
+            <summary class="imports-toggle">
+                <i class="fa-solid fa-cloud-arrow-down"></i>
+                <span>Imports</span>
+                <i class="fa-solid fa-chevron-down dropdown-arrow"></i>
+            </summary>
+
+            <div class="imports-submenu">
+
+                <a href="{% url 'importer_dashboard' %}"
+                   class="{% if url_name == 'importer_dashboard' %}active{% endif %}">
+                    <i class="fa-solid fa-gauge-high"></i>
+                    <span>Import Overview</span>
+                </a>
+
+                <a href="{% url 'bulk_product_import' %}"
+                   class="{% if url_name == 'bulk_product_import' %}active{% endif %}">
+                    <i class="fa-solid fa-layer-group"></i>
+                    <span>Bulk Product Import</span>
+                </a>
+
+                <a href="{% url 'import_job_list' %}"
+                   class="{% if url_name == 'import_job_list' or url_name == 'import_job_detail' or url_name == 'run_import_job' %}active{% endif %}">
+                    <i class="fa-solid fa-list-check"></i>
+                    <span>Import Jobs</span>
+                </a>
+
+                <a href="{% url 'import_source_list' %}"
+                   class="{% if url_name == 'import_source_list' or url_name == 'import_source_create' or url_name == 'import_source_edit' or url_name == 'import_source_toggle' %}active{% endif %}">
+                    <i class="fa-solid fa-globe"></i>
+                    <span>Import Sources</span>
+                </a>
+
+                <a href="{% url 'import_item_list' %}"
+                   class="{% if url_name == 'import_item_list' or url_name == 'import_item_detail' or url_name == 'mark_item_for_review' or url_name == 'approve_import_item' or url_name == 'publish_import_item' or url_name == 'reject_import_item' or url_name == 'bulk_manage_import_items' %}active{% endif %}">
+                    <i class="fa-solid fa-clipboard-check"></i>
+                    <span>Product Review</span>
+                </a>
+
+            </div>
+        </details>
+
+        <a href="{% url 'customers' %}"
+           class="sidebar-link {% if url_name == 'customers' %}active{% endif %}">
+            <i class="fa-solid fa-users"></i>
+            <span>Customers</span>
+        </a>
+
+        <a href="{% url 'analytics' %}"
+           class="sidebar-link {% if url_name == 'analytics' %}active{% endif %}">
+            <i class="fa-solid fa-chart-column"></i>
+            <span>Analytics</span>
+        </a>
+
+        <div class="sidebar-label">Content management</div>
+
+        <a href="{% url 'dashboard_blog' %}"
+           class="sidebar-link {% if url_name == 'dashboard_blog' %}active{% endif %}">
+            <i class="fa-solid fa-blog"></i>
+            <span>Blog</span>
+        </a>
+
+        <a href="{% url 'dashboard_add_blog' %}"
+           class="sidebar-link {% if url_name == 'dashboard_add_blog' %}active{% endif %}">
+            <i class="fa-solid fa-pen-to-square"></i>
+            <span>Add Blog</span>
+        </a>
+
+        <a href="{% url 'market_product' %}"
+           class="sidebar-link {% if url_name == 'market_product' %}active{% endif %}">
+            <i class="fa-solid fa-bullhorn"></i>
+            <span>Market Product</span>
+        </a>
+
+        <div class="sidebar-label">System</div>
+
+        <a href="{% url 'settings' %}"
+           class="sidebar-link {% if url_name == 'settings' %}active{% endif %}">
+            <i class="fa-solid fa-gear"></i>
+            <span>Settings</span>
+        </a>
+
+        <hr class="sidebar-divider">
+
+        <a href="{% url 'index' %}" class="sidebar-link">
+            <i class="fa-solid fa-house"></i>
+            <span>Back to Store</span>
+        </a>
+
+        <a href="{% url 'logout' %}" class="sidebar-link">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>Logout</span>
+        </a>
+
+    </nav>
+</aside>
 
 {% endwith %}
 
-<div class="navbar">
-    <div style="display:flex; align-items:center; gap:15px;">
-        <i class="fa fa-bars" id="menuToggle" style="cursor:pointer;"></i>
+<header class="navbar">
+
+    <div class="navbar-left">
+        <button type="button" class="menu-toggle" id="menuToggle"
+                aria-label="Toggle sidebar"
+                aria-controls="adminSidebar"
+                aria-expanded="true">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+
         <h2>{% block header %}Dashboard{% endblock %}</h2>
     </div>
 
-    <div>
-        <i class="fa fa-user-circle"></i> {{ request.user.username|default:"Admin User" }}
+    <div class="navbar-user">
+        <i class="fa-solid fa-circle-user"></i>
+        <span>{{ request.user.username|default:"Admin User" }}</span>
     </div>
-</div>
 
-<div class="main">
+</header>
+
+<main class="main">
     {% block content %}{% endblock %}
-</div>
+</main>
 
 <script>
-const toggleBtn = document.getElementById("menuToggle");
-const sidebar = document.querySelector(".sidebar");
+(function () {
+    "use strict";
 
-toggleBtn.addEventListener("click", () => {
-    if (window.innerWidth <= 768) {
-        sidebar.classList.toggle("active");
-    } else {
-        sidebar.classList.toggle("collapsed");
+    const sidebar = document.getElementById("adminSidebar");
+    const toggle = document.getElementById("menuToggle");
+    const importsMenu = document.querySelector(".imports-menu");
+
+    if (!sidebar || !toggle) return;
+
+    function isMobile() {
+        return window.innerWidth <= 900;
     }
-});
+
+    function updateToggleState() {
+        const expanded = isMobile()
+            ? sidebar.classList.contains("mobile-expanded")
+            : !sidebar.classList.contains("collapsed");
+
+        toggle.setAttribute("aria-expanded", String(expanded));
+    }
+
+    toggle.addEventListener("click", function () {
+        if (isMobile()) {
+            sidebar.classList.toggle("mobile-expanded");
+        } else {
+            sidebar.classList.toggle("collapsed");
+            document.body.classList.toggle("sidebar-collapsed");
+        }
+
+        updateToggleState();
+    });
+
+    document.addEventListener("click", function (event) {
+        if (
+            isMobile() &&
+            sidebar.classList.contains("mobile-expanded") &&
+            !sidebar.contains(event.target) &&
+            !toggle.contains(event.target)
+        ) {
+            sidebar.classList.remove("mobile-expanded");
+            updateToggleState();
+        }
+    });
+
+    window.addEventListener("resize", function () {
+        if (isMobile()) {
+            sidebar.classList.remove("collapsed");
+            document.body.classList.remove("sidebar-collapsed");
+        } else {
+            sidebar.classList.remove("mobile-expanded");
+        }
+
+        updateToggleState();
+    });
+
+    if (importsMenu) {
+        importsMenu.addEventListener("toggle", function () {
+            if (importsMenu.open) {
+                importsMenu.classList.add("has-active");
+            }
+        });
+    }
+
+    updateToggleState();
+})();
 </script>
 
 {% block extra_js %}{% endblock %}

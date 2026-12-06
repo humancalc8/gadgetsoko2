@@ -1,0 +1,130 @@
+
+{% extends 'baseadmin.html' %}
+
+{% block title %}Import Sources | Gadget Soko{% endblock %}
+{% block header %}Product Import Sources{% endblock %}
+
+{% block extra_css %}
+<style>
+.import-wrap{max-width:1200px;margin:0 auto;padding:10px 0 35px}
+.import-top{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:25px;flex-wrap:wrap}
+.import-top h2{font-size:24px;font-weight:750;color:#172033;margin:0 0 6px}
+.import-top p{color:#788294;margin:0;font-size:14px}
+.btn-primary{display:inline-flex;align-items:center;justify-content:center;background:#d71920;color:#fff!important;padding:11px 18px;border-radius:7px;text-decoration:none;font-weight:650;font-size:13px;border:0}
+.btn-primary:hover{background:#b9151b}
+.source-card{background:#fff;border:1px solid #e8eaf0;border-radius:10px;overflow:hidden}
+.source-card-head{padding:18px 22px;border-bottom:1px solid #edf0f4;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.source-card-head h3{font-size:16px;margin:0;color:#202b3c;font-weight:700}
+.source-count{font-size:12px;color:#7b8493}
+.table-wrap{overflow-x:auto}
+.source-table{width:100%;border-collapse:collapse;min-width:700px}
+.source-table th{text-align:left;padding:13px 20px;background:#f8f9fb;color:#778092;font-size:11px;text-transform:uppercase;letter-spacing:.055em;font-weight:700}
+.source-table td{padding:16px 20px;border-top:1px solid #eff1f4;color:#394457;font-size:13px;vertical-align:middle}
+.source-name{font-weight:700;color:#202b3c;font-size:14px}
+.source-url{color:#7b8493;display:block;margin-top:4px;max-width:330px;overflow-wrap:anywhere;font-size:12px}
+.platform{display:inline-block;padding:5px 9px;background:#f0f2f6;border-radius:5px;font-size:11px;font-weight:650;color:#596477}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:650}
+.status:before{content:"";width:7px;height:7px;border-radius:50%;background:#16a36a}
+.status.inactive:before{background:#9aa1ad}
+.status.inactive{color:#858d9b}
+.status.active{color:#16865b}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.action-link{color:#d71920;text-decoration:none;font-size:12px;font-weight:700}
+.action-link:hover{text-decoration:underline}
+.toggle-form{display:inline}
+.toggle-btn{border:1px solid #e2e5eb;background:#fff;color:#596477;padding:6px 10px;border-radius:5px;font-size:11px;font-weight:650;cursor:pointer}
+.toggle-btn:hover{border-color:#d71920;color:#d71920}
+.empty-state{text-align:center;padding:55px 20px;color:#818a99}
+.empty-state strong{display:block;color:#273246;font-size:15px;margin-bottom:7px}
+.empty-state p{font-size:13px;margin:0 0 18px}
+.pagination{display:flex;justify-content:center;align-items:center;gap:12px;padding:20px;border-top:1px solid #eff1f4;font-size:13px}
+.pagination a{color:#d71920;text-decoration:none;font-weight:650}
+.pagination span{color:#778092}
+@media(max-width:650px){.import-top h2{font-size:21px}.source-card-head{padding:15px}.source-table td,.source-table th{padding:13px 14px}}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="import-wrap">
+    <div class="import-top">
+        <div>
+            <h2>Import Sources</h2>
+            <p>Manage the websites and catalogues used for product discovery.</p>
+        </div>
+        <a href="{% url 'import_source_create' %}" class="btn-primary">+ Add Source</a>
+    </div>
+
+    <section class="source-card">
+        <div class="source-card-head">
+            <h3>Registered Sources</h3>
+            <span class="source-count">{{ page_obj.paginator.count|default:0 }} sources</span>
+        </div>
+
+        <div class="table-wrap">
+            <table class="source-table">
+                <thead>
+                    <tr>
+                        <th>Source</th>
+                        <th>Platform</th>
+                        <th>Status</th>
+                        <th>Added</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for source in sources %}
+                    <tr>
+                        <td>
+                            <span class="source-name">{{ source.name }}</span>
+                            <span class="source-url">{{ source.base_url }}</span>
+                        </td>
+                        <td><span class="platform">{{ source.platform|default:"Website" }}</span></td>
+                        <td>
+                            {% if source.is_active %}
+                                <span class="status active">Active</span>
+                            {% else %}
+                                <span class="status inactive">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ source.created_at|date:"d M Y" }}</td>
+                        <td>
+                            <div class="actions">
+                                <a class="action-link" href="{% url 'import_source_edit' source.pk %}">Edit</a>
+                                <form class="toggle-form" method="post" action="{% url 'import_source_toggle' source.pk %}">
+                                    {% csrf_token %}
+                                    <button class="toggle-btn" type="submit">
+                                        {% if source.is_active %}Deactivate{% else %}Activate{% endif %}
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5">
+                            <div class="empty-state">
+                                <strong>No import sources yet</strong>
+                                <p>Add a website or catalogue source to start managing product imports.</p>
+                                <a href="{% url 'import_source_create' %}" class="btn-primary">Add Your First Source</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if page_obj.has_other_pages %}
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}">Previous</a>
+            {% endif %}
+            <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}">Next</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
