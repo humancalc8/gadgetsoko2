@@ -1,5 +1,9 @@
+
 import json
+import logging
+
 from decimal import Decimal, InvalidOperation
+from urllib.parse import urlsplit
 
 from django.db import transaction
 from django.utils import timezone
@@ -7,837 +11,1841 @@ from django.utils import timezone
 from product_importer.models import ImportJob, ImportItem
 
 from .page_importer import ProductPageImportService
+from .ai_product_normalizer import AIProductNormalizer
+
+
+logger = logging.getLogger(__name__)
 
 
 class ProductItemProcessor:
     """
-    Extracts supplier product information and saves it to ImportItem.
+    Extract supplier product information and save it to ImportItem.
 
-    Preserves supplier pricing, descriptions, specifications,
-    product details, images, variants and original extraction data.
+    Extraction and publishing remain separate operations.
 
-    Does not publish products or overwrite the administrator's
-    final KSh selling price.
+    Original supplier extraction is preserved in extracted_data.
+    AI-organized content is stored in cleaned_data and product_details.
+
+    The processor does not set the approved KSh selling price,
+    publish products, or change administrator-controlled stock.
     """
 
     MAX_STOCK = 2147483647
+    MAX_IMAGES = 100
+    MAX_TEXT_LENGTH = 100000
 
-    DETAIL_FIELDS = (
+    TITLE_FIELDS = (
+        "title",
+        "name",
+        "product_name",
+        "product_title",
+        "headline",
+    )
+
+    BRAND_FIELDS = (
+        "brand",
+        "brand_name",
+        "manufacturer",
+        "vendor",
+        "make",
+    )
+
+    CATEGORY_FIELDS = (
+        "category",
+        "category_name",
+        "product_category",
+        "product_type",
+    )
+
+    PRICE_FIELDS = (
+        "price",
+        "original_price",
+        "sale_price",
+        "current_price",
+        "regular_price",
+        "amount",
+        "product_price",
+    )
+
+    CURRENCY_FIELDS = (
+        "currency",
+        "price_currency",
+        "currency_code",
+        "original_currency",
+    )
+
+    SHORT_DESCRIPTION_FIELDS = (
+        "short_description",
+        "short_desc",
+        "summary",
+        "excerpt",
+        "subtitle",
+    )
+
+    DESCRIPTION_FIELDS = (
+        "detailed_description",
+        "description",
+        "product_description",
+        "long_description",
+        "full_description",
+        "overview",
+    )
+
+    FEATURE_FIELDS = (
         "features",
         "key_features",
+        "product_features",
         "highlights",
-        "product_highlights",
+        "key_highlights",
+        "selling_points",
+        "bullet_points",
+        "feature_list",
+    )
+
+    BENEFIT_FIELDS = (
+        "benefits",
+        "product_benefits",
+        "selling_benefits",
+        "advantages",
+    )
+
+    FAQ_FIELDS = (
+        "faq",
+        "faqs",
+        "frequently_asked_questions",
+        "questions_and_answers",
+    )
+
+    BUYING_GUIDE_FIELDS = (
+        "buying_guide",
+        "purchase_guide",
+        "buying_advice",
+    )
+
+    DETAIL_FIELDS = (
         "sections",
-        "product_sections",
+        "product_details",
         "product_information",
         "additional_information",
-        "whats_in_the_box",
-        "what_is_in_the_box",
-        "included_items",
-        "included_accessories",
-        "accessories",
+        "additional_details",
+        "technical_details",
+        "technical_information",
         "warranty",
         "warranty_information",
+        "what_is_in_the_box",
+        "whats_in_the_box",
+        "included_items",
+        "included_accessories",
         "compatibility",
-        "compatible_devices",
         "dimensions",
         "weight",
         "materials",
-        "colour",
-        "color",
-        "size",
+        "colours",
+        "colors",
         "model",
         "model_number",
         "sku",
-        "mpn",
-        "upc",
-        "ean",
         "connectivity",
-        "battery_information",
-        "display_information",
-        "camera_information",
-        "audio_information",
         "ports",
         "certifications",
-        "technical_details",
-        "product_attributes",
-        "attributes",
         "variants",
-        "options",
-        "documents",
         "downloads",
     )
 
-    def __init__(self, page_importer=None):
+    SPECIFICATION_FIELDS = (
+        "specifications",
+        "technical_specifications",
+        "technical_details",
+        "product_attributes",
+        "attributes",
+        "specs",
+        "specification",
+    )
+
+    IMAGE_FIELDS = (
+        "image_urls",
+        "images",
+        "gallery",
+        "gallery_images",
+        "product_images",
+        "image_gallery",
+        "media",
+        "photos",
+        "image",
+        "main_image",
+        "featured_image",
+        "thumbnail",
+    )
+
+    STOCK_FIELDS = (
+        "stock",
+        "stock_quantity",
+        "quantity",
+        "available_quantity",
+        "inventory_quantity",
+        "inventory",
+        "units_in_stock",
+        "qty",
+    )
+
+    AVAILABILITY_FIELDS = (
+        "availability",
+        "stock_status",
+        "availability_status",
+        "in_stock",
+        "available",
+    )
+
+    EXTERNAL_ID_FIELDS = (
+        "external_id",
+        "product_id",
+        "item_id",
+        "id",
+    )
+
+    SKU_FIELDS = (
+        "sku",
+        "product_sku",
+        "seller_sku",
+        "model_number",
+    )
+
+    PLATFORM_FIELDS = (
+        "source_platform",
+        "platform",
+        "provider",
+    )
+
+    # ---------------------------------------------------------
+    # INITIALIZATION
+    # ---------------------------------------------------------
+
+    def __init__(self, page_importer=None, ai_normalizer=None):
+
         self.page_importer = (
             page_importer or ProductPageImportService()
         )
 
-    # =========================================================
-    # GENERAL HELPERS
-    # =========================================================
-
-    def _json_safe(self, value):
-        try:
-            return json.loads(
-                json.dumps(
-                    value,
-                    default=str,
-                    ensure_ascii=False,
-                )
-            )
-        except (TypeError, ValueError, OverflowError):
-            return str(value)
-
-    def _to_mapping(self, product):
-        if isinstance(product, dict):
-            return product
-
-        try:
-            mapping = vars(product)
-            return mapping if isinstance(mapping, dict) else {}
-        except (TypeError, AttributeError):
-            return {}
-
-    def _get_value(self, product, *names, default=None):
-        mapping = self._to_mapping(product)
-
-        for name in names:
-            value = mapping.get(name)
-
-            if value is None or value == "":
-                try:
-                    value = getattr(product, name, None)
-                except Exception:
-                    value = None
-
-            if value is not None and value != "":
-                return value
-
-        return default
-
-    def _get_text(self, product, *names, default=""):
-        value = self._get_value(
-            product,
-            *names,
-            default=default,
+        self.ai_normalizer = (
+            ai_normalizer or AIProductNormalizer()
         )
 
+    # ---------------------------------------------------------
+    # GENERAL HELPERS
+    # ---------------------------------------------------------
+
+    @staticmethod
+    def _as_dict(value):
+
+        if isinstance(value, dict):
+            return value
+
+        if isinstance(value, str):
+            try:
+                parsed = json.loads(value)
+
+                if isinstance(parsed, dict):
+                    return parsed
+
+            except (ValueError, TypeError):
+                pass
+
+        return {}
+
+    @staticmethod
+    def _get_value(source, field):
+
+        if isinstance(source, dict):
+            return source.get(field)
+
+        return getattr(source, field, None)
+
+    @staticmethod
+    def _first_value(sources, fields):
+
+        for source in sources:
+
+            if source is None:
+                continue
+
+            for field in fields:
+
+                value = ProductItemProcessor._get_value(
+                    source,
+                    field,
+                )
+
+                if value is None:
+                    continue
+
+                if isinstance(value, str):
+                    value = value.strip()
+
+                    if not value:
+                        continue
+
+                return value
+
+        return None
+
+    @staticmethod
+    def _clean_text(value, max_length=None):
+
         if value is None:
-            return default
+            return ""
 
         if isinstance(value, (dict, list)):
-            return json.dumps(
-                self._json_safe(value),
+            value = json.dumps(
+                value,
                 ensure_ascii=False,
+                default=str,
             )
 
-        return str(value).strip()
+        value = str(value).strip()
 
-    # =========================================================
+        if max_length:
+            value = value[:max_length]
+
+        return value
+
+    @staticmethod
+    def _json_safe(value):
+
+        if value is None:
+            return None
+
+        if isinstance(value, Decimal):
+            return str(value)
+
+        if isinstance(value, dict):
+            return {
+                str(key): ProductItemProcessor._json_safe(val)
+                for key, val in value.items()
+                if val is not None
+            }
+
+        if isinstance(value, (list, tuple, set)):
+            return [
+                ProductItemProcessor._json_safe(val)
+                for val in value
+                if val is not None
+            ]
+
+        if isinstance(value, float):
+            if value != value or value in (float("inf"), float("-inf")):
+                return str(value)
+
+            return value
+
+        if isinstance(value, (str, int, bool)):
+            return value
+
+        return str(value)
+
+    @staticmethod
+    def _normalise_key(value):
+
+        return (
+            str(value)
+            .strip()
+            .casefold()
+            .replace("-", "_")
+            .replace(" ", "_")
+        )
+
+    @staticmethod
+    def _has_value(value):
+
+        return value not in (None, "", [], {})
+
+    # ---------------------------------------------------------
+    # MODEL FIELD COMPATIBILITY
+    # ---------------------------------------------------------
+
+    @staticmethod
+    def _set_existing_model_field(instance, field_names, value):
+        """
+        Set the first matching concrete model field.
+
+        This supports installations where supplier price fields
+        use either price/currency or original_price/original_currency.
+        """
+
+        available_fields = {
+            field.name
+            for field in instance._meta.concrete_fields
+        }
+
+        for field_name in field_names:
+
+            if field_name in available_fields:
+                setattr(instance, field_name, value)
+                return field_name
+
+        return None
+
+    @staticmethod
+    def _save_job_fields(job, fields):
+
+        available_fields = {
+            field.name
+            for field in job._meta.concrete_fields
+        }
+
+        update_fields = [
+            field
+            for field in fields
+            if field in available_fields
+        ]
+
+        if "updated_at" in available_fields:
+            if "updated_at" not in update_fields:
+                update_fields.append("updated_at")
+
+        if update_fields:
+            job.save(update_fields=update_fields)
+        else:
+            job.save()
+
+    def _set_job_error(self, job, message):
+
+        return self._set_existing_model_field(
+            job,
+            ("error", "error_message"),
+            message,
+        )
+
+    # ---------------------------------------------------------
+    # SOURCE COLLECTION
+    # ---------------------------------------------------------
+
+    def _get_sources(self, product):
+
+        sources = []
+
+        if product is None:
+            return sources
+
+        sources.append(product)
+
+        raw_data = self._get_value(product, "raw_data")
+
+        if isinstance(raw_data, str):
+            try:
+                raw_data = json.loads(raw_data)
+            except (ValueError, TypeError):
+                raw_data = {}
+
+        if isinstance(raw_data, dict):
+
+            sources.append(raw_data)
+
+            for key in (
+                "product",
+                "data",
+                "details",
+                "attributes",
+                "item",
+                "product_details",
+                "extracted_product",
+            ):
+
+                nested = raw_data.get(key)
+
+                if isinstance(nested, dict):
+                    sources.append(nested)
+
+        return sources
+
+    # ---------------------------------------------------------
+    # PRODUCT EXTRACTION RESULT
+    # ---------------------------------------------------------
+
+    def _get_first_product(self, result):
+
+        if result is None:
+            raise ValueError(
+                "The supplier extraction returned no product."
+            )
+
+        if isinstance(result, dict):
+
+            if result.get("success") is False:
+                raise ValueError(
+                    result.get(
+                        "error",
+                        "Supplier extraction failed.",
+                    )
+                )
+
+            for key in (
+                "product",
+                "data",
+                "extracted_product",
+            ):
+
+                candidate = result.get(key)
+
+                if isinstance(candidate, dict):
+                    return candidate
+
+                if candidate is not None:
+                    return candidate
+
+            products = result.get("products")
+
+            if isinstance(products, list) and products:
+                return products[0]
+
+        return result
+
+    def _extract_product(self, product_url):
+
+        parsed = urlsplit(product_url)
+
+        if parsed.scheme not in ("http", "https"):
+            raise ValueError(
+                "The product URL must use HTTP or HTTPS."
+            )
+
+        if not parsed.hostname:
+            raise ValueError(
+                "The product URL does not contain a valid hostname."
+            )
+
+        result = self.page_importer.extract_url(product_url)
+
+        return self._get_first_product(result)
+
+    # ---------------------------------------------------------
     # PRICE
-    # =========================================================
+    # ---------------------------------------------------------
 
-    def _get_price(self, value):
-        if value in (None, "") or isinstance(value, bool):
+    def _get_price(self, sources):
+
+        raw_price = self._first_value(
+            sources,
+            self.PRICE_FIELDS,
+        )
+
+        if raw_price is None:
+            return None
+
+        if isinstance(raw_price, dict):
+
+            raw_price = (
+                raw_price.get("amount")
+                or raw_price.get("value")
+                or raw_price.get("price")
+            )
+
+        if raw_price is None or isinstance(raw_price, bool):
             return None
 
         try:
-            price = Decimal(
-                str(value).replace(",", "").strip()
+
+            cleaned = (
+                str(raw_price)
+                .replace(",", "")
+                .replace(" ", "")
+                .strip()
             )
 
-            if (
-                not price.is_finite()
-                or price <= 0
-                or price > Decimal("9999999999.99")
-            ):
+            price = Decimal(cleaned)
+
+            if not price.is_finite() or price < 0:
                 return None
 
             return price
 
         except (
             InvalidOperation,
-            ValueError,
             TypeError,
+            ValueError,
+            AttributeError,
         ):
             return None
 
-    # =========================================================
-    # STOCK
-    # =========================================================
+    # ---------------------------------------------------------
+    # CURRENCY
+    # ---------------------------------------------------------
 
-    def _get_stock(self, product):
-        """
-        None means stock quantity was not verifiably supplied.
-        Zero is valid when explicitly extracted.
-        """
+    def _get_currency(self, sources):
 
-        raw_stock = self._get_value(
-            product,
-            "stock",
-            "stock_quantity",
-            "quantity",
-            "available_quantity",
-            default=None,
+        currency = self._first_value(
+            sources,
+            self.CURRENCY_FIELDS,
         )
 
-        if raw_stock in (None, "") or isinstance(raw_stock, bool):
+        if isinstance(currency, dict):
+            currency = (
+                currency.get("code")
+                or currency.get("currency")
+            )
+
+        if currency:
+            return str(currency).strip().upper()[:10]
+
+        return ""
+
+    # ---------------------------------------------------------
+    # STOCK
+    # ---------------------------------------------------------
+
+    def _get_stock(self, sources):
+        """
+        Preserve explicit stock quantities, including zero.
+        Missing or invalid quantities remain None.
+        """
+
+        raw_stock = self._first_value(
+            sources,
+            self.STOCK_FIELDS,
+        )
+
+        if raw_stock is None:
+            return None
+
+        if isinstance(raw_stock, dict):
+            raw_stock = (
+                raw_stock.get("quantity")
+                if raw_stock.get("quantity") is not None
+                else raw_stock.get("available")
+                if raw_stock.get("available") is not None
+                else raw_stock.get("stock")
+            )
+
+        if raw_stock is None or isinstance(raw_stock, bool):
             return None
 
         try:
-            stock = Decimal(str(raw_stock).strip())
+
+            stock_decimal = Decimal(
+                str(raw_stock).replace(",", "").strip()
+            )
+
+            if not stock_decimal.is_finite():
+                return None
+
+            if stock_decimal != stock_decimal.to_integral_value():
+                return None
 
             if (
-                not stock.is_finite()
-                or stock < 0
-                or stock != stock.to_integral_value()
-                or stock > self.MAX_STOCK
+                stock_decimal < 0
+                or stock_decimal > self.MAX_STOCK
             ):
                 return None
 
-            return int(stock)
+            return int(stock_decimal)
 
         except (
             InvalidOperation,
-            ValueError,
             TypeError,
+            ValueError,
+            AttributeError,
         ):
             return None
 
-    # =========================================================
-    # IMAGES
-    # =========================================================
+    # ---------------------------------------------------------
+    # AVAILABILITY
+    # ---------------------------------------------------------
 
-    def _get_images(self, product):
-        image_urls = self._get_value(
-            product,
-            "image_urls",
-            "images",
-            "gallery",
-            "gallery_images",
-            "product_images",
-            default=[],
+    def _get_availability(self, sources):
+
+        availability = self._first_value(
+            sources,
+            self.AVAILABILITY_FIELDS,
         )
 
-        if isinstance(image_urls, str):
-            image_urls = [image_urls]
+        if availability is None:
+            return None
 
-        if not isinstance(image_urls, (list, tuple)):
-            return []
+        return self._json_safe(availability)
 
-        result = []
+    # ---------------------------------------------------------
+    # IMAGE COLLECTION
+    # ---------------------------------------------------------
+
+    def _get_images(self, sources):
+        """
+        Collect unique HTTP/HTTPS product image URLs.
+
+        Supports strings, dictionaries, lists and nested
+        image objects returned by supplier extractors.
+        """
+
+        collected = []
         seen = set()
 
-        for image in image_urls:
-            if isinstance(image, str):
-                url = image.strip()
+        def add_url(value):
 
-            elif isinstance(image, dict):
-                url = (
-                    image.get("url")
-                    or image.get("src")
-                    or image.get("image")
-                    or image.get("contentUrl")
-                    or ""
+            if not isinstance(value, str):
+                return
+
+            value = value.strip()
+
+            if not value:
+                return
+
+            if value.startswith("//"):
+                value = "https:" + value
+
+            parsed = urlsplit(value)
+
+            if (
+                parsed.scheme not in ("http", "https")
+                or not parsed.hostname
+            ):
+                return
+
+            normalized = value.split("#", 1)[0]
+
+            if normalized in seen:
+                return
+
+            seen.add(normalized)
+            collected.append(normalized)
+
+        def walk(value, depth=0):
+
+            if depth > 8 or value is None:
+                return
+
+            if isinstance(value, str):
+                add_url(value)
+                return
+
+            if isinstance(value, dict):
+
+                image_keys = (
+                    "url",
+                    "src",
+                    "image",
+                    "image_url",
+                    "original",
+                    "large",
+                    "full",
+                    "href",
                 )
 
-                if isinstance(url, dict):
-                    url = (
-                        url.get("url")
-                        or url.get("src")
-                        or ""
-                    )
+                for key in image_keys:
 
-                url = str(url).strip()
+                    candidate = value.get(key)
 
-            else:
+                    if isinstance(candidate, str):
+                        add_url(candidate)
+
+                for key, nested in value.items():
+
+                    if key in image_keys:
+                        continue
+
+                    if isinstance(nested, (dict, list, tuple)):
+                        walk(nested, depth + 1)
+
+                return
+
+            if isinstance(value, (list, tuple, set)):
+
+                for entry in value:
+                    walk(entry, depth + 1)
+
+        for source in sources:
+
+            if source is None:
                 continue
 
-            if not url.startswith(("https://", "http://")):
-                continue
+            for field in self.IMAGE_FIELDS:
 
-            if url not in seen:
-                seen.add(url)
-                result.append(url)
+                value = self._get_value(source, field)
 
-        return result
+                if value is not None:
+                    walk(value)
 
-    # =========================================================
+        return collected[:self.MAX_IMAGES]
+
+    # ---------------------------------------------------------
+    # DESCRIPTION EXTRACTION
+    # ---------------------------------------------------------
+
+    def _get_descriptions(self, sources):
+
+        short_description = self._clean_text(
+            self._first_value(
+                sources,
+                self.SHORT_DESCRIPTION_FIELDS,
+            ),
+            10000,
+        )
+
+        detailed_description = self._clean_text(
+            self._first_value(
+                sources,
+                self.DESCRIPTION_FIELDS,
+            ),
+            self.MAX_TEXT_LENGTH,
+        )
+
+        if not short_description and detailed_description:
+            short_description = detailed_description[:300]
+
+        if not detailed_description and short_description:
+            detailed_description = short_description
+
+        return {
+            "short_description": short_description,
+            "detailed_description": detailed_description,
+        }
+
+    # ---------------------------------------------------------
     # SPECIFICATIONS
-    # =========================================================
+    # ---------------------------------------------------------
 
-    def _get_specifications(self, product):
-        specifications = self._get_value(
-            product,
-            "specifications",
-            "technical_specifications",
-            "technical_details",
-            "attributes",
-            "product_attributes",
-            default={},
+    def _get_specifications(self, sources):
+
+        specifications = self._first_value(
+            sources,
+            self.SPECIFICATION_FIELDS,
         )
 
         if specifications is None:
             return {}
 
-        if isinstance(specifications, (dict, list)):
-            return self._json_safe(specifications)
-
         if isinstance(specifications, str):
-            text = specifications.strip()
-
-            if not text:
-                return {}
 
             try:
-                parsed = json.loads(text)
+                specifications = json.loads(specifications)
 
-                if isinstance(parsed, (dict, list)):
+            except (ValueError, TypeError):
+                specifications = {
+                    "details": specifications
+                }
+
+        if isinstance(specifications, list):
+            return {
+                "specifications": self._json_safe(
+                    specifications
+                )
+            }
+
+        if isinstance(specifications, dict):
+            return self._json_safe(specifications)
+
+        return {
+            "details": str(specifications)
+        }
+
+    # ---------------------------------------------------------
+    # PRODUCT FEATURES AND DETAILS
+    # ---------------------------------------------------------
+
+    def _collect_fields(self, sources, fields):
+
+        result = {}
+
+        for source in sources:
+
+            if source is None:
+                continue
+
+            for field in fields:
+
+                value = self._get_value(source, field)
+
+                if value is None or value == "":
+                    continue
+
+                normalized = self._normalise_key(field)
+
+                if normalized not in result:
+                    result[normalized] = self._json_safe(value)
+
+        return result
+
+    def _get_product_features(self, sources):
+
+        feature_data = self._collect_fields(
+            sources,
+            self.FEATURE_FIELDS,
+        )
+
+        features = []
+        seen = set()
+
+        for value in feature_data.values():
+
+            if isinstance(value, str):
+                entries = [value]
+
+            elif isinstance(value, dict):
+                entries = [
+                    {
+                        "title": key,
+                        "value": val,
+                    }
+                    for key, val in value.items()
+                ]
+
+            elif isinstance(value, list):
+                entries = value
+
+            else:
+                continue
+
+            for entry in entries:
+
+                if entry is None or entry == "":
+                    continue
+
+                marker = json.dumps(
+                    entry,
+                    ensure_ascii=False,
+                    sort_keys=True,
+                    default=str,
+                )
+
+                if marker not in seen:
+                    seen.add(marker)
+                    features.append(entry)
+
+        return features
+
+    def _get_product_details(self, sources):
+
+        return self._collect_fields(
+            sources,
+            self.DETAIL_FIELDS,
+        )
+
+    def _get_content_field(self, sources, fields, default=None):
+
+        value = self._first_value(sources, fields)
+
+        if value is None:
+            return default
+
+        return self._json_safe(value)
+
+    # ---------------------------------------------------------
+    # RAW DATA
+    # ---------------------------------------------------------
+
+    def _get_raw_data(self, product):
+
+        raw_data = self._get_value(product, "raw_data")
+
+        if isinstance(raw_data, dict):
+            return self._json_safe(raw_data)
+
+        if isinstance(raw_data, str):
+
+            try:
+                parsed = json.loads(raw_data)
+
+                if isinstance(parsed, dict):
                     return self._json_safe(parsed)
 
             except (ValueError, TypeError):
                 pass
 
-            return {"details": text}
+            return {
+                "raw_text": raw_data[:self.MAX_TEXT_LENGTH]
+            }
 
-        return {"details": str(specifications)}
+        return {}
 
-    # =========================================================
-    # PRODUCT DETAILS
-    # =========================================================
+    # ---------------------------------------------------------
+    # EXTRACTION ERROR
+    # ---------------------------------------------------------
 
-    def _get_product_details(self, product):
-        """
-        Combines structured product details, supplier sections,
-        specifications and additional extracted fields.
-        """
+    @staticmethod
+    def _get_extraction_error(product):
 
-        result = {}
+        if isinstance(product, dict):
 
-        raw_data = self._get_value(
-            product,
-            "raw_data",
-            "source_data",
-            default={},
-        )
-
-        if isinstance(raw_data, dict):
-            raw_details = raw_data.get(
-                "product_details",
-                {},
+            return (
+                product.get("error")
+                or product.get("error_message")
             )
 
-            if isinstance(raw_details, dict):
-                result.update(self._json_safe(raw_details))
-
-            elif isinstance(raw_details, list):
-                result["sections"] = self._json_safe(raw_details)
-
-            raw_specs = raw_data.get("specifications")
-
-            if isinstance(raw_specs, (dict, list)) and raw_specs:
-                result.setdefault(
-                    "specifications",
-                    self._json_safe(raw_specs),
-                )
-
-        details = self._get_value(
-            product,
-            "product_details",
-            "details",
-            "additional_details",
-            default={},
+        return (
+            getattr(product, "error", None)
+            or getattr(product, "error_message", None)
         )
 
-        if isinstance(details, dict):
-            result.update(self._json_safe(details))
+    # ---------------------------------------------------------
+    # CONTENT DEDUPLICATION
+    # ---------------------------------------------------------
 
-        elif isinstance(details, list):
-            result["sections"] = self._json_safe(details)
+    @staticmethod
+    def _unique_values(*groups):
 
-        elif isinstance(details, str) and details.strip():
-            result["additional_information"] = details.strip()
+        result = []
+        seen = set()
 
-        for field in self.DETAIL_FIELDS:
-            value = self._get_value(
-                product,
-                field,
-                default=None,
-            )
+        for group in groups:
 
-            if value is None or value == "":
+            if group is None:
                 continue
 
-            result.setdefault(
-                field,
-                self._json_safe(value),
-            )
+            if isinstance(group, str):
+                group = [group]
+
+            elif isinstance(group, dict):
+                group = [group]
+
+            if not isinstance(group, (list, tuple)):
+                continue
+
+            for value in group:
+
+                if value is None or value == "":
+                    continue
+
+                marker = json.dumps(
+                    value,
+                    ensure_ascii=False,
+                    sort_keys=True,
+                    default=str,
+                )
+
+                if marker not in seen:
+                    seen.add(marker)
+                    result.append(value)
 
         return result
 
-    # =========================================================
-    # DESCRIPTIONS
-    # =========================================================
+    @staticmethod
+    def _normalised_content_marker(value):
+        """
+        Produce a comparable marker for text and specification
+        labels, ignoring case and common punctuation differences.
+        """
 
-    def _get_short_description(self, product):
-        return self._get_text(
-            product,
-            "short_description",
-            "short_desc",
-            "summary",
-            "excerpt",
-            "subtitle",
-            default="",
-        )
-
-    def _get_detailed_description(self, product):
-        return self._get_text(
-            product,
-            "description",
-            "detailed_description",
-            "long_description",
-            "full_description",
-            "product_description",
-            "content",
-            default="",
-        )
-
-    # =========================================================
-    # ORIGINAL SOURCE DATA
-    # =========================================================
-
-    def _get_raw_data(self, product):
-        raw_data = self._get_value(
-            product,
-            "raw_data",
-            "source_data",
-            "original_data",
-            default={},
-        )
-
-        if isinstance(raw_data, (dict, list)):
-            return self._json_safe(raw_data)
-
-        if raw_data in (None, ""):
-            return {}
-
-        return {
-            "raw_content": self._json_safe(raw_data)
-        }
-
-    # =========================================================
-    # PROCESS ONE ITEM
-    # =========================================================
-
-    def process_item(self, item):
-        if item.status not in (
-            ImportItem.Status.DISCOVERED,
-            ImportItem.Status.FAILED,
-        ):
-            raise ValueError(
-                f"Cannot process item with status '{item.status}'."
+        if isinstance(value, dict):
+            value = json.dumps(
+                value,
+                ensure_ascii=False,
+                sort_keys=True,
+                default=str,
             )
 
-        item.status = ImportItem.Status.EXTRACTING
+        text = str(value).casefold()
+
+        return "".join(
+            character
+            for character in text
+            if character.isalnum()
+        )
+
+    # ---------------------------------------------------------
+    # NORMALIZED CONTENT MERGING
+    # ---------------------------------------------------------
+
+    def _merge_ai_content(self, source_data, normalized_data):
+        """
+        AI-organized content takes priority.
+
+        Supplier content not represented by AI is retained.
+        Original extraction is separately preserved in extracted_data.
+        """
+
+        if not isinstance(normalized_data, dict):
+            return {}
+
+        if not isinstance(source_data, dict):
+            source_data = {}
+
+        result = {}
+
+        # Descriptions
+        ai_short = normalized_data.get("short_description")
+        source_short = source_data.get("short_description")
+
+        result["short_description"] = (
+            ai_short.strip()
+            if isinstance(ai_short, str) and ai_short.strip()
+            else source_short or ""
+        )
+
+        ai_description = (
+            normalized_data.get("detailed_description")
+            or normalized_data.get("description")
+        )
+
+        source_description = (
+            source_data.get("detailed_description")
+            or source_data.get("description")
+        )
+
+        result["detailed_description"] = (
+            ai_description.strip()
+            if isinstance(ai_description, str) and ai_description.strip()
+            else source_description or ""
+        )
+
+        # List-like content
+        for field in (
+            "features",
+            "benefits",
+            "sections",
+            "whats_in_the_box",
+            "compatibility",
+            "faq",
+            "buying_guide",
+        ):
+
+            result[field] = self._unique_values(
+                normalized_data.get(field),
+                source_data.get(field),
+            )
+
+        # Specifications
+        source_specs = source_data.get("specifications") or {}
+        ai_specs = normalized_data.get("specifications") or {}
+
+        if isinstance(source_specs, list):
+            source_specs = {
+                "supplier_specifications": source_specs
+            }
+
+        if isinstance(ai_specs, list):
+            ai_specs = {
+                "specifications": ai_specs
+            }
+
+        if not isinstance(source_specs, dict):
+            source_specs = {}
+
+        if not isinstance(ai_specs, dict):
+            ai_specs = {}
+
+        merged_specs = dict(ai_specs)
+
+        ai_keys = {
+            self._normalised_content_marker(key)
+            for key in ai_specs
+        }
+
+        for key, value in source_specs.items():
+
+            marker = self._normalised_content_marker(key)
+
+            if marker not in ai_keys and key not in merged_specs:
+                merged_specs[key] = value
+
+        result["specifications"] = merged_specs
+
+        # Warranty
+        ai_warranty = normalized_data.get("warranty")
+        source_warranty = source_data.get("warranty")
+
+        result["warranty"] = (
+            ai_warranty
+            if self._has_value(ai_warranty)
+            else source_warranty or ""
+        )
+
+        # Additional details
+        ai_additional = normalized_data.get("additional_details")
+        source_additional = source_data.get("additional_details")
+
+        if not isinstance(ai_additional, dict):
+            ai_additional = {}
+
+        if not isinstance(source_additional, dict):
+            source_additional = {}
+
+        merged_additional = dict(source_additional)
+        merged_additional.update(ai_additional)
+
+        result["additional_details"] = merged_additional
+
+        return self._json_safe(result)
+
+    # ---------------------------------------------------------
+    # BUILD SOURCE CONTENT
+    # ---------------------------------------------------------
+
+    def _build_extracted_data(self, product, sources):
+
+        descriptions = self._get_descriptions(sources)
+        specifications = self._get_specifications(sources)
+        features = self._get_product_features(sources)
+        details = self._get_product_details(sources)
+        images = self._get_images(sources)
+
+        title = self._clean_text(
+            self._first_value(sources, self.TITLE_FIELDS),
+            255,
+        )
+
+        brand = self._clean_text(
+            self._first_value(sources, self.BRAND_FIELDS),
+            255,
+        )
+
+        category = self._clean_text(
+            self._first_value(sources, self.CATEGORY_FIELDS),
+            255,
+        )
+
+        raw_price = self._get_price(sources)
+        currency = self._get_currency(sources)
+        stock = self._get_stock(sources)
+        availability = self._get_availability(sources)
+
+        external_id = self._first_value(
+            sources,
+            self.EXTERNAL_ID_FIELDS,
+        )
+
+        sku = self._first_value(
+            sources,
+            self.SKU_FIELDS,
+        )
+
+        source_platform = self._first_value(
+            sources,
+            self.PLATFORM_FIELDS,
+        )
+
+        benefits = self._get_content_field(
+            sources,
+            self.BENEFIT_FIELDS,
+            [],
+        )
+
+        faq = self._get_content_field(
+            sources,
+            self.FAQ_FIELDS,
+            [],
+        )
+
+        buying_guide = self._get_content_field(
+            sources,
+            self.BUYING_GUIDE_FIELDS,
+            [],
+        )
+
+        return {
+            "title": title,
+            "brand": brand,
+            "category": category,
+
+            "external_id": self._clean_text(external_id, 255),
+            "sku": self._clean_text(sku, 255),
+            "source_platform": self._clean_text(
+                source_platform or "unknown",
+                100,
+            ),
+
+            "original_price": (
+                str(raw_price)
+                if raw_price is not None
+                else None
+            ),
+
+            "original_currency": currency,
+
+            "short_description": descriptions["short_description"],
+            "detailed_description": descriptions["detailed_description"],
+
+            "specifications": specifications,
+            "features": features,
+            "benefits": benefits,
+
+            "sections": (
+                details.get("sections")
+                or details.get("product_sections")
+                or []
+            ),
+
+            "warranty": (
+                details.get("warranty")
+                or details.get("warranty_information")
+                or ""
+            ),
+
+            "whats_in_the_box": (
+                details.get("whats_in_the_box")
+                or details.get("what_is_in_the_box")
+                or details.get("included_items")
+                or details.get("included_accessories")
+                or []
+            ),
+
+            "compatibility": details.get("compatibility") or [],
+            "faq": faq,
+            "buying_guide": buying_guide,
+            "additional_details": details,
+
+            "product_details": details,
+            "images": images,
+            "stock": stock,
+            "availability": availability,
+            "raw_data": self._get_raw_data(product),
+        }
+
+    # ---------------------------------------------------------
+    # SAVE IMPORT ITEM
+    # ---------------------------------------------------------
+
+    def _save_extracted_item(
+        self,
+        item,
+        extracted_data,
+        cleaned_data,
+    ):
+
+        item.title = extracted_data["title"]
+        item.brand_name = extracted_data["brand"] or ""
+        item.source_category = extracted_data["category"] or ""
+
+        original_price = (
+            Decimal(extracted_data["original_price"])
+            if extracted_data["original_price"] is not None
+            else None
+        )
+
+        self._set_existing_model_field(
+            item,
+            ("original_price", "price"),
+            original_price,
+        )
+
+        self._set_existing_model_field(
+            item,
+            ("original_currency", "currency"),
+            extracted_data["original_currency"] or "",
+        )
+
+        self._set_existing_model_field(
+            item,
+            ("external_id",),
+            extracted_data.get("external_id") or "",
+        )
+
+        item.short_description = (
+            cleaned_data.get("short_description")
+            or extracted_data["short_description"]
+            or ""
+        )
+
+        item.detailed_description = (
+            cleaned_data.get("detailed_description")
+            or extracted_data["detailed_description"]
+            or ""
+        )
+
+        item.specifications = self._json_safe(
+            cleaned_data.get("specifications")
+            or extracted_data["specifications"]
+        )
+
+        product_details = {
+            "features": (
+                cleaned_data.get("features")
+                or extracted_data.get("features", [])
+            ),
+
+            "benefits": (
+                cleaned_data.get("benefits")
+                or extracted_data.get("benefits", [])
+            ),
+
+            "sections": (
+                cleaned_data.get("sections")
+                or extracted_data.get("sections", [])
+            ),
+
+            "warranty": (
+                cleaned_data.get("warranty")
+                or extracted_data.get("warranty", "")
+            ),
+
+            "whats_in_the_box": (
+                cleaned_data.get("whats_in_the_box")
+                or extracted_data.get("whats_in_the_box", [])
+            ),
+
+            "compatibility": (
+                cleaned_data.get("compatibility")
+                or extracted_data.get("compatibility", [])
+            ),
+
+            "faq": (
+                cleaned_data.get("faq")
+                or extracted_data.get("faq", [])
+            ),
+
+            "buying_guide": (
+                cleaned_data.get("buying_guide")
+                or extracted_data.get("buying_guide", [])
+            ),
+
+            "additional_details": (
+                cleaned_data.get("additional_details")
+                or extracted_data.get("additional_details", {})
+            ),
+
+            "product_details": extracted_data.get(
+                "product_details",
+                {},
+            ),
+
+            "sku": extracted_data.get("sku", ""),
+            "source_platform": extracted_data.get(
+                "source_platform",
+                "unknown",
+            ),
+        }
+
+        supplier_details = extracted_data.get("product_details") or {}
+
+        if isinstance(supplier_details, dict):
+            for key, value in supplier_details.items():
+                if key not in product_details:
+                    product_details[key] = value
+
+        item.product_details = self._json_safe(product_details)
+        item.image_urls = extracted_data["images"]
+
+        item.extracted_data = self._json_safe(extracted_data)
+        item.cleaned_data = self._json_safe(cleaned_data)
+
+        item.status = ImportItem.Status.EXTRACTED
         item.error_message = ""
 
-        item.save(
-            update_fields=[
+        item.save()
+
+    # ---------------------------------------------------------
+    # PROCESS ONE ITEM
+    # ---------------------------------------------------------
+
+    def process_item(self, item):
+
+        if not isinstance(item, ImportItem):
+            raise TypeError(
+                "Expected an ImportItem instance."
+            )
+
+        if not item.pk:
+            raise ValueError(
+                "The import item must be saved before processing."
+            )
+
+        try:
+
+            item.status = ImportItem.Status.EXTRACTING
+            item.error_message = ""
+
+            item.save(update_fields=[
                 "status",
                 "error_message",
                 "updated_at",
-            ]
-        )
+            ])
 
-        try:
-            job = item.job
+            # Extract supplier page
+            product = self._extract_product(item.product_url)
 
-            platform = (
-                job.source.platform
-                if job.source
-                else job.source_platform
-            )
+            extraction_error = self._get_extraction_error(product)
 
-            result = self.page_importer.extract_url(
-                item.product_url,
-                platform=platform,
-            )
+            if extraction_error:
+                raise ValueError(str(extraction_error))
 
-            if not isinstance(result, dict):
+            sources = self._get_sources(product)
+
+            if not sources:
                 raise ValueError(
-                    "The page importer returned an invalid result."
+                    "No product information was extracted."
                 )
 
-            products = result.get("products", [])
+            extracted_data = self._build_extracted_data(
+                product,
+                sources,
+            )
 
-            if not isinstance(products, list) or not products:
+            if not extracted_data["title"]:
                 raise ValueError(
-                    "No product information was extracted from this URL."
+                    "The supplier page did not provide a product title."
                 )
 
-            product = products[0]
+            # Keep an independent snapshot of supplier extraction.
+            extracted_snapshot = self._json_safe(extracted_data)
 
-            if product is None:
-                raise ValueError(
-                    "The first extracted product is empty."
-                )
-
-            # -------------------------------------------------
-            # CORE INFORMATION
-            # -------------------------------------------------
-
-            title = self._get_text(
-                product,
-                "title",
-                "name",
-                "product_name",
-                default=item.title,
-            )
-
-            external_id = self._get_text(
-                product,
-                "external_id",
-                "sku",
-                "product_id",
-                "mpn",
-                default=item.external_id,
-            )
-
-            brand = self._get_text(
-                product,
-                "brand",
-                "brand_name",
-                "manufacturer",
-                default="",
-            )
-
-            category = self._get_text(
-                product,
-                "category",
-                "category_name",
-                "product_category",
-                default="",
-            )
-
-            price = self._get_price(
-                self._get_value(
-                    product,
-                    "price",
-                    "regular_price",
-                    "sale_price",
-                    default=None,
-                )
-            )
-
-            currency = self._get_text(
-                product,
-                "currency",
-                "price_currency",
-                "currency_code",
-                default="",
-            ).upper()
-
-            stock = self._get_stock(product)
-
-            short_description = self._get_short_description(
-                product
-            )
-
-            detailed_description = (
-                self._get_detailed_description(product)
-            )
-
-            specifications = self._get_specifications(product)
-
-            product_details = self._get_product_details(product)
-
-            image_urls = self._get_images(product)
-
-            availability = self._get_text(
-                product,
-                "availability",
-                "stock_status",
-                "availability_status",
-                default="",
-            )
-
-            source_platform = self._get_text(
-                product,
-                "source_platform",
-                "platform",
-                default=platform or "unknown",
-            )
-
-            raw_data = self._get_raw_data(product)
-
-            # -------------------------------------------------
-            # ADDITIONAL EXTRACTED FIELDS
-            # -------------------------------------------------
-
-            product_mapping = self._to_mapping(product)
-
-            excluded_fields = {
-                "title",
-                "name",
-                "product_name",
-                "price",
-                "regular_price",
-                "sale_price",
-                "currency",
-                "price_currency",
-                "brand",
-                "brand_name",
-                "manufacturer",
-                "category",
-                "category_name",
-                "description",
-                "detailed_description",
-                "short_description",
-                "specifications",
-                "image_urls",
-                "images",
-                "raw_data",
-                "source_data",
+            # Initial content before AI normalization.
+            cleaned_data = {
+                "short_description": extracted_data["short_description"],
+                "detailed_description": extracted_data["detailed_description"],
+                "specifications": extracted_data["specifications"],
+                "features": extracted_data["features"],
+                "benefits": extracted_data["benefits"],
+                "sections": extracted_data["sections"],
+                "warranty": extracted_data["warranty"],
+                "whats_in_the_box": extracted_data["whats_in_the_box"],
+                "compatibility": extracted_data["compatibility"],
+                "faq": extracted_data["faq"],
+                "buying_guide": extracted_data["buying_guide"],
+                "additional_details": extracted_data["additional_details"],
             }
 
-            additional_fields = {}
+            ai_error = None
+            ai_used = False
 
-            for key, value in product_mapping.items():
-                if key.startswith("_") or key in excluded_fields:
-                    continue
+            # Groq normalization
+            if item.job.use_ai:
 
-                if value is not None:
-                    additional_fields[key] = self._json_safe(value)
+                try:
 
-            safe_extracted = self._json_safe({
-                "title": title,
-                "external_id": external_id,
-                "brand": brand,
-                "category": category,
-                "price": price,
-                "currency": currency,
-                "stock": stock,
-                "availability": availability,
-                "source_platform": source_platform,
-                "short_description": short_description,
-                "detailed_description": detailed_description,
-                "specifications": specifications,
-                "product_details": product_details,
-                "image_urls": image_urls,
-                "additional_fields": additional_fields,
-                "raw_data": raw_data,
+                    normalized = self.ai_normalizer.normalize(
+                        extracted_snapshot
+                    )
+
+                    if isinstance(normalized, dict):
+
+                        merged = self._merge_ai_content(
+                            cleaned_data,
+                            normalized,
+                        )
+
+                        if merged:
+                            cleaned_data.update(merged)
+                            ai_used = True
+
+                    else:
+
+                        ai_error = (
+                            getattr(
+                                self.ai_normalizer,
+                                "last_error",
+                                None,
+                            )
+                            or "Groq did not return valid normalized content."
+                        )
+
+                except Exception as exc:
+
+                    ai_error = str(exc)
+
+                    logger.exception(
+                        "Groq product normalization failed for "
+                        "ImportItem %s",
+                        item.pk,
+                    )
+
+            # Keep commerce-controlled supplier information separate.
+            cleaned_data.update({
+                "original_price": extracted_data["original_price"],
+                "original_currency": extracted_data["original_currency"],
+                "stock": extracted_data["stock"],
+                "availability": extracted_data["availability"],
+                "images": extracted_data["images"],
+                "external_id": extracted_data["external_id"],
+                "sku": extracted_data["sku"],
+                "source_platform": extracted_data["source_platform"],
+                "ai_normalization_used": ai_used,
+                "ai_error": ai_error,
             })
 
-            # -------------------------------------------------
-            # SAVE TO IMPORT ITEM
-            # -------------------------------------------------
-
+            # Save atomically.
             with transaction.atomic():
-                item.title = title or item.title
 
-                item.external_id = (
-                    external_id or item.external_id
+                locked_item = (
+                    ImportItem.objects
+                    .select_for_update()
+                    .get(pk=item.pk)
                 )
 
-                item.brand_name = brand
-                item.source_category = category
-
-                # Supplier price only.
-                # Never overwrite selling_price_kes here.
-                if price is not None:
-                    item.price = price
-
-                if currency:
-                    item.currency = currency
-
-                item.short_description = short_description
-                item.detailed_description = detailed_description
-                item.specifications = specifications
-                item.product_details = product_details
-                item.image_urls = image_urls
-
-                existing_data = (
-                    dict(item.extracted_data)
-                    if isinstance(item.extracted_data, dict)
-                    else {}
+                self._save_extracted_item(
+                    locked_item,
+                    extracted_data,
+                    cleaned_data,
                 )
 
-                existing_data.update({
-                    "page_extraction": safe_extracted,
-                    "raw_page_result": self._json_safe(result),
-                    "extracted_at": timezone.now().isoformat(),
-                })
+            item.refresh_from_db()
 
-                item.extracted_data = existing_data
-
-                cleaned_data = (
-                    dict(item.cleaned_data)
-                    if isinstance(item.cleaned_data, dict)
-                    else {}
-                )
-
-                cleaned_data.update({
-                    "title": item.title,
-                    "brand": item.brand_name,
-                    "category": item.source_category,
-                    "price": str(price) if price is not None else "",
-                    "currency": item.currency,
-                    "availability": availability,
-                    "source_platform": source_platform,
-                    "short_description": item.short_description,
-                    "description": item.detailed_description,
-                    "specifications": specifications,
-                    "product_details": product_details,
-                    "image_urls": image_urls,
-                    "additional_fields": additional_fields,
-                })
-
-                if stock is not None:
-                    cleaned_data["stock"] = stock
-
-                item.cleaned_data = self._json_safe(cleaned_data)
-
-                item.status = ImportItem.Status.EXTRACTED
-                item.error_message = ""
-
-                item.save()
-
-            return item
+            return {
+                "success": True,
+                "item_id": item.pk,
+                "title": item.title,
+                "images_found": len(item.image_urls or []),
+                "ai_normalization_used": ai_used,
+                "ai_error": ai_error,
+                "status": item.status,
+            }
 
         except Exception as exc:
-            item.status = ImportItem.Status.FAILED
-            item.error_message = str(exc)
 
-            errors = (
-                item.validation_errors
-                if isinstance(item.validation_errors, list)
-                else []
+            logger.exception(
+                "Product extraction failed for ImportItem %s",
+                item.pk,
             )
 
-            errors.append({
-                "stage": "extraction",
-                "message": str(exc),
-                "timestamp": timezone.now().isoformat(),
-            })
+            try:
 
-            item.validation_errors = errors
+                item.refresh_from_db()
 
-            item.save(
-                update_fields=[
+                item.status = ImportItem.Status.FAILED
+                item.error_message = str(exc)
+
+                errors = item.validation_errors or []
+
+                if not isinstance(errors, list):
+                    errors = []
+
+                errors.append({
+                    "stage": "extraction",
+                    "message": str(exc),
+                })
+
+                item.validation_errors = errors
+
+                item.save(update_fields=[
                     "status",
                     "error_message",
                     "validation_errors",
                     "updated_at",
-                ]
+                ])
+
+            except Exception:
+                logger.exception(
+                    "Could not save extraction error for item %s",
+                    item.pk,
+                )
+
+            return {
+                "success": False,
+                "item_id": item.pk,
+                "error": str(exc),
+                "status": ImportItem.Status.FAILED,
+            }
+
+    # ---------------------------------------------------------
+    # ENSURE SINGLE ITEM
+    # ---------------------------------------------------------
+
+    def _ensure_single_item(self, job):
+
+        if job.scope not in (
+            ImportJob.ImportScope.SINGLE,
+            ImportJob.ImportScope.BULK,
+        ):
+            return None
+
+        if not job.source_url:
+            raise ValueError(
+                "The import job does not contain a source URL."
             )
 
-            raise
+        item = job.items.filter(
+            product_url=job.source_url
+        ).first()
 
-    # =========================================================
-    # PROCESS COMPLETE JOB
-    # =========================================================
+        if item:
+            return item
+
+        return ImportItem.objects.create(
+            job=job,
+            product_url=job.source_url,
+            status=ImportItem.Status.DISCOVERED,
+        )
+
+    # ---------------------------------------------------------
+    # PROCESS JOB
+    # ---------------------------------------------------------
 
     def process_job(self, job):
+
         if not isinstance(job, ImportJob):
             raise TypeError(
                 "Expected an ImportJob instance."
             )
 
-        if job.status not in (
-            ImportJob.Status.QUEUED,
-            ImportJob.Status.PENDING,
-        ):
-            raise ValueError(
-                f"Cannot run a job with status '{job.status}'."
-            )
-
-        if job.scope == ImportJob.ImportScope.SINGLE:
-            item, _ = ImportItem.objects.get_or_create(
-                job=job,
-                product_url=job.source_url,
-                defaults={
-                    "status": ImportItem.Status.DISCOVERED,
-                },
-            )
-
-            items = [item]
-
-        elif job.scope in (
-            ImportJob.ImportScope.CATALOGUE,
-            ImportJob.ImportScope.BULK,
-        ):
-            items = list(
-                job.items.filter(
-                    status__in=[
-                        ImportItem.Status.DISCOVERED,
-                        ImportItem.Status.FAILED,
-                    ]
-                ).order_by("id")
-            )
-
-        else:
-            raise ValueError(
-                f"Unsupported import scope: {job.scope}"
-            )
-
-        job.mark_started()
-
-        processed = 0
-        failed = 0
+        result = {
+            "success": False,
+            "job_id": job.pk,
+            "successful": 0,
+            "failed": 0,
+            "total": 0,
+            "status": job.status,
+        }
 
         try:
-            for item in items:
-                try:
-                    self.process_item(item)
-                except Exception:
-                    failed += 1
 
-                processed += 1
+            if job.status in (
+                ImportJob.Status.COMPLETED,
+                ImportJob.Status.CANCELLED,
+            ):
 
-            with transaction.atomic():
-                job.refresh_from_db()
-
-                job.total_processed += processed
-                job.total_failed += failed
-                job.total_discovered = job.items.count()
-
-                successful = processed - failed
-
-                if successful and failed:
-                    job.status = ImportJob.Status.PARTIAL
-                elif successful:
-                    job.status = ImportJob.Status.REVIEW
-                else:
-                    job.status = ImportJob.Status.FAILED
-
-                job.finished_at = timezone.now()
-
-                job.save(
-                    update_fields=[
-                        "total_processed",
-                        "total_failed",
-                        "total_discovered",
-                        "status",
-                        "finished_at",
-                        "updated_at",
-                    ]
+                result["message"] = (
+                    "This import job has already finished."
                 )
 
-            return {
-                "job_id": job.pk,
-                "processed": processed,
-                "failed": failed,
-                "successful": processed - failed,
-                "status": job.status,
-            }
+                return result
 
-        finally:
-            close = getattr(
-                self.page_importer,
+            # Ensure an item exists for single/bulk jobs.
+            self._ensure_single_item(job)
+
+            # Only process discovered or failed items.
+            items = job.items.filter(
+                status__in=[
+                    ImportItem.Status.DISCOVERED,
+                    ImportItem.Status.FAILED,
+                ]
+            ).order_by("created_at")
+
+            total = items.count()
+            result["total"] = total
+
+            if total == 0:
+
+                remaining = job.items.exclude(
+                    status__in=[
+                        ImportItem.Status.EXTRACTED,
+                        ImportItem.Status.NEEDS_REVIEW,
+                        ImportItem.Status.APPROVED,
+                        ImportItem.Status.IMPORTED,
+                        ImportItem.Status.DUPLICATE,
+                        ImportItem.Status.REJECTED,
+                    ]
+                ).exists()
+
+                if not remaining:
+
+                    job.status = ImportJob.Status.REVIEW
+                    job.finished_at = timezone.now()
+
+                    self._save_job_fields(
+                        job,
+                        ["status", "finished_at"],
+                    )
+
+                    result["success"] = True
+                    result["status"] = job.status
+
+                    return result
+
+                result["message"] = (
+                    "There are items in this job that cannot currently "
+                    "be processed. Check their statuses."
+                )
+
+                result["status"] = job.status
+
+                return result
+
+            # Start job.
+            job.status = ImportJob.Status.RUNNING
+
+            if not job.started_at:
+                job.started_at = timezone.now()
+
+            self._set_job_error(job, "")
+
+            self._save_job_fields(
+                job,
+                ["status", "started_at"],
+            )
+
+            # Process items.
+            for item in items.iterator():
+
+                outcome = self.process_item(item)
+
+                if outcome.get("success"):
+                    result["successful"] += 1
+                else:
+                    result["failed"] += 1
+
+            # Update job totals.
+            job.refresh_from_db()
+
+            job.total_processed = (
+                job.total_processed
+                + result["successful"]
+                + result["failed"]
+            )
+
+            job.total_failed = (
+                job.total_failed
+                + result["failed"]
+            )
+
+            if result["failed"] and result["successful"]:
+                job.status = ImportJob.Status.PARTIAL
+
+            elif result["failed"]:
+                job.status = ImportJob.Status.FAILED
+
+            else:
+                job.status = ImportJob.Status.REVIEW
+
+            job.finished_at = timezone.now()
+
+            self._save_job_fields(
+                job,
+                [
+                    "total_processed",
+                    "total_failed",
+                    "status",
+                    "finished_at",
+                ],
+            )
+
+            result["success"] = result["failed"] == 0
+            result["status"] = job.status
+
+            return result
+
+        except Exception as exc:
+
+            logger.exception(
+                "Import job %s processing failed",
+                job.pk,
+            )
+
+            job.status = ImportJob.Status.FAILED
+            self._set_job_error(job, str(exc))
+            job.finished_at = timezone.now()
+
+            self._save_job_fields(
+                job,
+                ["status", "finished_at"],
+            )
+
+            result["success"] = False
+            result["status"] = job.status
+            result["error"] = str(exc)
+
+            return result
+
+    # ---------------------------------------------------------
+    # CLEANUP
+    # ---------------------------------------------------------
+
+    def close(self):
+
+        for service in (
+            self.page_importer,
+            self.ai_normalizer,
+        ):
+
+            if service is None:
+                continue
+
+            close_method = getattr(
+                service,
                 "close",
                 None,
             )
 
-            if callable(close):
-                close()
+            if callable(close_method):
+
+                try:
+                    close_method()
+
+                except Exception:
+                    logger.exception(
+                        "Error closing importer service."
+                    )

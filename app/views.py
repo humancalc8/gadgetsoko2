@@ -851,257 +851,300 @@ from django.db import transaction
 from .models import Product, Brand, Category
 
 
+
 import json
+import logging
 import traceback
 
-from django.contrib.auth.decorators import login_required
+from decimal import Decimal, InvalidOperation
+
+from django.contrib.admin.views.decorators import staff_member_required
+from django.db import transaction
 from django.http import JsonResponse
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from .models import Product, Category, Brand
 
 
-@login_required
+logger = logging.getLogger(__name__)
+
+from django.contrib.admin.views.decorators import staff_member_required
+from django.shortcuts import get_object_or_404, render
+
+from .models import Product, Category, Brand
+
+
+@staff_member_required
+def edit_product(request, product_id):
+    product = get_object_or_404(Product, pk=product_id)
+
+    context = {
+        "product": product,
+        "categories": Category.objects.all(),
+        "brands": Brand.objects.all(),
+        "is_edit": True,
+    }
+
+    return render(request, "add_product.html", context)
+import json
+import logging
+
+from decimal import Decimal, InvalidOperation
+
+from django.contrib.admin.views.decorators import staff_member_required
+from django.db import transaction
+from django.http import JsonResponse
+from django.utils import timezone
+from django.utils.text import slugify
+from django.views.decorators.http import require_POST
+
+from .models import Product, ProductImage, Category, Brand
+@staff_member_required
 @require_POST
 def save_product_ajax(request):
     """
-    AJAX endpoint used by the Add Product page.
+    Create or update a Gadget Soko product through AJAX.
 
-    Saves the product before AI image/video generation.
-
-    Supports:
-        - application/json
-        - multipart/form-data
-        - application/x-www-form-urlencoded
+    - No product_id: create a new product.
+    - Existing product_id: update that product.
+    - Saves the main image and additional gallery images.
+    - Saves AI-generated structured content.
+    - Supports multipart form data and JSON requests.
     """
 
+    logger = logging.getLogger(__name__)
+
+    def clean(value):
+        if value is None:
+            return ""
+        return str(value).strip()
+
+    def parse_decimal(value, field_name, default="0.00"):
+        value = clean(value).replace(",", "")
+
+        if not value:
+            value = default
+
+        try:
+            result = Decimal(value)
+        except (InvalidOperation, ValueError, TypeError):
+            raise ValueError(f"Invalid {field_name}.")
+
+        if not result.is_finite():
+            raise ValueError(f"Invalid {field_name}.")
+
+        return result
+
+    def parse_integer(value, field_name, default=0):
+        value = clean(value)
+
+        if not value:
+            return default
+
+        try:
+            return int(value)
+        except (ValueError, TypeError):
+            raise ValueError(f"Invalid {field_name}.")
+
+    def parse_json_field(value):
+        """
+        Preserve structured JSON when possible.
+        Otherwise retain the original text.
+        """
+        value = clean(value)
+
+        if not value:
+            return ""
+
+        try:
+            return json.loads(value)
+        except (json.JSONDecodeError, TypeError):
+            return value
+
+    def unique_slug(value, current_product=None):
+        base = slugify(value)[:50] or "product"
+        candidate = base
+        counter = 2
+
+        while True:
+            qs = Product.objects.filter(slug=candidate)
+
+            if current_product:
+                qs = qs.exclude(pk=current_product.pk)
+
+            if not qs.exists():
+                return candidate
+
+            suffix = f"-{counter}"
+            candidate = f"{base[:50 - len(suffix)]}{suffix}"
+            counter += 1
+
     try:
-        # =========================================================
-        # 1. READ REQUEST DATA ONLY ONCE
-        # =========================================================
+        # -----------------------------------------------------
+        # 1. Read request data
+        # -----------------------------------------------------
 
         content_type = request.content_type or ""
 
         if "application/json" in content_type:
             try:
-                raw_body = request.body.decode("utf-8") or "{}"
-                data = json.loads(raw_body)
-
-            except (json.JSONDecodeError, UnicodeDecodeError):
-                return JsonResponse(
-                    {
-                        "success": False,
-                        "error": "Invalid JSON payload."
-                    },
-                    status=400
+                data = json.loads(
+                    request.body.decode("utf-8") or "{}"
                 )
+            except (json.JSONDecodeError, UnicodeDecodeError):
+                return JsonResponse({
+                    "success": False,
+                    "error": "Invalid JSON payload.",
+                }, status=400)
 
         else:
-            # Django parses request.POST for form submissions.
             data = request.POST.dict()
 
-        # =========================================================
-        # 2. DEBUG
-        # =========================================================
+        # -----------------------------------------------------
+        # 2. Determine create or update
+        # -----------------------------------------------------
 
-        print("\n================ SAVE PRODUCT AJAX ================")
-        print("CONTENT TYPE:", content_type)
-        print("DATA:", data)
+        product_id = clean(data.get("product_id"))
+        product = None
 
-        # =========================================================
-        # 3. HELPER FUNCTIONS
-        # =========================================================
-
-        def clean(value):
-            if value is None:
-                return ""
-
-            return str(value).strip()
-
-        def decimal_value(value, default="0.00"):
-            from decimal import Decimal, InvalidOperation
-
-            value = clean(value)
-
-            if not value:
-                return Decimal(default)
-
-            # Remove commas from prices such as:
-            # 45,999.00
-            value = value.replace(",", "")
-
+        if product_id:
             try:
-                return Decimal(value)
+                product = Product.objects.get(pk=int(product_id))
+            except (Product.DoesNotExist, ValueError, TypeError):
+                return JsonResponse({
+                    "success": False,
+                    "error": "The product you are trying to edit does not exist.",
+                }, status=404)
 
-            except (InvalidOperation, ValueError, TypeError):
-                return Decimal(default)
+        is_update = product is not None
 
-        def integer_value(value, default=0):
-            value = clean(value)
+        # -----------------------------------------------------
+        # 3. Product name
+        # -----------------------------------------------------
 
-            if not value:
-                return default
-
-            try:
-                return int(value)
-
-            except (ValueError, TypeError):
-                return default
-
-        # =========================================================
-        # 4. PRODUCT NAME
-        # =========================================================
-
-        name = (
+        name = clean(
             data.get("name")
             or data.get("product_name")
             or data.get("title")
-            or ""
         )
-
-        name = clean(name)
 
         if not name:
-            return JsonResponse(
-                {
+            return JsonResponse({
+                "success": False,
+                "error": "Product name is required.",
+            }, status=400)
+
+        # -----------------------------------------------------
+        # 4. Category
+        # -----------------------------------------------------
+
+        category_value = clean(data.get("category"))
+        new_category_name = clean(data.get("new_category"))
+
+        category = None
+
+        if new_category_name:
+            category = Category.objects.filter(
+                name__iexact=new_category_name
+            ).first()
+
+            if category is None:
+                category = Category.objects.create(
+                    name=new_category_name
+                )
+
+        elif category_value:
+            try:
+                category = Category.objects.get(
+                    pk=int(category_value)
+                )
+            except (Category.DoesNotExist, ValueError, TypeError):
+                return JsonResponse({
                     "success": False,
-                    "error": "Product name is required."
-                },
-                status=400
-            )
+                    "error": f"Invalid category: {category_value}",
+                }, status=400)
 
-        # =========================================================
-        # 5. CATEGORY
-        # =========================================================
+        elif is_update:
+            category = product.category
 
-        category_value = clean(
-            data.get("category")
-        )
+        if category is None:
+            return JsonResponse({
+                "success": False,
+                "error": "Please select or create a category.",
+            }, status=400)
 
-        if not category_value:
-            return JsonResponse(
-                {
-                    "success": False,
-                    "error": "Category is required."
-                },
-                status=400
-            )
+        # -----------------------------------------------------
+        # 5. Brand
+        # -----------------------------------------------------
 
-        try:
-            category = Category.objects.get(
-                pk=int(category_value)
-            )
-
-        except (Category.DoesNotExist, ValueError, TypeError):
-            return JsonResponse(
-                {
-                    "success": False,
-                    "error": f"Invalid category: {category_value}"
-                },
-                status=400
-            )
-
-        # =========================================================
-        # 6. BRAND
-        # =========================================================
-
-        brand_value = clean(
-            data.get("brand")
-        )
-
+        brand_value = clean(data.get("brand"))
         brand = None
 
         if brand_value:
             try:
-                brand = Brand.objects.get(
-                    pk=int(brand_value)
-                )
-
+                brand = Brand.objects.get(pk=int(brand_value))
             except (Brand.DoesNotExist, ValueError, TypeError):
-                return JsonResponse(
-                    {
-                        "success": False,
-                        "error": f"Invalid brand: {brand_value}"
-                    },
-                    status=400
-                )
+                return JsonResponse({
+                    "success": False,
+                    "error": f"Invalid brand: {brand_value}",
+                }, status=400)
 
-        # =========================================================
-        # 7. PRICE
-        # =========================================================
+        elif is_update:
+            brand = product.brand
 
-        price = decimal_value(
+        # -----------------------------------------------------
+        # 6. Pricing and stock
+        # -----------------------------------------------------
+
+        price = parse_decimal(
             data.get("price"),
-            "0.00"
+            "price",
+            str(product.price if is_update else "0.00"),
+        )
+
+        discount = parse_decimal(
+            data.get("discount") or data.get("discount_percentage"),
+            "discount",
+            str(product.discount if is_update else "0.00"),
+        )
+
+        shipping_fees = parse_decimal(
+            data.get("shipping_fees"),
+            "shipping fee",
+            str(product.shipping_fees if is_update else "0.00"),
+        )
+
+        stock = parse_integer(
+            data.get("stock"),
+            "stock quantity",
+            product.stock if is_update else 0,
+        )
+
+        duration = parse_integer(
+            data.get("discount_duration_hours"),
+            "discount duration",
+            product.discount_duration_hours if is_update else 0,
         )
 
         if price < 0:
-            return JsonResponse(
-                {
-                    "success": False,
-                    "error": "Price cannot be negative."
-                },
-                status=400
-            )
-
-        # =========================================================
-        # 8. DISCOUNT
-        # =========================================================
-        #
-        # IMPORTANT:
-        #
-        # The Product model does NOT have:
-        #
-        #     discount_price
-        #
-        # It has:
-        #
-        #     discount
-        #
-        # which is a percentage.
-        #
-        # Therefore we accept a discount percentage here.
-        #
-
-        discount = decimal_value(
-            data.get("discount")
-            or data.get("discount_percentage"),
-            "0.00"
-        )
-
-        if discount < 0:
-            discount = decimal_value("0.00")
-
-        if discount > 100:
-            discount = decimal_value("100.00")
-
-        # =========================================================
-        # 9. STOCK
-        # =========================================================
-
-        stock = integer_value(
-            data.get("stock"),
-            0
-        )
-
-        if stock < 0:
-            stock = 0
-
-        # =========================================================
-        # 10. SHIPPING FEES
-        # =========================================================
-
-        shipping_fees = decimal_value(
-            data.get("shipping_fees"),
-            "0.00"
-        )
+            raise ValueError("Price cannot be negative.")
 
         if shipping_fees < 0:
-            shipping_fees = decimal_value("0.00")
+            raise ValueError("Shipping fee cannot be negative.")
 
-        # =========================================================
-        # 11. DESCRIPTIONS
-        # =========================================================
+        if discount < 0 or discount > 100:
+            raise ValueError("Discount must be between 0 and 100.")
+
+        if stock < 0:
+            raise ValueError("Stock cannot be negative.")
+
+        if duration < 0:
+            raise ValueError("Sale duration cannot be negative.")
+
+        # -----------------------------------------------------
+        # 7. Descriptions and specifications
+        # -----------------------------------------------------
 
         short_description = clean(
             data.get("short_description")
@@ -1116,39 +1159,42 @@ def save_product_ajax(request):
             data.get("specifications")
         )
 
-        # =========================================================
-        # 12. SEO
-        # =========================================================
+        if is_update:
+            if "short_description" not in data:
+                short_description = product.short_description or ""
 
-        seo_title = clean(
-            data.get("seo_title")
-        )
+            if (
+                "detailed_description" not in data
+                and "description" not in data
+            ):
+                detailed_description = (
+                    product.detailed_description or ""
+                )
 
+            if "specifications" not in data:
+                specifications = product.specifications or ""
+
+        # -----------------------------------------------------
+        # 8. SEO fields
+        # -----------------------------------------------------
+
+        seo_title = clean(data.get("seo_title"))
         meta_description = clean(
             data.get("meta_description")
             or data.get("seo_description")
         )
+        focus_keyword = clean(data.get("focus_keyword"))
 
-        focus_keyword = clean(
-            data.get("focus_keyword")
-        )
+        if is_update:
+            seo_title = seo_title or product.seo_title
+            meta_description = (
+                meta_description or product.meta_description
+            )
+            focus_keyword = focus_keyword or product.focus_keyword
 
-        # =========================================================
-        # 13. AI MEDIA PROMPTS
-        # =========================================================
-        #
-        # The model uses:
-        #
-        #     ai_image_prompt
-        #     ai_video_prompt
-        #
-        # The frontend may still send:
-        #
-        #     image_prompt
-        #     video_prompt
-        #
-        # We translate them here.
-        #
+        # -----------------------------------------------------
+        # 9. AI prompts
+        # -----------------------------------------------------
 
         ai_image_prompt = clean(
             data.get("ai_image_prompt")
@@ -1160,135 +1206,178 @@ def save_product_ajax(request):
             or data.get("video_prompt")
         )
 
-        # =========================================================
-        # 14. BUILD PRODUCT DATA
-        # =========================================================
-        #
-        # IMPORTANT:
-        #
-        # Every field below EXISTS on your Product model.
-        #
+        if is_update:
+            ai_image_prompt = (
+                ai_image_prompt or product.ai_image_prompt
+            )
+            ai_video_prompt = (
+                ai_video_prompt or product.ai_video_prompt
+            )
 
-        product_data = {
-            "name": name,
+        # -----------------------------------------------------
+        # 10. AI-generated structured content
+        # -----------------------------------------------------
 
-            "price": price,
+        structured_fields = (
+            "features",
+            "benefits",
+            "faq",
+            "buying_guide",
+            "secondary_keywords",
+            "search_phrases",
+            "image_alt_text",
+        )
 
-            "discount": discount,
+        product_details = {}
 
-            "shipping_fees": shipping_fees,
+        if is_update and isinstance(product.product_details, dict):
+            product_details.update(product.product_details)
 
-            "stock": stock,
+        for field in structured_fields:
+            if field in data:
+                value = parse_json_field(data.get(field))
 
-            "category": category,
+                if value not in ("", None, [], {}):
+                    product_details[field] = value
 
-            "brand": brand,
+        if "features" in product_details:
+            product_details["features"] = product_details["features"]
 
-            "short_description": short_description,
+        seo_recommendations = parse_json_field(
+            data.get("seo_recommendations")
+        )
 
-            "detailed_description": detailed_description,
+        seo_analysis = {}
 
-            "specifications": specifications,
+        if is_update and isinstance(product.seo_analysis, dict):
+            seo_analysis.update(product.seo_analysis)
 
-            "seo_title": seo_title,
+        if seo_recommendations not in ("", None, [], {}):
+            seo_analysis["recommendations"] = seo_recommendations
 
-            "meta_description": meta_description,
+        # -----------------------------------------------------
+        # 11. Slug
+        # -----------------------------------------------------
 
-            "focus_keyword": focus_keyword,
+        requested_slug = clean(data.get("slug"))
 
-            "ai_image_prompt": ai_image_prompt,
+        if requested_slug:
+            product_slug = unique_slug(
+                requested_slug,
+                current_product=product,
+            )
+        elif is_update and product.slug:
+            product_slug = product.slug
+        else:
+            product_slug = unique_slug(name)
 
-            "ai_video_prompt": ai_video_prompt,
-        }
-
-        # =========================================================
-        # 15. CREATE PRODUCT
-        # =========================================================
-
-        # =========================================================
-# 15. SAVE UPLOADED PRODUCT IMAGE
-# =========================================================
-
-# The frontend sends files using:
-# name="images"
-
-            # =========================================================
-        # 15. SAVE UPLOADED PRODUCT IMAGE
-        # =========================================================
+        # -----------------------------------------------------
+        # 12. Uploaded images
+        # -----------------------------------------------------
 
         uploaded_images = request.FILES.getlist("images")
 
-        primary_image = (
-            uploaded_images[0]
-            if uploaded_images
-            else None
+        image_alt_text = clean(data.get("image_alt_text"))
+
+        # -----------------------------------------------------
+        # 13. Save product atomically
+        # -----------------------------------------------------
+
+        with transaction.atomic():
+
+            if product is None:
+                product = Product()
+
+            product.name = name
+            product.price = price
+            product.discount = discount
+            product.shipping_fees = shipping_fees
+            product.stock = stock
+            product.category = category
+            product.brand = brand
+            product.short_description = short_description
+            product.detailed_description = detailed_description
+            product.specifications = specifications
+            product.product_details = product_details
+            product.seo_title = seo_title
+            product.meta_description = meta_description
+            product.focus_keyword = focus_keyword
+            product.seo_analysis = seo_analysis
+            product.ai_image_prompt = ai_image_prompt
+            product.ai_video_prompt = ai_video_prompt
+            product.slug = product_slug
+
+            # Flash-sale timing
+            if discount > 0 and duration > 0:
+                if not is_update or not product.discount_start_time:
+                    product.discount_start_time = timezone.now()
+
+                product.discount_duration_hours = duration
+
+            else:
+                product.discount_start_time = None
+                product.discount_duration_hours = 0
+
+            # First uploaded image becomes the main product image.
+            if uploaded_images:
+                product.image = uploaded_images[0]
+
+            product.save()
+
+            # Save all uploaded images to the product gallery.
+            # The main image is also included in the gallery.
+            for index, image_file in enumerate(uploaded_images):
+                ProductImage.objects.create(
+                    product=product,
+                    image=image_file,
+                    alt_text=(
+                        image_alt_text
+                        or f"{product.name} product image {index + 1}"
+                    ),
+                )
+
+        # -----------------------------------------------------
+        # 14. Response
+        # -----------------------------------------------------
+
+        logger.info(
+            "%s product %s: %s",
+            "Updated" if is_update else "Created",
+            product.pk,
+            product.name,
         )
 
-        # =========================================================
-        # 16. CREATE PRODUCT
-        # =========================================================
+        return JsonResponse({
+            "success": True,
+            "message": (
+                "Product updated successfully."
+                if is_update
+                else "Product created successfully."
+            ),
+            "product_id": product.pk,
+            "id": product.pk,
+            "name": product.name,
+            "image_prompt": product.ai_image_prompt,
+            "video_prompt": product.ai_video_prompt,
+            "image_ready": bool(product.ai_image_prompt),
+            "video_ready": bool(product.ai_video_prompt),
+            "is_update": is_update,
+        })
 
-        product = Product.objects.create(
-            **product_data,
-            image=primary_image
-        )
-
-        # =========================================================
-        # 16. SUCCESS
-        # =========================================================
-
-        print("\n====================================================")
-        print("PRODUCT SAVED SUCCESSFULLY")
-        print("ID:", product.pk)
-        print("NAME:", product.name)
-        print("IMAGE PROMPT:", bool(product.ai_image_prompt))
-        print("VIDEO PROMPT:", bool(product.ai_video_prompt))
-        print("====================================================\n")
-
-        return JsonResponse(
-            {
-                "success": True,
-                "message": "Product saved successfully.",
-
-                "product_id": product.pk,
-                "id": product.pk,
-
-                "name": product.name,
-
-                "image_prompt": product.ai_image_prompt,
-                "video_prompt": product.ai_video_prompt,
-
-                # Frontend can use these to unlock
-                # the media-generation buttons.
-                "image_ready": bool(
-                    product.ai_image_prompt
-                ),
-
-                "video_ready": bool(
-                    product.ai_video_prompt
-                ),
-            }
-        )
+    except ValueError as exc:
+        return JsonResponse({
+            "success": False,
+            "error": str(exc),
+        }, status=400)
 
     except Exception as exc:
+        logger.exception("AJAX product save failed")
 
-        print(
-            "\n================ SAVE PRODUCT ERROR ================"
-        )
+        return JsonResponse({
+            "success": False,
+            "error": "The product could not be saved. Check the server log for details.",
+        }, status=500)
 
-        traceback.print_exc()
-
-        print(
-            "====================================================\n"
-        )
-
-        return JsonResponse(
-            {
-                "success": False,
-                "error": str(exc),
-            },
-            status=500
-        )
 
 def products_view(request):
     products_list = Product.objects.all().order_by('-id')

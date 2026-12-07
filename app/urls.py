@@ -403,5 +403,10 @@ urlpatterns = [
         importer_views.bulk_manage_import_jobs,
         name='bulk_manage_import_jobs',
     ),
+    path(
+    'manage_products/<int:product_id>/edit/',
+    views.edit_product,
+    name='edit_product',
+),
 
 ]

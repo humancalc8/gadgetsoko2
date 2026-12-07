@@ -29,15 +29,29 @@ from .models import (
 
 @admin.register(Brand)
 class BrandAdmin(admin.ModelAdmin):
-    list_display = ("name", "brand_logo_preview")
+
+    list_display = (
+        "name",
+        "brand_logo_preview",
+    )
+
+    search_fields = (
+        "name",
+    )
+
+    ordering = (
+        "name",
+    )
 
     def brand_logo_preview(self, obj):
+
         if obj.logo:
             return format_html(
                 '<img src="{}" width="50" height="50" '
                 'style="object-fit:contain;border-radius:4px;">',
                 obj.logo.url,
             )
+
         return "—"
 
     brand_logo_preview.short_description = "Logo"
@@ -49,6 +63,7 @@ class BrandAdmin(admin.ModelAdmin):
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
+
     list_display = (
         "name",
         "show_on_homepage",
@@ -62,8 +77,13 @@ class CategoryAdmin(admin.ModelAdmin):
         "homepage_product_limit",
     )
 
-    list_filter = ("show_on_homepage",)
-    search_fields = ("name",)
+    list_filter = (
+        "show_on_homepage",
+    )
+
+    search_fields = (
+        "name",
+    )
 
     ordering = (
         "homepage_priority",
@@ -72,7 +92,9 @@ class CategoryAdmin(admin.ModelAdmin):
 
     fieldsets = (
         ("Category Information", {
-            "fields": ("name",)
+            "fields": (
+                "name",
+            )
         }),
         ("Homepage Section Settings", {
             "fields": (
@@ -94,17 +116,23 @@ class CategoryAdmin(admin.ModelAdmin):
 # ================================================================
 
 class ProductImageInline(admin.TabularInline):
+
     model = ProductImage
     extra = 3
-    readonly_fields = ("image_preview",)
+
+    readonly_fields = (
+        "image_preview",
+    )
 
     def image_preview(self, obj):
+
         if obj and obj.image:
             return format_html(
                 '<img src="{}" width="80" height="80" '
                 'style="object-fit:cover;border-radius:6px;">',
                 obj.image.url,
             )
+
         return "—"
 
     image_preview.short_description = "Preview"
@@ -115,6 +143,7 @@ class ProductImageInline(admin.TabularInline):
 # ================================================================
 
 class Product360ImageInline(admin.TabularInline):
+
     model = Product360Image
     extra = 0
 
@@ -126,10 +155,16 @@ class Product360ImageInline(admin.TabularInline):
         "ai_generated",
     )
 
-    readonly_fields = ("image_preview",)
-    ordering = ("position",)
+    readonly_fields = (
+        "image_preview",
+    )
+
+    ordering = (
+        "position",
+    )
 
     def image_preview(self, obj):
+
         if obj and obj.image:
             return format_html(
                 '<img src="{}" width="90" height="90" '
@@ -137,6 +172,7 @@ class Product360ImageInline(admin.TabularInline):
                 'border-radius:6px;padding:4px;">',
                 obj.image.url,
             )
+
         return "No image"
 
     image_preview.short_description = "Angle preview"
@@ -147,6 +183,7 @@ class Product360ImageInline(admin.TabularInline):
 # ================================================================
 
 class ProductCategoryActionForm(ActionForm):
+
     category = forms.ModelChoiceField(
         queryset=Category.objects.all(),
         required=False,
@@ -174,8 +211,14 @@ class ProductAdmin(admin.ModelAdmin):
         "discount_start_time",
     )
 
-    list_filter = ("category", "brand")
-    search_fields = ("name",)
+    list_filter = (
+        "category",
+        "brand",
+    )
+
+    search_fields = (
+        "name",
+    )
 
     list_editable = (
         "price",
@@ -189,7 +232,9 @@ class ProductAdmin(admin.ModelAdmin):
         Product360ImageInline,
     ]
 
-    readonly_fields = ("main_image_preview",)
+    readonly_fields = (
+        "main_image_preview",
+    )
 
     action_form = ProductCategoryActionForm
 
@@ -235,7 +280,9 @@ class ProductAdmin(admin.ModelAdmin):
     # BULK CATEGORY ASSIGNMENT
     # ------------------------------------------------------------
 
-    @admin.action(description="Assign selected products to category")
+    @admin.action(
+        description="Assign selected products to category"
+    )
     def assign_category(self, request, queryset):
 
         category_id = request.POST.get("category")
@@ -261,7 +308,10 @@ class ProductAdmin(admin.ModelAdmin):
             return
 
         with transaction.atomic():
-            updated = queryset.update(category=category)
+
+            updated = queryset.update(
+                category=category
+            )
 
         self.message_user(
             request,
@@ -279,8 +329,6 @@ class ProductAdmin(admin.ModelAdmin):
     )
     def generate_360_images(self, request, queryset):
 
-        # Import here so unrelated admin pages do not depend on
-        # the generation service during their initial loading.
         from .services.product_360_generator import (
             generate_product_360_images,
             Product360GenerationError,
@@ -292,8 +340,8 @@ class ProductAdmin(admin.ModelAdmin):
 
         for product in queryset.order_by("id"):
 
-            # A main image is required.
             if not product.image:
+
                 skipped += 1
 
                 self.message_user(
@@ -302,10 +350,11 @@ class ProductAdmin(admin.ModelAdmin):
                     "has been uploaded.",
                     level=messages.WARNING,
                 )
+
                 continue
 
-            # Prevent accidental duplicate generation.
             if product.product_360_images.exists():
+
                 skipped += 1
 
                 self.message_user(
@@ -314,9 +363,11 @@ class ProductAdmin(admin.ModelAdmin):
                     "already exist.",
                     level=messages.WARNING,
                 )
+
                 continue
 
             try:
+
                 generated_frames = generate_product_360_images(
                     product
                 )
@@ -331,6 +382,7 @@ class ProductAdmin(admin.ModelAdmin):
                 )
 
             except Product360GenerationError as exc:
+
                 failed += 1
 
                 self.message_user(
@@ -340,6 +392,7 @@ class ProductAdmin(admin.ModelAdmin):
                 )
 
             except Exception as exc:
+
                 failed += 1
 
                 self.message_user(
@@ -374,6 +427,7 @@ class ProductAdmin(admin.ModelAdmin):
 
         if obj.image:
             img_url = obj.image.url
+
         else:
             first = obj.images.first()
 
@@ -434,13 +488,19 @@ class ProductAdmin(admin.ModelAdmin):
 # ================================================================
 
 class OrderItemInline(admin.TabularInline):
+
     model = OrderItem
     extra = 0
-    readonly_fields = ("line_total",)
+
+    readonly_fields = (
+        "line_total",
+    )
 
     def line_total(self, obj):
+
         if obj and obj.pk:
             return f"KSh {obj.price * obj.quantity:,.2f}"
+
         return "—"
 
     line_total.short_description = "Line Total"
@@ -480,7 +540,9 @@ class OrderAdmin(admin.ModelAdmin):
         "mpesa_receipt",
     )
 
-    inlines = [OrderItemInline]
+    inlines = [
+        OrderItemInline,
+    ]
 
     def total_display(self, obj):
         return f"KSh {obj.total:,.2f}"
@@ -499,8 +561,13 @@ class OrderItemAdmin(admin.ModelAdmin):
         "line_total",
     )
 
-    list_filter = ("order__status",)
-    search_fields = ("product__name",)
+    list_filter = (
+        "order__status",
+    )
+
+    search_fields = (
+        "product__name",
+    )
 
     def line_total(self, obj):
         return f"KSh {obj.price * obj.quantity:,.2f}"
@@ -550,8 +617,13 @@ class UserProfileAdmin(admin.ModelAdmin):
         "phone",
     )
 
-    list_filter = ("region",)
-    readonly_fields = ("avatar_preview_large",)
+    list_filter = (
+        "region",
+    )
+
+    readonly_fields = (
+        "avatar_preview_large",
+    )
 
     fieldsets = (
         ("Account", {
@@ -667,7 +739,9 @@ class UserActivityAdmin(admin.ModelAdmin):
         "timestamp",
     )
 
-    search_fields = ("user__username",)
+    search_fields = (
+        "user__username",
+    )
 
 
 # ================================================================
@@ -683,7 +757,9 @@ class EmailOTPAdmin(admin.ModelAdmin):
         "created_at",
     )
 
-    search_fields = ("email",)
+    search_fields = (
+        "email",
+    )
 
 
 @admin.register(SignupOTP)

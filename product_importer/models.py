@@ -1,5 +1,8 @@
 
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
 
@@ -236,7 +239,10 @@ class ImportItem(models.Model):
 
     Preserves:
     - Original supplier information
-    - Normalised product information
+    - Original supplier price and currency
+    - Converted supplier cost in KSh
+    - Configurable gross profit margin
+    - Automatically calculated selling price
     - Flexible product-specific details
     - Administrator-reviewed information
     - Final published product relationship
@@ -324,7 +330,10 @@ class ImportItem(models.Model):
         decimal_places=2,
         null=True,
         blank=True,
-        help_text="Original supplier price. Never overwrite with KSh."
+        help_text=(
+            "Original supplier price in its original currency. "
+            "Never overwrite this with the converted KSh cost."
+        )
     )
 
     currency = models.CharField(
@@ -335,11 +344,50 @@ class ImportItem(models.Model):
     )
 
     # -----------------------------------------------------
+    # CURRENCY CONVERSION
+    # -----------------------------------------------------
+
+    exchange_rate_to_kes = models.DecimalField(
+        max_digits=14,
+        decimal_places=6,
+        null=True,
+        blank=True,
+        help_text=(
+            "KSh value of one unit of the supplier currency. "
+            "For example, if 1 USD = 130 KSh, enter 130. "
+            "KES automatically uses 1."
+        )
+    )
+
+    cost_price_kes = models.DecimalField(
+        max_digits=14,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        help_text="Original supplier cost converted into KSh."
+    )
+
+    # -----------------------------------------------------
+    # GROSS PROFIT MARGIN
+    # -----------------------------------------------------
+
+    profit_margin_percent = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        help_text=(
+            "Desired gross profit margin as a percentage of "
+            "the final selling price. Example: 40 means 40%."
+        )
+    )
+
+    # -----------------------------------------------------
     # FINAL GADGET SOKO SELLING PRICE
     # -----------------------------------------------------
 
     selling_price_kes = models.DecimalField(
-        max_digits=12,
+        max_digits=14,
         decimal_places=2,
         null=True,
         blank=True,
@@ -502,7 +550,177 @@ class ImportItem(models.Model):
         verbose_name_plural = "Imported Products"
 
     # -----------------------------------------------------
-    # HELPER METHODS
+    # PRICING CALCULATION
+    # -----------------------------------------------------
+
+    def calculate_selling_price(self, save=False):
+        """
+        Calculate the final selling price using gross profit margin.
+
+        Formula:
+
+            Cost in KSh = Supplier price * Exchange rate
+
+            Selling price = Cost in KSh / (1 - Margin / 100)
+
+        Example:
+
+            Supplier cost: KSh 10,000
+            Gross margin: 60%
+            Selling price: KSh 25,000
+
+        This method does not save automatically unless save=True.
+        """
+
+        if self.price is None:
+            raise ValidationError(
+                "Enter the original supplier price before calculating."
+            )
+
+        try:
+            supplier_price = Decimal(str(self.price))
+
+            if not supplier_price.is_finite() or supplier_price <= 0:
+                raise ValidationError(
+                    "Supplier price must be greater than zero."
+                )
+
+            currency = (self.currency or "").strip().upper()
+
+            if not currency:
+                raise ValidationError(
+                    "Enter the supplier currency before calculating."
+                )
+
+            if currency == "KES":
+                exchange_rate = Decimal("1")
+                self.exchange_rate_to_kes = exchange_rate
+
+            else:
+                if self.exchange_rate_to_kes is None:
+                    raise ValidationError(
+                        "Enter an exchange rate to KSh for foreign currencies."
+                    )
+
+                exchange_rate = Decimal(
+                    str(self.exchange_rate_to_kes)
+                )
+
+                if (
+                    not exchange_rate.is_finite()
+                    or exchange_rate <= 0
+                ):
+                    raise ValidationError(
+                        "The exchange rate must be greater than zero."
+                    )
+
+            if self.profit_margin_percent is None:
+                raise ValidationError(
+                    "Enter the desired gross profit margin."
+                )
+
+            margin = Decimal(
+                str(self.profit_margin_percent)
+            )
+
+            if (
+                not margin.is_finite()
+                or margin < 0
+                or margin >= 100
+            ):
+                raise ValidationError(
+                    "Gross profit margin must be at least 0% "
+                    "and less than 100%."
+                )
+
+            cost_kes = (
+                supplier_price * exchange_rate
+            ).quantize(
+                Decimal("0.01"),
+                rounding=ROUND_HALF_UP
+            )
+
+            divisor = Decimal("1") - (
+                margin / Decimal("100")
+            )
+
+            selling_price = (
+                cost_kes / divisor
+            ).quantize(
+                Decimal("0.01"),
+                rounding=ROUND_HALF_UP
+            )
+
+            self.cost_price_kes = cost_kes
+            self.selling_price_kes = selling_price
+
+            if save:
+                self.save(
+                    update_fields=[
+                        "exchange_rate_to_kes",
+                        "cost_price_kes",
+                        "selling_price_kes",
+                        "updated_at",
+                    ]
+                )
+
+            return selling_price
+
+        except (InvalidOperation, TypeError, ValueError) as exc:
+            raise ValidationError(
+                f"Unable to calculate selling price: {exc}"
+            ) from exc
+
+    # -----------------------------------------------------
+    # PRICING INFORMATION
+    # -----------------------------------------------------
+
+    @property
+    def gross_profit_kes(self):
+        """
+        Return the gross profit amount in KSh.
+        """
+
+        if (
+            self.cost_price_kes is None
+            or self.selling_price_kes is None
+        ):
+            return None
+
+        return (
+            self.selling_price_kes - self.cost_price_kes
+        ).quantize(
+            Decimal("0.01"),
+            rounding=ROUND_HALF_UP
+        )
+
+    @property
+    def calculated_margin_percent(self):
+        """
+        Calculate the actual gross margin from the stored prices.
+        """
+
+        if (
+            self.cost_price_kes is None
+            or self.selling_price_kes is None
+            or self.selling_price_kes <= 0
+        ):
+            return None
+
+        margin = (
+            (
+                self.selling_price_kes - self.cost_price_kes
+            )
+            / self.selling_price_kes
+        ) * Decimal("100")
+
+        return margin.quantize(
+            Decimal("0.01"),
+            rounding=ROUND_HALF_UP
+        )
+
+    # -----------------------------------------------------
+    # PRODUCT DETAIL HELPERS
     # -----------------------------------------------------
 
     def get_product_details(self):
@@ -552,6 +770,10 @@ class ImportItem(models.Model):
             ]
 
         return []
+
+    # -----------------------------------------------------
+    # STRING REPRESENTATION
+    # -----------------------------------------------------
 
     def __str__(self):
         return self.title or self.product_url

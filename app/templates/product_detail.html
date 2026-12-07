@@ -989,6 +989,170 @@
     line-height:1.7;
 }
 
+/* ======================================================
+   STRUCTURED IMPORTED PRODUCT CONTENT
+====================================================== */
+
+.structured-content-section {
+    margin-top:25px;
+    padding:24px;
+    border:1px solid var(--soko-border);
+    border-radius:14px;
+    background:#fff;
+    box-shadow:var(--soko-shadow);
+}
+
+.structured-content-heading {
+    display:flex;
+    align-items:center;
+    gap:11px;
+    margin-bottom:17px;
+    padding-bottom:13px;
+    border-bottom:1px solid var(--soko-border);
+}
+
+.structured-content-heading i {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex:0 0 39px;
+    width:39px;
+    height:39px;
+    border-radius:9px;
+    background:#edf3fc;
+    color:var(--soko-blue);
+}
+
+.structured-content-heading h2 {
+    margin:0;
+    color:var(--soko-navy);
+    font-size:18px;
+    font-weight:950;
+}
+
+.structured-content-heading p {
+    margin:4px 0 0;
+    color:var(--soko-muted);
+    font-size:11px;
+}
+
+.structured-content-list {
+    display:grid;
+    gap:10px;
+    padding:0;
+    margin:0;
+    list-style:none;
+}
+
+.structured-content-list li {
+    position:relative;
+    padding:10px 12px 10px 35px;
+    border:1px solid #edf0f4;
+    border-radius:8px;
+    background:#fafbfd;
+    color:#46556b;
+    font-size:13px;
+    line-height:1.7;
+}
+
+.structured-content-list li::before {
+    content:"✓";
+    position:absolute;
+    top:10px;
+    left:12px;
+    color:var(--soko-green);
+    font-weight:950;
+}
+
+.structured-detail-grid {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+}
+
+.structured-detail-item {
+    padding:12px;
+    border:1px solid #edf0f4;
+    border-radius:8px;
+    background:#fafbfd;
+    min-width:0;
+}
+
+.structured-detail-label {
+    display:block;
+    margin-bottom:5px;
+    color:var(--soko-muted);
+    font-size:10px;
+    font-weight:850;
+    text-transform:uppercase;
+    letter-spacing:.4px;
+}
+
+.structured-detail-value {
+    color:var(--soko-navy);
+    font-size:12px;
+    font-weight:700;
+    line-height:1.65;
+    overflow-wrap:anywhere;
+    white-space:pre-wrap;
+}
+
+.product-faq-item {
+    padding:14px 0;
+    border-bottom:1px solid var(--soko-border);
+}
+
+.product-faq-item:last-child {
+    border-bottom:0;
+}
+
+.product-faq-question {
+    margin:0 0 7px;
+    color:var(--soko-navy);
+    font-size:13px;
+    font-weight:900;
+}
+
+.product-faq-answer {
+    margin:0;
+    color:#536176;
+    font-size:12px;
+    line-height:1.75;
+    white-space:pre-wrap;
+}
+
+.product-source-section {
+    margin-top:16px;
+}
+
+.product-source-section h3 {
+    margin-bottom:10px;
+    color:var(--soko-navy);
+    font-size:15px;
+    font-weight:900;
+}
+
+.product-source-section p {
+    color:#536176;
+    font-size:13px;
+    line-height:1.75;
+}
+
+@media(max-width:575px) {
+    .structured-content-section {
+        padding:16px;
+    }
+
+    .structured-detail-grid {
+        grid-template-columns:1fr;
+    }
+
+    .structured-content-heading h2 {
+        font-size:16px;
+    }
+}
+
+
 /* CUSTOMER FEEDBACK */
 
 .feedback-section {
@@ -1802,49 +1966,45 @@
         </div>
 
 
-        <!-- FOUR PRODUCT VIEWS -->
+<!-- FOUR PRODUCT VIEWS -->
 
-        {% if product.product_360_images.all %}
+{% with frames=product.product_360_images.all %}
 
-        <section class="product-views-section"
-                 id="product-views"
-                 aria-labelledby="product-views-title">
+{% if frames %}
 
-            <div class="views-section-heading">
+<section class="product-views-section"
+         id="product-views"
+         aria-labelledby="product-views-title">
 
-                <div>
-                    <div class="views-eyebrow">
-                        <i class="fas fa-cube"></i>
-                        PRODUCT VIEW GUIDE
-                    </div>
-
-                    <h2 class="views-section-title"
-                        id="product-views-title">
-                        Explore the product from four angles
-                    </h2>
-
-                    <p class="views-section-intro">
-                        Take a closer look before buying. Select a view
-                        to display it in the main product image viewer.
-                    </p>
-                </div>
-
-                <div class="views-count">
-                    <i class="fas fa-images"></i>
-                    4 PRODUCT VIEWS
-                </div>
-
+    <div class="views-section-heading">
+        <div>
+            <div class="views-eyebrow">
+                <i class="fas fa-cube"></i>
+                PRODUCT VIEW GUIDE
             </div>
 
+            <h2 class="views-section-title" id="product-views-title">
+                Explore the product from four angles
+            </h2>
 
-            <div class="product-views-grid">
+            <p class="views-section-intro">
+                Select a view to display it in the main product image viewer.
+            </p>
+        </div>
 
-                {% for frame in product.product_360_images.all %}
+        <div class="views-count">
+            <i class="fas fa-images"></i>
+            PRODUCT VIEWS
+        </div>
+    </div>
 
-                    {% if frame.image and frame.elevation == 0 and frame.angle == 0 %}
+    <div class="product-views-grid">
 
+        {% for frame in frames %}
+            {% if frame.image %}
+
+                {% if frame.angle == 0 %}
                     <article class="product-view-card">
-
                         <button type="button"
                                 class="angle-view-button"
                                 aria-pressed="false"
@@ -1855,46 +2015,27 @@
                                 onclick="showProductAngle(this)">
 
                             <span class="view-card-image">
-
                                 <img src="{{ frame.image.url }}"
                                      alt="{{ product.name }} front view"
                                      loading="lazy"
                                      decoding="async">
-
                                 <span class="view-number">01 / FRONT</span>
-
-                                <span class="view-source-tag">
-                                    Original photo
-                                </span>
-
                             </span>
 
                             <span class="view-card-content">
-
-                                <span class="view-card-title">
-                                    Front view
-                                </span>
-
+                                <span class="view-card-title">Front view</span>
                                 <span class="view-card-description">
-                                    See the overall appearance, display,
-                                    shape and finish of the product.
+                                    Inspect the front appearance and overall design
                                 </span>
-
                                 <span class="view-card-action">
-                                    View larger
-                                    <i class="fas fa-arrow-right"></i>
+                                    View larger <i class="fas fa-arrow-right"></i>
                                 </span>
-
                             </span>
-
                         </button>
-
                     </article>
 
-                    {% elif frame.image and frame.elevation == 0 and frame.angle == 90 %}
-
+                {% elif frame.angle == 90 %}
                     <article class="product-view-card">
-
                         <button type="button"
                                 class="angle-view-button"
                                 aria-pressed="false"
@@ -1905,96 +2046,58 @@
                                 onclick="showProductAngle(this)">
 
                             <span class="view-card-image">
-
                                 <img src="{{ frame.image.url }}"
                                      alt="{{ product.name }} right-side view"
                                      loading="lazy"
                                      decoding="async">
-
                                 <span class="view-number">02 / RIGHT</span>
-
-                                <span class="view-source-tag">
-                                    Reference-based view
-                                </span>
-
                             </span>
 
                             <span class="view-card-content">
-
-                                <span class="view-card-title">
-                                    Right-side view
-                                </span>
-
+                                <span class="view-card-title">Right-side view</span>
                                 <span class="view-card-description">
-                                    Inspect the side profile and visible
-                                    side-mounted ports or controls.
+                                    Inspect the side profile and visible connections
                                 </span>
-
                                 <span class="view-card-action">
-                                    View larger
-                                    <i class="fas fa-arrow-right"></i>
+                                    View larger <i class="fas fa-arrow-right"></i>
                                 </span>
-
                             </span>
-
                         </button>
-
                     </article>
 
-                    {% elif frame.image and frame.elevation == 0 and frame.angle == 180 %}
-
+                {% elif frame.angle == 180 %}
                     <article class="product-view-card">
-
                         <button type="button"
                                 class="angle-view-button"
                                 aria-pressed="false"
                                 data-angle="180"
                                 data-image-url="{{ frame.image.url }}"
                                 data-image-alt="{{ product.name|escape }} - rear view"
-                                data-image-label="Rear connectivity view"
+                                data-image-label="Rear view"
                                 onclick="showProductAngle(this)">
 
                             <span class="view-card-image">
-
                                 <img src="{{ frame.image.url }}"
                                      alt="{{ product.name }} rear view"
                                      loading="lazy"
                                      decoding="async">
-
                                 <span class="view-number">03 / REAR</span>
-
-                                <span class="view-source-tag">
-                                    Reference-based view
-                                </span>
-
                             </span>
 
                             <span class="view-card-content">
-
-                                <span class="view-card-title">
-                                    Rear connectivity view
-                                </span>
-
+                                <span class="view-card-title">Rear view</span>
                                 <span class="view-card-description">
-                                    Inspect the rear panel, power input,
-                                    connection layout and visible ports.
+                                    Inspect the rear design and visible ports
                                 </span>
-
                                 <span class="view-card-action">
-                                    View larger
-                                    <i class="fas fa-arrow-right"></i>
+                                    View larger <i class="fas fa-arrow-right"></i>
                                 </span>
-
                             </span>
-
                         </button>
-
                     </article>
 
-                    {% elif frame.image and frame.elevation == 0 and frame.angle == 270 %}
-
+                {% elif frame.angle == 270 %}
                     <article class="product-view-card">
-
                         <button type="button"
                                 class="angle-view-button"
                                 aria-pressed="false"
@@ -2005,127 +2108,94 @@
                                 onclick="showProductAngle(this)">
 
                             <span class="view-card-image">
-
                                 <img src="{{ frame.image.url }}"
                                      alt="{{ product.name }} left-side view"
                                      loading="lazy"
                                      decoding="async">
-
                                 <span class="view-number">04 / LEFT</span>
-
-                                <span class="view-source-tag">
-                                    Reference-based view
-                                </span>
-
                             </span>
 
                             <span class="view-card-content">
-
-                                <span class="view-card-title">
-                                    Left-side view
-                                </span>
-
+                                <span class="view-card-title">Left-side view</span>
                                 <span class="view-card-description">
-                                    Check the opposite side for its profile,
-                                    connections and controls.
+                                    Inspect the opposite side profile
                                 </span>
-
                                 <span class="view-card-action">
-                                    View larger
-                                    <i class="fas fa-arrow-right"></i>
+                                    View larger <i class="fas fa-arrow-right"></i>
                                 </span>
-
                             </span>
-
                         </button>
-
                     </article>
-
-                    {% endif %}
-
-                {% endfor %}
-
-            </div>
-
-
-            <div class="views-information">
-                <i class="fas fa-circle-info"></i>
-
-                <p>
-                    <strong>About these views:</strong>
-                    The front view uses the original product photograph.
-                    Other views may be generated from product reference
-                    photographs. For exact connector types, dimensions
-                    and compatibility, refer to the technical specifications.
-                </p>
-            </div>
-
-        </section>
-
-        {% endif %}
-
-
-        <!-- PRODUCT DESCRIPTION: PROMINENT AND ALWAYS VISIBLE -->
-
-        <section class="product-description-section"
-                 id="product-description"
-                 aria-labelledby="product-description-title">
-
-            <div class="product-description-box">
-
-                <div class="description-heading">
-
-                    <div class="description-heading-left">
-
-                        <div class="description-heading-icon">
-                            <i class="fas fa-file-lines"></i>
-                        </div>
-
-                        <div>
-                            <h2 id="product-description-title">
-                                Product Description
-                            </h2>
-
-                            <p>
-                                Learn more about this product before purchasing
-                            </p>
-                        </div>
-
-                    </div>
-
-                    <span class="description-tag">
-                        PRODUCT DETAILS
-                    </span>
-
-                </div>
-
-
-                {% if product.detailed_description %}
-
-                <div class="rich-text">
-                    {{ product.detailed_description|safe }}
-                </div>
-
-                {% elif product.short_description %}
-
-                <div class="rich-text">
-                    {{ product.short_description|safe }}
-                </div>
-
-                {% else %}
-
-                <div class="description-empty">
-                    <i class="fas fa-info-circle me-2"></i>
-                    Detailed product information is being updated.
-                    Please contact our team if you need more information
-                    about this product before placing your order.
-                </div>
-
                 {% endif %}
 
+            {% endif %}
+        {% endfor %}
+
+    </div>
+
+    <div class="views-information">
+        <i class="fas fa-circle-info"></i>
+        <p>
+            <strong>About these views:</strong>
+            Additional views may be generated from product reference
+            photographs. Refer to the technical specifications for
+            confirmed product measurements and compatibility.
+        </p>
+    </div>
+
+</section>
+
+{% endif %}
+{% endwith %}
+
+
+
+        
+<!-- PRODUCT DESCRIPTION -->
+
+<section class="product-description-section"
+         id="product-description"
+         aria-labelledby="product-description-title">
+
+    <div class="product-description-box">
+
+        <div class="description-heading">
+            <div class="description-heading-left">
+                <div class="description-heading-icon">
+                    <i class="fas fa-file-lines"></i>
+                </div>
+
+                <div>
+                    <h2 id="product-description-title">
+                        Product Description
+                    </h2>
+                    <p>Learn more about this product before purchasing</p>
+                </div>
             </div>
 
-        </section>
+            <span class="description-tag">PRODUCT DETAILS</span>
+        </div>
+
+        {% if product.detailed_description %}
+            <div class="rich-text">
+                {{ product.detailed_description|linebreaks }}
+            </div>
+        {% elif product.short_description %}
+            <div class="rich-text">
+                {{ product.short_description|linebreaks }}
+            </div>
+        {% else %}
+            <div class="description-empty">
+                <i class="fas fa-info-circle me-2"></i>
+                Detailed product information is being updated.
+                Please contact our team if you need more information.
+            </div>
+        {% endif %}
+
+    </div>
+
+</section>
+
 
 
         <!-- CUSTOMER FEEDBACK -->
@@ -2144,6 +2214,255 @@
             </div>
 
         </section>
+
+<!-- STRUCTURED PRODUCT INFORMATION -->
+
+{% with details=product.product_details %}
+
+    <!-- FEATURES -->
+
+    {% if details.features %}
+    <section class="structured-content-section">
+        <div class="structured-content-heading">
+            <i class="fas fa-star"></i>
+            <div>
+                <h2>Key Features</h2>
+                <p>Important product features</p>
+            </div>
+        </div>
+
+        <ul class="structured-content-list">
+            {% for feature in details.features %}
+                <li>
+                    {% if feature.items %}
+                        {% for key, value in feature.items %}
+                            <strong>{{ key }}:</strong> {{ value }}
+                        {% endfor %}
+                    {% else %}
+                        {{ feature }}
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+
+
+    <!-- BENEFITS -->
+
+    {% if details.benefits %}
+    <section class="structured-content-section">
+        <div class="structured-content-heading">
+            <i class="fas fa-thumbs-up"></i>
+            <div>
+                <h2>Product Benefits</h2>
+                <p>Benefits stated in the available product information</p>
+            </div>
+        </div>
+
+        <ul class="structured-content-list">
+            {% for benefit in details.benefits %}
+                <li>{{ benefit }}</li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+
+
+    <!-- WHAT'S IN THE BOX -->
+
+    {% if details.whats_in_the_box %}
+    <section class="structured-content-section">
+        <div class="structured-content-heading">
+            <i class="fas fa-box-open"></i>
+            <div>
+                <h2>What's in the Box</h2>
+                <p>Included items and accessories</p>
+            </div>
+        </div>
+
+        <ul class="structured-content-list">
+            {% for item in details.whats_in_the_box %}
+                <li>{{ item }}</li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+
+
+    <!-- COMPATIBILITY -->
+
+    {% if details.compatibility %}
+    <section class="structured-content-section">
+        <div class="structured-content-heading">
+            <i class="fas fa-plug"></i>
+            <div>
+                <h2>Compatibility</h2>
+                <p>Supported devices, systems and connections</p>
+            </div>
+        </div>
+
+        <ul class="structured-content-list">
+            {% for item in details.compatibility %}
+                <li>{{ item }}</li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+
+
+    <!-- WARRANTY -->
+
+    {% if details.warranty %}
+    <section class="structured-content-section">
+        <div class="structured-content-heading">
+            <i class="fas fa-shield-halved"></i>
+            <div>
+                <h2>Warranty Information</h2>
+                <p>Warranty details supplied for this product</p>
+            </div>
+        </div>
+
+        <div class="rich-text">
+            {{ details.warranty|linebreaks }}
+        </div>
+    </section>
+    {% endif %}
+
+
+    <!-- ADDITIONAL SECTIONS -->
+
+    {% if details.sections %}
+        {% for section in details.sections %}
+            {% if section.title and section.items %}
+            <section class="structured-content-section">
+                <div class="structured-content-heading">
+                    <i class="fas fa-list-check"></i>
+                    <div>
+                        <h2>{{ section.title }}</h2>
+                        <p>Additional product information</p>
+                    </div>
+                </div>
+
+                <ul class="structured-content-list">
+                    {% for item in section.items %}
+                        <li>
+                            {% if item.items %}
+                                {% for key, value in item.items %}
+                                    <strong>{{ key }}:</strong> {{ value }}
+                                {% endfor %}
+                            {% elif item.question %}
+                                <strong>{{ item.question }}</strong>
+                                {{ item.answer }}
+                            {% else %}
+                                {{ item }}
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            </section>
+            {% endif %}
+        {% endfor %}
+    {% endif %}
+
+
+    <!-- ADDITIONAL DETAILS -->
+
+    {% if details.additional_details %}
+    <section class="structured-content-section">
+        <div class="structured-content-heading">
+            <i class="fas fa-circle-info"></i>
+            <div>
+                <h2>Additional Product Details</h2>
+                <p>Other available product information</p>
+            </div>
+        </div>
+
+        <div class="structured-detail-grid">
+            {% for key, value in details.additional_details.items %}
+            <div class="structured-detail-item">
+                <span class="structured-detail-label">
+                    {{ key }}
+                </span>
+
+                <span class="structured-detail-value">
+                    {% if value.items %}
+                        {% for nested_key, nested_value in value.items %}
+                            {{ nested_key }}: {{ nested_value }}{% if not forloop.last %}, {% endif %}
+                        {% endfor %}
+                    {% elif value|stringformat:"s" %}
+                        {{ value }}
+                    {% endif %}
+                </span>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+
+    <!-- FAQ -->
+
+    {% if details.faq %}
+    <section class="structured-content-section">
+        <div class="structured-content-heading">
+            <i class="fas fa-circle-question"></i>
+            <div>
+                <h2>Frequently Asked Questions</h2>
+                <p>Product questions and available answers</p>
+            </div>
+        </div>
+
+        {% for item in details.faq %}
+        <div class="product-faq-item">
+            <h3 class="product-faq-question">
+                {% if item.question %}
+                    {{ item.question }}
+                {% else %}
+                    {{ item }}
+                {% endif %}
+            </h3>
+
+            {% if item.answer %}
+            <p class="product-faq-answer">
+                {{ item.answer }}
+            </p>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </section>
+    {% endif %}
+
+
+    <!-- BUYING GUIDE -->
+
+    {% if details.buying_guide %}
+    <section class="structured-content-section">
+        <div class="structured-content-heading">
+            <i class="fas fa-book-open"></i>
+            <div>
+                <h2>Product Buying Guide</h2>
+                <p>Available guidance for choosing and using this product</p>
+            </div>
+        </div>
+
+        <ul class="structured-content-list">
+            {% for item in details.buying_guide %}
+                <li>
+                    {% if item.title %}
+                        <strong>{{ item.title }}:</strong>
+                        {{ item.description|default:item.content }}
+                    {% else %}
+                        {{ item }}
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+
+{% endwith %}
+
 
 
         <!-- RECOMMENDED PRODUCTS -->

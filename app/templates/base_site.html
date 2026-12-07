@@ -1,2009 +1,393 @@
-
 {% load static %}
 <!doctype html>
 <html lang="en">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#ffffff">
-
-    <meta name="description" content="{% block meta_description %}Shop quality electronics, phones, computers, accessories and smart technology at Gadget Soko Kenya.{% endblock %}">
-
-    <title>{% block title %}Gadget Soko | Elite Market for the Bold{% endblock %}</title>
-
-    <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
-
-    <!-- Prioritise the brand logo -->
-    <link rel="preload" as="image" href="{% static 'images/FF.png' %}" fetchpriority="high">
-
-    <!-- Organisation structured data -->
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "Organization",
-        "name": "Gadget Soko Kenya",
-        "url": "https://gadgetsoko.com/",
-        "logo": "https://gadgetsoko.com/static/images/FF.png",
-        "contactPoint": {
-            "@type": "ContactPoint",
-            "telephone": "+254759829235",
-            "contactType": "customer service",
-            "areaServed": "KE",
-            "availableLanguage": ["English"]
-        }
-    }
-    </script>
-
-    <!-- Icons -->
-    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'images/apple-touch-icon.png' %}">
-    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'images/favicon-32x32.png' %}">
-    <link rel="icon" type="image/png" sizes="16x16" href="{% static 'images/favicon-16x16.png' %}">
-    <link rel="manifest" href="{% static 'site.webmanifest' %}">
-
-    <!-- External connections -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-
-    <!-- Typography -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
-          rel="stylesheet">
-
-    <!-- Framework and icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-          rel="stylesheet">
-
-    <link rel="stylesheet"
-          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-
-    <link rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
-    <style>
-    :root {
-        --font:"Inter",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-
-        --primary:#d71920;
-        --primary-hover:#b51219;
-
-        --ink:#14243b;
-        --navy:#14243b;
-        --navy-deep:#0e1a2c;
-
-        --blue:#174ea6;
-        --blue-dark:#123d83;
-        --blue-soft:#eef3fb;
-
-        --success:#16834a;
-
-        --bg:#f5f6f8;
-        --white:#fff;
-
-        --text:#202b3b;
-        --muted:#748092;
-
-        --border:#e7eaf0;
-        --border-dark:#d5dbe4;
-
-        --radius:9px;
-        --radius-sm:6px;
-        --radius-lg:13px;
-
-        --shadow-sm:0 2px 8px rgba(20,36,59,.045);
-        --shadow-md:0 8px 25px rgba(20,36,59,.09);
-
-        --page-width:1400px;
-
-        --bottom-nav-h:62px;
-        --safe-bottom:env(safe-area-inset-bottom,0px);
-
-        --transition:.2s ease;
-
-        /* Compatibility aliases for existing templates */
-        --gs-orange:#d71920;
-        --gs-navy:#14243b;
-        --gs-green:#16a34a;
-        --admin-text:#f2c94c;
-        --text-main:#202b3b;
-        --text-main-legacy:#202b3b;
-    }
-
-    *,*::before,*::after {
-        box-sizing:border-box;
-    }
-
-    html {
-        scroll-behavior:smooth;
-        scroll-padding-top:145px;
-        overscroll-behavior-y:contain;
-    }
-
-    body {
-        margin:0;
-        min-height:100vh;
-        background:var(--bg);
-        color:var(--text);
-        font:400 14px/1.55 var(--font);
-        -webkit-font-smoothing:antialiased;
-        overflow-x:hidden;
-        overscroll-behavior-y:contain;
-    }
-
-    body,button,input,select,textarea {
-        font-family:var(--font);
-    }
-
-    button {
-        cursor:pointer;
-    }
-
-    img {
-        max-width:100%;
-    }
-
-    a {
-        color:inherit;
-        text-decoration:none;
-        transition:color var(--transition),background var(--transition),border-color var(--transition);
-    }
-
-    h1,h2,h3,h4,h5,h6 {
-        color:var(--ink);
-        font-family:var(--font);
-        letter-spacing:-.025em;
-    }
-
-    :focus-visible {
-        outline:2px solid var(--blue);
-        outline-offset:3px;
-    }
-
-    button:disabled {
-        cursor:not-allowed;
-        opacity:.65;
-    }
-
-    .gs-wrap {
-        width:100%;
-        max-width:var(--page-width);
-        margin:0 auto;
-        padding-left:clamp(14px,3vw,36px);
-        padding-right:clamp(14px,3vw,36px);
-    }
-
-    .gs-main {
-        flex:1;
-        width:100%;
-        max-width:var(--page-width);
-        min-height:55vh;
-        margin:0 auto;
-        padding:24px clamp(14px,3vw,36px) 44px;
-    }
-
-    .btn-primary {
-        border-color:var(--primary);
-        border-radius:var(--radius);
-        background:var(--primary);
-        font-weight:600;
-    }
-
-    .btn-primary:hover {
-        border-color:var(--primary-hover);
-        background:var(--primary-hover);
-    }
-
-    /* =========================================================
-       PAGE STRUCTURE
-       ========================================================= */
-
-    .gs-page {
-        position:relative;
-        display:flex;
-        flex-direction:column;
-        min-height:100vh;
-    }
-
-    .gs-page.is-pulling {
-        will-change:transform;
-    }
-
-    .gs-page.is-settling {
-        transition:transform .48s cubic-bezier(.34,1.35,.64,1);
-    }
-
-    /* =========================================================
-       PULL TO REFRESH
-       ========================================================= */
-
-    .ptr {
-        position:absolute;
-        left:0;
-        right:0;
-        bottom:100%;
-        z-index:1100;
-        display:flex;
-        height:150px;
-        align-items:flex-end;
-        justify-content:center;
-        overflow:visible;
-        pointer-events:none;
-        visibility:hidden;
-    }
-
-    .gs-page.is-pulling .ptr,
-    .gs-page.is-settling .ptr,
-    .gs-page.is-refreshing .ptr {
-        visibility:visible;
-    }
-
-    .ptr-arm {
-        width:76px;
-        position:relative;
-        transform-origin:50% 0;
-        transform:translateY(calc(var(--p,0) * 30px));
-        filter:drop-shadow(0 8px 8px rgba(120,60,70,.16));
-    }
-
-    .ptr-arm svg {
-        display:block;
-        width:100%;
-        height:auto;
-    }
-
-    .gs-page.is-refreshing .ptr-arm {
-        animation:pawTap .65s ease-in-out infinite;
-    }
-
-    @keyframes pawTap {
-        0%,100% { transform:translateY(25px) rotate(-3deg); }
-        50% { transform:translateY(12px) rotate(3deg); }
-    }
-
-    .ptr-label {
-        position:absolute;
-        left:50%;
-        bottom:5px;
-        transform:translateX(-50%);
-        color:var(--muted);
-        font-size:11px;
-        font-weight:600;
-        white-space:nowrap;
-    }
-
-    /* =========================================================
-       HEADER
-       ========================================================= */
-
-    .gs-header {
-        position:sticky;
-        top:0;
-        z-index:1000;
-        padding-top:env(safe-area-inset-top,0px);
-        background:#fff;
-        border-bottom:1px solid var(--border);
-        transition:box-shadow .2s ease;
-    }
-
-    .gs-header.scrolled {
-        box-shadow:0 3px 15px rgba(20,36,59,.065);
-    }
-
-    .gs-top {
-        display:grid;
-        grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
-        align-items:center;
-        gap:22px;
-        min-height:82px;
-        padding-top:10px;
-        padding-bottom:10px;
-    }
-
-    .gs-top-left {
-        display:flex;
-        align-items:center;
-        width:100%;
-        min-width:0;
-    }
-
-    .gs-top-right {
-        display:flex;
-        align-items:center;
-        justify-self:end;
-        gap:7px;
-        min-width:0;
-    }
-
-    .gs-logo {
-        display:flex;
-        align-items:center;
-        justify-content:center;
-        flex:none;
-    }
-
-    .gs-logo img {
-        display:block;
-        width:auto;
-        height:49px;
-        max-width:190px;
-        object-fit:contain;
-    }
-
-    /* =========================================================
-       SEARCH
-       ========================================================= */
-
-    .gs-search {
-        position:relative;
-        display:flex;
-        align-items:center;
-        gap:10px;
-        width:100%;
-        max-width:410px;
-        height:46px;
-        padding:0 5px 0 17px;
-        border:1px solid var(--border-dark);
-        border-radius:50px;
-        background:#f7f8fa;
-        transition:border-color .2s,background .2s,box-shadow .2s;
-    }
-
-    .gs-search:hover {
-        border-color:#bfc8d5;
-    }
-
-    .gs-search:focus-within {
-        border-color:var(--ink);
-        background:#fff;
-        box-shadow:0 0 0 3px rgba(20,36,59,.07);
-    }
-
-    .gs-search input {
-        flex:1;
-        min-width:0;
-        height:40px;
-        border:0;
-        outline:0;
-        background:transparent;
-        color:var(--text);
-        font-size:13px;
-    }
-
-    .gs-search input::placeholder {
-        color:#929baa;
-    }
-
-    .gs-search input::-webkit-search-cancel-button {
-        -webkit-appearance:none;
-    }
-
-    .gs-search-kbd {
-        display:grid;
-        flex:none;
-        place-items:center;
-        width:23px;
-        height:23px;
-        border:1px solid var(--border);
-        border-radius:5px;
-        background:#fff;
-        color:#929baa;
-        font-size:11px;
-    }
-
-    .gs-search:focus-within .gs-search-kbd {
-        display:none;
-    }
-
-    .gs-search-btn {
-        display:grid;
-        flex:none;
-        place-items:center;
-        width:36px;
-        height:36px;
-        border:0;
-        border-radius:50%;
-        background:var(--ink);
-        color:#fff;
-        font-size:14px;
-        transition:background .2s;
-    }
-
-    .gs-search-btn:hover {
-        background:var(--primary);
-    }
-
-    .search-dropdown {
-        display:none;
-        position:absolute;
-        top:calc(100% + 9px);
-        left:0;
-        z-index:1200;
-        width:100%;
-        min-width:270px;
-        max-height:390px;
-        overflow:auto;
-        overscroll-behavior:contain;
-        border:1px solid var(--border);
-        border-radius:var(--radius);
-        background:#fff;
-        box-shadow:var(--shadow-md);
-    }
-
-    .sd-pop {
-        padding:14px 16px;
-    }
-
-    .sd-pop p {
-        margin:0 0 11px;
-        color:var(--muted);
-        font-size:11px;
-        font-weight:700;
-    }
-
-    .sd-chips {
-        display:flex;
-        flex-wrap:wrap;
-        gap:7px;
-    }
-
-    .sd-chips a {
-        padding:6px 11px;
-        border:1px solid var(--border);
-        border-radius:50px;
-        background:#fff;
-        font-size:11px;
-        font-weight:500;
-    }
-
-    .sd-chips a:hover {
-        border-color:var(--ink);
-        background:var(--ink);
-        color:#fff;
-    }
-
-    /* =========================================================
-       DESKTOP NAVIGATION
-       ========================================================= */
-
-    .gs-links {
-        display:none;
-        align-items:center;
-        gap:clamp(14px,1.8vw,25px);
-        margin-right:10px;
-    }
-
-    .gs-links a {
-        padding:7px 0;
-        border-bottom:2px solid transparent;
-        color:var(--text);
-        font-size:12px;
-        font-weight:600;
-        white-space:nowrap;
-    }
-
-    .gs-links a:hover,
-    .gs-links a.active {
-        color:var(--primary);
-    }
-
-    .gs-links a.active {
-        border-bottom-color:var(--primary);
-    }
-
-    .gs-icon-btn {
-        position:relative;
-        display:grid;
-        flex:none;
-        place-items:center;
-        width:41px;
-        height:41px;
-        border:0;
-        border-radius:50%;
-        background:transparent;
-        color:var(--ink);
-        font-size:20px;
-    }
-
-    .gs-icon-btn:hover {
-        background:#f3f4f6;
-        color:var(--primary);
-    }
-
-    .cart-count {
-        position:absolute;
-        top:0;
-        right:0;
-        display:flex;
-        min-width:17px;
-        height:17px;
-        align-items:center;
-        justify-content:center;
-        padding:0 4px;
-        border-radius:50px;
-        background:var(--primary);
-        color:#fff;
-        font-size:9px;
-        font-weight:700;
-    }
-
-    /* =========================================================
-       ACCOUNT AVATARS AND DROPDOWNS
-       ========================================================= */
-
-    .nav-avatar-initials,
-    .nav-avatar-initials-sm {
-        display:flex;
-        width:30px;
-        height:30px;
-        align-items:center;
-        justify-content:center;
-        border-radius:50%;
-        background:var(--ink);
-        color:#fff;
-        font-size:12px;
-        font-weight:600;
-        text-transform:uppercase;
-    }
-
-    .nav-avatar-initials-sm {
-        width:28px;
-        height:28px;
-        font-size:11px;
-    }
-
-    .nav-avatar-img,
-    .nav-avatar-img-sm {
-        width:30px;
-        height:30px;
-        border-radius:50%;
-        object-fit:cover;
-    }
-
-    .nav-avatar-img-sm {
-        width:28px;
-        height:28px;
-    }
-
-    .gs-dropdown-wrap {
-        position:relative;
-    }
-
-    .gs-dropdown {
-        display:none;
-        position:absolute;
-        top:calc(100% + 9px);
-        left:0;
-        z-index:1200;
-        min-width:225px;
-        overflow:hidden;
-        border:1px solid var(--border);
-        border-radius:var(--radius);
-        background:#fff;
-        box-shadow:var(--shadow-md);
-    }
-
-    .gs-dropdown-right {
-        right:0;
-        left:auto;
-    }
-
-    .gs-dropdown-wrap.open .gs-dropdown {
-        display:block;
-    }
-
-    .gs-dropdown-head {
-        padding:13px 15px;
-        border-bottom:1px solid var(--border);
-        background:#f7f8fa;
-        line-height:1.4;
-    }
-
-    .gs-dropdown-head small {
-        display:block;
-        color:var(--muted);
-        font-size:10px;
-    }
-
-    .gs-dropdown-head strong {
-        font-size:13px;
-    }
-
-    .gs-dropdown-item {
-        display:flex;
-        align-items:center;
-        gap:10px;
-        padding:12px 15px;
-        border-bottom:1px solid #f1f2f4;
-        color:var(--text)!important;
-        font-size:12px;
-        font-weight:500;
-    }
-
-    .gs-dropdown-item:last-child {
-        border:0;
-    }
-
-    .gs-dropdown-item i {
-        width:17px;
-        color:var(--muted);
-    }
-
-    .gs-dropdown-item:hover {
-        background:#f6f7f9;
-    }
-
-    .gs-dropdown-item.admin i {
-        color:#b8860b;
-    }
-
-    .gs-drop-badge {
-        display:inline-flex;
-        min-width:18px;
-        height:18px;
-        align-items:center;
-        justify-content:center;
-        margin-left:auto;
-        padding:0 5px;
-        border-radius:30px;
-        background:var(--primary);
-        color:#fff;
-        font-size:9px;
-        font-weight:700;
-    }
-
-    /* =========================================================
-       CATEGORY BAR
-       ========================================================= */
-
-    .gs-cats {
-        border-top:1px solid var(--border);
-    }
-
-    .gs-cats-inner {
-        display:grid;
-        grid-template-columns:1fr auto 1fr;
-        align-items:center;
-        gap:18px;
-        min-height:64px;
-    }
-
-    .gs-cats-list {
-        grid-column:2;
-        display:flex;
-        align-items:center;
-        gap:clamp(14px,2vw,28px);
-        overflow-x:auto;
-        scrollbar-width:none;
-    }
-
-    .gs-cats-list::-webkit-scrollbar {
-        display:none;
-    }
-
-    .gs-cat {
-        position:relative;
-        display:flex;
-        flex:none;
-        align-items:center;
-        gap:9px;
-        padding:9px 0;
-        color:var(--text);
-        font-size:12px;
-        font-weight:600;
-        white-space:nowrap;
-    }
-
-    .gs-cat-photo {
-        display:block;
-        flex:none;
-        width:37px;
-        height:37px;
-        border-radius:50%;
-        background:#f1f2f4;
-        object-fit:cover;
-        box-shadow:0 0 0 2px #fff,0 0 0 3px var(--border);
-        transition:box-shadow .2s,transform .2s;
-    }
-
-    .gs-cat::after {
-        position:absolute;
-        right:0;
-        bottom:-1px;
-        left:0;
-        height:2px;
-        background:var(--primary);
-        content:"";
-        transform:scaleX(0);
-        transition:transform .2s;
-    }
-
-    .gs-cat:hover,
-    .gs-cat.active {
-        color:var(--primary);
-    }
-
-    .gs-cat:hover .gs-cat-photo,
-    .gs-cat.active .gs-cat-photo {
-        box-shadow:0 0 0 2px #fff,0 0 0 3px var(--primary);
-    }
-
-    .gs-cat:hover::after,
-    .gs-cat.active::after {
-        transform:scaleX(1);
-    }
-
-    .gs-cat.sale {
-        color:var(--primary);
-    }
-
-    .gs-cats-meta {
-        grid-column:3;
-        display:flex;
-        align-items:center;
-        justify-self:end;
-        gap:7px;
-        color:var(--muted);
-        font-size:11px;
-        white-space:nowrap;
-    }
-
-    /* =========================================================
-       MOBILE HEADER
-       ========================================================= */
-
-    .gs-mobile-search-row {
-        display:none;
-        padding:0 14px 12px;
-    }
-
-    .gs-mobile-call {
-        display:none;
-        width:41px;
-        height:41px;
-        align-items:center;
-        justify-content:center;
-        border-radius:50%;
-        color:var(--ink);
-        font-size:19px;
-    }
-
-    .gs-bottom-nav {
-        display:none;
-    }
-
-    /* =========================================================
-       MOBILE SHEETS
-       ========================================================= */
-
-    .gs-sheet-overlay {
-        position:fixed;
-        inset:0;
-        z-index:2400;
-        background:rgba(14,26,44,.48);
-        opacity:0;
-        visibility:hidden;
-        transition:opacity .22s,visibility .22s;
-    }
-
-    .gs-sheet-overlay.open {
-        opacity:1;
-        visibility:visible;
-    }
-
-    .gs-sheet {
-        position:fixed;
-        right:0;
-        bottom:0;
-        left:0;
-        z-index:2500;
-        max-height:85dvh;
-        overflow-y:auto;
-        padding:12px 18px calc(22px + var(--safe-bottom));
-        border-radius:17px 17px 0 0;
-        background:#fff;
-        transform:translateY(105%);
-        transition:transform .28s cubic-bezier(.2,.8,.2,1);
-        overscroll-behavior:contain;
-    }
-
-    .gs-sheet.open {
-        transform:translateY(0);
-    }
-
-    .gs-sheet-grip {
-        width:37px;
-        height:4px;
-        margin:0 auto 16px;
-        border-radius:10px;
-        background:#d6dbe2;
-    }
-
-    .gs-sheet-head {
-        display:flex;
-        align-items:center;
-        justify-content:space-between;
-        margin-bottom:17px;
-    }
-
-    .gs-sheet-head h3 {
-        margin:0;
-        font-size:16px;
-        font-weight:700;
-    }
-
-    .gs-sheet-close {
-        display:grid;
-        width:33px;
-        height:33px;
-        place-items:center;
-        border:0;
-        border-radius:50%;
-        background:#f1f3f6;
-        color:var(--text);
-        font-size:21px;
-    }
-
-    .gs-sheet-cats {
-        display:grid;
-        grid-template-columns:repeat(3,minmax(0,1fr));
-        gap:20px 10px;
-    }
-
-    .gs-sheet-cat {
-        display:flex;
-        flex-direction:column;
-        align-items:center;
-        gap:9px;
-        color:var(--text);
-        font-size:11px;
-        font-weight:600;
-        text-align:center;
-    }
-
-    .gs-sheet-cat img {
-        display:block;
-        width:68px;
-        height:68px;
-        border-radius:50%;
-        background:#f1f2f4;
-        object-fit:cover;
-        box-shadow:0 0 0 2px #fff,0 0 0 3px var(--border);
-    }
-
-    .gs-sheet-cat.sale {
-        color:var(--primary);
-    }
-
-    .gs-sheet-cat.sale img {
-        box-shadow:0 0 0 2px #fff,0 0 0 3px var(--primary);
-    }
-
-    .gs-sheet-cta {
-        display:flex;
-        align-items:center;
-        justify-content:center;
-        width:100%;
-        margin-top:20px;
-        padding:14px;
-        border-radius:var(--radius);
-        background:var(--ink);
-        color:#fff!important;
-        font-size:12px;
-        font-weight:700;
-    }
-
-    .gs-sheet-user {
-        display:flex;
-        align-items:center;
-        gap:12px;
-        margin-bottom:8px;
-        padding:13px;
-        border:1px solid var(--border);
-        border-radius:var(--radius);
-    }
-
-    .gs-sheet-user .av {
-        display:grid;
-        flex:none;
-        width:43px;
-        height:43px;
-        overflow:hidden;
-        place-items:center;
-        border-radius:50%;
-        background:var(--ink);
-        color:#fff;
-        font-size:15px;
-        font-weight:600;
-    }
-
-    .gs-sheet-user .av img {
-        width:100%;
-        height:100%;
-        object-fit:cover;
-    }
-
-    .gs-sheet-user small {
-        display:block;
-        color:var(--muted);
-        font-size:10px;
-    }
-
-    .gs-sheet-user strong {
-        font-size:13px;
-    }
-
-    .gs-sheet-link {
-        display:flex;
-        align-items:center;
-        gap:14px;
-        padding:14px 4px;
-        border-bottom:1px solid var(--border);
-        color:var(--text)!important;
-        font-size:13px;
-        font-weight:500;
-    }
-
-    .gs-sheet-link i {
-        width:22px;
-        color:var(--muted);
-        font-size:18px;
-        text-align:center;
-    }
-
-    .gs-sheet-link.admin i {
-        color:#b8860b;
-    }
-
-    .gs-sheet-link.danger,
-    .gs-sheet-link.danger i {
-        color:var(--primary)!important;
-    }
-
-    .gs-sheet-link .gs-drop-badge {
-        margin-left:auto;
-    }
-
-    /* =========================================================
-       CART DRAWER
-       ========================================================= */
-
-    .cart-sidebar {
-        position:fixed;
-        top:0;
-        right:0;
-        z-index:2000;
-        display:flex;
-        width:min(410px,94vw);
-        height:100dvh;
-        flex-direction:column;
-        background:#fff;
-        box-shadow:-8px 0 30px rgba(14,26,44,.13);
-        transform:translateX(105%);
-        visibility:hidden;
-        transition:transform .28s ease,visibility .28s;
-    }
-
-    .cart-sidebar.active {
-        transform:translateX(0);
-        visibility:visible;
-    }
-
-    .cart-overlay {
-        position:fixed;
-        inset:0;
-        z-index:1999;
-        background:rgba(14,26,44,.48);
-        opacity:0;
-        visibility:hidden;
-        transition:opacity .25s,visibility .25s;
-    }
-
-    .cart-overlay.active {
-        opacity:1;
-        visibility:visible;
-    }
-
-    .cart-header {
-        display:flex;
-        align-items:center;
-        justify-content:space-between;
-        padding:19px 20px;
-        border-bottom:1px solid var(--border);
-    }
-
-    .cart-header h3 {
-        margin:0;
-        font-size:16px;
-        font-weight:700;
-    }
-
-    .cart-header small {
-        color:var(--muted);
-        font-size:11px;
-    }
-
-    .close-cart {
-        border:0;
-        background:transparent;
-        color:var(--ink);
-        font-size:27px;
-    }
-
-    .cart-items-container {
-        flex:1;
-        overflow-y:auto;
-        overscroll-behavior:contain;
-    }
-
-    .cart-item-row {
-        display:flex;
-        align-items:center;
-        gap:12px;
-        padding:14px 18px;
-        border-bottom:1px solid var(--border);
-    }
-
-    .cart-item-row img {
-        flex:none;
-        width:62px;
-        height:62px;
-        border:1px solid var(--border);
-        border-radius:7px;
-        background:#fff;
-        object-fit:contain;
-    }
-
-    .cart-item-row .item-info {
-        flex:1;
-        min-width:0;
-    }
-
-    .cart-item-row .item-info b {
-        display:block;
-        overflow:hidden;
-        color:var(--text);
-        font-size:12px;
-        text-overflow:ellipsis;
-        white-space:nowrap;
-    }
-
-    .cart-item-row .item-info small {
-        color:var(--muted);
-        font-size:10px;
-    }
-
-    .cart-item-subtotal {
-        color:var(--ink);
-        font-size:12px;
-        font-weight:700;
-        white-space:nowrap;
-    }
-
-    .qty-controls {
-        display:flex;
-        align-items:center;
-        gap:8px;
-        margin-top:6px;
-    }
-
-    .qty-btn {
-        display:grid;
-        width:25px;
-        height:25px;
-        place-items:center;
-        border:1px solid var(--border);
-        border-radius:5px;
-        background:#fff;
-        color:var(--ink);
-    }
-
-    .qty-btn:hover {
-        border-color:var(--ink);
-    }
-
-    .qty-num {
-        min-width:18px;
-        font-size:12px;
-        font-weight:600;
-        text-align:center;
-    }
-
-    .remove-btn {
-        border:0;
-        background:transparent;
-        color:#9ba2ad;
-        font-size:13px;
-    }
-
-    .remove-btn:hover {
-        color:var(--primary);
-    }
-
-    .cart-empty {
-        display:flex;
-        min-height:240px;
-        flex-direction:column;
-        align-items:center;
-        justify-content:center;
-        padding:30px 20px;
-        color:#8993a2;
-        text-align:center;
-    }
-
-    .cart-empty i {
-        margin-bottom:12px;
-        font-size:36px;
-    }
-
-    .cart-footer-panel {
-        flex:none;
-        padding:17px 20px calc(17px + var(--safe-bottom));
-        border-top:1px solid var(--border);
-    }
-
-    .cart-footer-panel .total-row {
-        display:flex;
-        justify-content:space-between;
-        margin-bottom:14px;
-        font-size:14px;
-        font-weight:700;
-    }
-
-    .cart-footer-panel .total-row span:last-child {
-        color:var(--primary);
-    }
-
-    .checkout-btn {
-        display:block;
-        width:100%;
-        padding:14px;
-        border-radius:var(--radius);
-        background:var(--primary);
-        color:#fff!important;
-        font-size:13px;
-        font-weight:700;
-        text-align:center;
-    }
-
-    .checkout-btn:hover {
-        background:var(--primary-hover);
-    }
-
-    /* =========================================================
-       SHARED PRODUCT COMPONENTS
-       ========================================================= */
-
-    .section-heading h2,
-    h2 {
-        font-weight:700;
-    }
-
-    .product-grid {
-        display:grid;
-        grid-template-columns:repeat(auto-fill,minmax(190px,1fr));
-        gap:17px;
-    }
-
-    .product-card,
-    .product {
-        position:relative;
-        display:flex;
-        flex-direction:column;
-        overflow:hidden;
-        border:1px solid var(--border);
-        border-radius:var(--radius);
-        background:#fff;
-        transition:border-color .2s,box-shadow .2s;
-    }
-
-    .product-card:hover,
-    .product:hover {
-        border-color:#cbd3df;
-        box-shadow:var(--shadow-md);
-    }
-
-    .img-container {
-        display:flex;
-        width:100%;
-        height:190px;
-        align-items:center;
-        justify-content:center;
-        overflow:hidden;
-        padding:15px;
-        background:#fff;
-    }
-
-    .img-container img {
-        display:block;
-        max-width:100%;
-        max-height:100%;
-        object-fit:contain;
-        transition:transform .25s ease;
-    }
-
-    .product-card:hover .img-container img {
-        transform:scale(1.035);
-    }
-
-    .product-info {
-        padding:12px 13px 5px;
-    }
-
-    .product-info h3 {
-        display:-webkit-box;
-        min-height:36px;
-        overflow:hidden;
-        font:500 12px/1.5 var(--font);
-        letter-spacing:0;
-        -webkit-box-orient:vertical;
-        -webkit-line-clamp:2;
-    }
-
-    .price-now {
-        color:var(--ink);
-        font-size:16px;
-        font-weight:800;
-    }
-
-    .discount-tag {
-        border-radius:4px;
-        background:var(--primary);
-        color:#fff;
-        font-weight:700;
-    }
-
-    .product-actions {
-        display:flex;
-        gap:7px;
-        margin-top:auto;
-        padding:9px 12px 13px;
-    }
-
-    .btn-view,
-    .btn-add {
-        display:flex;
-        flex:1;
-        align-items:center;
-        justify-content:center;
-        gap:5px;
-        padding:10px 6px;
-        border-radius:6px;
-        font-size:11px;
-        font-weight:700;
-        text-align:center;
-    }
-
-    .btn-view {
-        border:1px solid var(--border);
-        background:#fff;
-        color:var(--ink);
-    }
-
-    .btn-view:hover {
-        border-color:var(--ink);
-        background:var(--ink);
-        color:#fff;
-    }
-
-    .btn-add {
-        border:1px solid var(--primary);
-        background:var(--primary);
-        color:#fff;
-    }
-
-    .btn-add:hover {
-        border-color:var(--primary-hover);
-        background:var(--primary-hover);
-        color:#fff;
-    }
-
-    .btn-add.added {
-        border-color:var(--success)!important;
-        background:var(--success)!important;
-    }
-
-    .banner-wrapper {
-        overflow:hidden;
-        border-radius:var(--radius-lg);
-    }
-
-    .banner-arrow {
-        background:rgba(14,26,44,.78);
-    }
-
-    .banner-arrow:hover {
-        background:var(--primary);
-    }
-
-    .service {
-        border:1px solid var(--border);
-        border-radius:var(--radius);
-        background:#fff;
-    }
-
-    .service i {
-        color:var(--blue);
-    }
-
-    .category-grid a {
-        border:1px solid var(--border);
-        border-radius:7px;
-        background:#fff;
-        color:var(--ink);
-        font-weight:600;
-    }
-
-    .category-grid a:hover {
-        border-color:var(--ink);
-        background:var(--ink);
-        color:#fff;
-    }
-
-    /* =========================================================
-       TOASTS
-       ========================================================= */
-
-    #toast-container {
-        position:fixed;
-        top:100px;
-        right:18px;
-        z-index:9000;
-        display:flex;
-        width:min(340px,calc(100vw - 36px));
-        flex-direction:column;
-        gap:8px;
-    }
-
-    .gs-toast {
-        display:flex;
-        align-items:center;
-        gap:10px;
-        padding:13px 15px;
-        border-radius:var(--radius);
-        color:#fff;
-        box-shadow:var(--shadow-md);
-        font-size:12px;
-        font-weight:600;
-        cursor:pointer;
-        animation:toastIn .2s ease;
-        transition:opacity .25s;
-    }
-
-    .gs-toast.toast-success { background:#16794a; }
-    .gs-toast.toast-error { background:#bd2530; }
-    .gs-toast.toast-info { background:var(--ink); }
-    .gs-toast.toast-warning { background:#9b6815; }
-
-    .gs-toast .toast-close {
-        margin-left:auto;
-        font-size:17px;
-    }
-
-    @keyframes toastIn {
-        from { opacity:0; transform:translateY(-6px); }
-        to { opacity:1; transform:none; }
-    }
-
-    /* =========================================================
-       AUTH LOADER
-       ========================================================= */
-
-    #auth-loader {
-        position:fixed;
-        inset:0;
-        z-index:9999;
-        display:none;
-        flex-direction:column;
-        align-items:center;
-        justify-content:center;
-        background:rgba(255,255,255,.97);
-        text-align:center;
-    }
-
-    #auth-loader h3 { font-size:19px; }
-    #auth-loader p { color:var(--muted); font-size:13px; }
-
-    .cart-flipper {
-        margin-bottom:18px;
-        color:var(--primary);
-        font-size:42px;
-        animation:flipCart .8s linear infinite;
-    }
-
-    @keyframes flipCart {
-        to { transform:rotateY(360deg); }
-    }
-
-    /* =========================================================
-       COOKIES
-       ========================================================= */
-
-    .cookie-card {
-        position:fixed;
-        bottom:18px;
-        left:18px;
-        z-index:9998;
-        width:min(380px,calc(100vw - 36px));
-        padding:17px;
-        border-radius:var(--radius);
-        background:var(--navy-deep);
-        color:#fff;
-        box-shadow:var(--shadow-md);
-        transition:transform .3s;
-    }
-
-    .cookie-card.hidden {
-        transform:translateY(200%);
-    }
-
-    .cookie-content {
-        display:flex;
-        align-items:center;
-        gap:12px;
-    }
-
-    .cookie-icon i {
-        color:#ff7078;
-        font-size:24px;
-    }
-
-    .cookie-text h4 {
-        margin:0;
-        color:#fff;
-        font-size:12px;
-        font-weight:700;
-    }
-
-    .cookie-text p {
-        margin:4px 0 0;
-        color:#cfd6e3;
-        font-size:11px;
-    }
-
-    .cookie-actions {
-        display:flex;
-        gap:8px;
-        margin-top:13px;
-    }
-
-    .btn-accept,
-    .cookie-btn-dismiss {
-        flex:1;
-        padding:10px 12px;
-        border-radius:6px;
-        font-size:11px;
-        font-weight:700;
-    }
-
-    .btn-accept {
-        border:1px solid var(--primary);
-        background:var(--primary);
-        color:#fff;
-    }
-
-    .btn-accept:hover {
-        background:var(--primary-hover);
-    }
-
-    .cookie-btn-dismiss {
-        border:1px solid rgba(255,255,255,.2);
-        background:transparent;
-        color:#d7deeb;
-    }
-
-    /* =========================================================
-       PWA
-       ========================================================= */
-
-    #pwa-install-btn {
-        display:none;
-        align-items:center;
-        gap:7px;
-        margin-top:12px;
-        padding:9px 14px;
-        border:1px solid var(--border);
-        border-radius:6px;
-        background:#fff;
-        color:var(--ink);
-        font-size:11px;
-        font-weight:700;
-    }
-
-    #pwa-install-btn:hover {
-        border-color:var(--ink);
-        background:var(--ink);
-        color:#fff;
-    }
-
-    #pwa-popup {
-        display:none;
-        position:fixed;
-        bottom:22px;
-        left:50%;
-        z-index:9997;
-        width:min(380px,calc(100vw - 30px));
-        padding:20px;
-        border:1px solid var(--border);
-        border-radius:var(--radius);
-        background:#fff;
-        box-shadow:var(--shadow-md);
-        opacity:0;
-        transform:translate(-50%,15px);
-        transition:opacity .25s,transform .25s;
-    }
-
-    #pwa-popup.show {
-        display:block;
-        opacity:1;
-        transform:translate(-50%,0);
-    }
-
-    .pwa-popup-close {
-        position:absolute;
-        top:10px;
-        right:13px;
-        border:0;
-        background:transparent;
-        color:#7b8492;
-        font-size:22px;
-    }
-
-    .pwa-popup-header {
-        display:flex;
-        align-items:center;
-        gap:12px;
-        margin-bottom:10px;
-    }
-
-    .pwa-popup-icon {
-        display:grid;
-        width:44px;
-        height:44px;
-        place-items:center;
-        border-radius:8px;
-        background:var(--ink);
-        color:#fff;
-    }
-
-    .pwa-popup-title {
-        color:var(--ink);
-        font-size:14px;
-        font-weight:700;
-    }
-
-    .pwa-popup-title small {
-        display:block;
-        margin-top:2px;
-        color:var(--muted);
-        font-size:10px;
-        font-weight:400;
-    }
-
-    .pwa-popup-body {
-        margin:0 0 14px;
-        color:var(--muted);
-        font-size:11px;
-    }
-
-    .pwa-popup-actions {
-        display:flex;
-        gap:8px;
-    }
-
-    .pwa-btn-install,
-    .pwa-btn-dismiss {
-        padding:10px 13px;
-        border-radius:6px;
-        font-size:11px;
-        font-weight:700;
-    }
-
-    .pwa-btn-install {
-        flex:1;
-        border:1px solid var(--ink);
-        background:var(--ink);
-        color:#fff;
-    }
-
-    .pwa-btn-dismiss {
-        border:1px solid var(--border);
-        background:#fff;
-        color:var(--muted);
-    }
-
-    /* =========================================================
-       FOOTER
-       ========================================================= */
-
-    .gs-footer {
-        margin-top:35px;
-        border-top:1px solid var(--border);
-        background:#fff;
-    }
-
-    .footer-container {
-        display:grid;
-        grid-template-columns:1.5fr 1fr 1fr 1.15fr;
-        gap:clamp(25px,4vw,58px);
-        padding-top:43px;
-        padding-bottom:35px;
-    }
-
-    .footer-column h3 {
-        margin:0 0 16px;
-        color:var(--ink);
-        font-size:13px;
-        font-weight:800;
-    }
-
-    .footer-column p {
-        margin:0 0 12px;
-        color:var(--muted);
-        font-size:12px;
-        line-height:1.8;
-    }
-
-    .footer-column a {
-        display:block;
-        width:fit-content;
-        margin-bottom:11px;
-        color:var(--muted);
-        font-size:12px;
-    }
-
-    .footer-column a:hover {
-        color:var(--primary);
-    }
-
-    .footer-column a i {
-        width:18px;
-        margin-right:5px;
-    }
-
-    .footer-logo {
-        display:block;
-        width:auto;
-        max-width:165px;
-        max-height:50px;
-        margin-bottom:15px;
-        object-fit:contain;
-    }
-
-    .footer-socials {
-        display:flex;
-        gap:9px;
-        margin-top:15px;
-    }
-
-    .footer-column .footer-socials a {
-        display:grid;
-        width:35px;
-        height:35px;
-        place-items:center;
-        margin:0;
-        border:1px solid var(--border);
-        border-radius:50%;
-        color:var(--ink);
-        font-size:14px;
-    }
-
-    .footer-column .footer-socials a:hover {
-        border-color:var(--primary);
-        background:var(--primary);
-        color:#fff;
-    }
-
-    .footer-column .footer-socials a i {
-        width:auto;
-        margin:0;
-    }
-
-    .footer-bottom {
-        background:var(--navy-deep);
-        color:#aab4c5;
-        font-size:11px;
-    }
-
-    .footer-bottom-inner {
-        display:flex;
-        flex-wrap:wrap;
-        align-items:center;
-        justify-content:space-between;
-        gap:10px 20px;
-        padding-top:16px;
-        padding-bottom:16px;
-    }
-
-    .footer-bottom p {
-        margin:0;
-    }
-
-    .footer-bottom strong {
-        color:#fff;
-        font-weight:700;
-    }
-
-    .footer-bottom a {
-        color:#aab4c5;
-    }
-
-    .footer-bottom a:hover {
-        color:#fff;
-    }
-
-    /* =========================================================
-       RESPONSIVE BREAKPOINTS
-       ========================================================= */
-
-    @media(min-width:1200px) {
-        .gs-links {
-            display:flex;
-        }
-    }
-
-    @media(max-width:1100px) {
-        .gs-cats-meta {
-            display:none;
-        }
-
-        .gs-cats-inner {
-            grid-template-columns:1fr;
-        }
-
-        .gs-cats-list {
-            grid-column:1;
-            justify-content:flex-start;
-        }
-    }
-
-    @media(max-width:900px) {
-        .footer-container {
-            grid-template-columns:1fr 1fr;
-        }
-
-        .footer-column:first-child {
-            grid-column:1/-1;
-        }
-
-        .gs-main {
-            padding-top:20px;
-        }
-    }
-
-    @media(max-width:767.98px) {
-        html {
-            scroll-padding-top:120px;
-        }
-
-        body {
-            padding-bottom:calc(var(--bottom-nav-h) + var(--safe-bottom));
-        }
-
-        .gs-cats,
-        .gs-desktop-search,
-        .gs-desktop-account {
-            display:none!important;
-        }
-
-        .gs-top {
-            grid-template-columns:44px minmax(0,1fr) 44px;
-            gap:8px;
-            min-height:59px;
-            padding-top:7px;
-            padding-bottom:7px;
-        }
-
-        .gs-logo img {
-            height:39px;
-            max-width:145px;
-        }
-
-        .gs-mobile-call {
-            display:flex;
-        }
-
-        .gs-top-right {
-            justify-content:flex-end;
-        }
-
-        .gs-mobile-search-row {
-            display:block;
-        }
-
-        .gs-mobile-search-row .gs-search {
-            max-width:none;
-            height:44px;
-        }
-
-        .gs-mobile-search-row .gs-search input {
-            font-size:13px;
-        }
-
-        .gs-main {
-            padding:15px 12px 28px;
-        }
-
-        .product-grid {
-            grid-template-columns:repeat(2,minmax(0,1fr));
-            gap:10px;
-        }
-
-        .img-container {
-            height:160px;
-            padding:10px;
-        }
-
-        .product-info {
-            padding:10px 9px 4px;
-        }
-
-        .product-info h3 {
-            font-size:11px;
-        }
-
-        .price-now {
-            font-size:14px;
-        }
-
-        .product-actions {
-            gap:5px;
-            padding:8px 8px 10px;
-        }
-
-        .btn-view,
-        .btn-add {
-            padding:9px 4px;
-            font-size:10px;
-        }
-
-        .gs-bottom-nav {
-            position:fixed;
-            right:0;
-            bottom:0;
-            left:0;
-            z-index:1500;
-            display:grid;
-            grid-template-columns:repeat(5,minmax(0,1fr));
-            height:calc(var(--bottom-nav-h) + var(--safe-bottom));
-            padding:0 4px var(--safe-bottom);
-            border-top:1px solid var(--border);
-            background:#fff;
-        }
-
-        .gs-bn-item {
-            position:relative;
-            display:flex;
-            flex-direction:column;
-            align-items:center;
-            justify-content:center;
-            gap:3px;
-            padding:0;
-            border:0;
-            background:transparent;
-            color:#7a8493;
-            font-size:10px;
-            font-weight:500;
-            -webkit-tap-highlight-color:transparent;
-        }
-
-        .gs-bn-item i {
-            font-size:21px;
-            line-height:1;
-        }
-
-        .gs-bn-item.active {
-            color:var(--primary);
-            font-weight:700;
-        }
-
-        .gs-bn-item.active::before {
-            position:absolute;
-            top:-1px;
-            right:28%;
-            left:28%;
-            height:2px;
-            background:var(--primary);
-            content:"";
-        }
-
-        .gs-bn-dot {
-            position:absolute;
-            top:8px;
-            left:calc(50% + 7px);
-            width:8px;
-            height:8px;
-            border:2px solid #fff;
-            border-radius:50%;
-            background:var(--primary);
-        }
-
-        .cookie-card {
-            bottom:calc(var(--bottom-nav-h) + var(--safe-bottom) + 12px);
-            left:12px;
-            width:calc(100vw - 24px);
-        }
-
-        #pwa-popup {
-            bottom:calc(var(--bottom-nav-h) + var(--safe-bottom) + 12px);
-        }
-
-        #toast-container {
-            top:75px;
-            right:10px;
-        }
-
-        .footer-bottom-inner {
-            flex-direction:column;
-            text-align:center;
-        }
-    }
-
-    @media(max-width:480px) {
-        .footer-container {
-            grid-template-columns:1fr 1fr;
-            gap:25px 18px;
-        }
-
-        .footer-column:first-child {
-            grid-column:1/-1;
-        }
-
-        .footer-column h3 {
-            font-size:12px;
-        }
-
-        .footer-column a,
-        .footer-column p {
-            font-size:11px;
-        }
-
-        .img-container {
-            height:145px;
-        }
-    }
-
-    @media(max-width:360px) {
-        .gs-logo img {
-            max-width:125px;
-        }
-
-        .product-grid {
-            gap:8px;
-        }
-
-        .img-container {
-            height:130px;
-        }
-
-        .gs-sheet-cat img {
-            width:61px;
-            height:61px;
-        }
-    }
-
-    @media(min-width:768px) {
-        .gs-mobile-call,
-        .gs-mobile-search-row,
-        .gs-bottom-nav,
-        .gs-sheet,
-        .gs-sheet-overlay {
-            display:none!important;
-        }
-    }
-
-    @media(prefers-reduced-motion:reduce) {
-        *,
-        *::before,
-        *::after {
-            scroll-behavior:auto!important;
-            animation-duration:.01ms!important;
-            animation-iteration-count:1!important;
-            transition-duration:.01ms!important;
-        }
-    }
-    </style>
-
-    {% block extra_head %}{% endblock %}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="{% block meta_description %}Shop quality electronics, phones, computers, accessories and smart technology at Gadget Soko Kenya.{% endblock %}">
+<title>{% block title %}Gadget Soko | Elite Market for the Bold{% endblock %}</title>
+<link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+
+<!-- Prioritise the brand logo -->
+<link rel="preload" as="image" href="{% static 'images/FF.png' %}" fetchpriority="high">
+
+<!-- Organisation structured data -->
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "Gadget Soko Kenya",
+    "url": "https://gadgetsoko.com/",
+    "logo": "https://gadgetsoko.com/static/images/FF.png",
+    "contactPoint": {
+        "@type": "ContactPoint",
+        "telephone": "+254759829235",
+        "contactType": "customer service",
+        "areaServed": "KE",
+        "availableLanguage": ["English"]
+    }
+}
+</script>
+
+<!-- Icons -->
+<link rel="apple-touch-icon" sizes="180x180" href="{% static 'images/apple-touch-icon.png' %}">
+<link rel="icon" type="image/png" sizes="32x32" href="{% static 'images/favicon-32x32.png' %}">
+<link rel="icon" type="image/png" sizes="16x16" href="{% static 'images/favicon-16x16.png' %}">
+<link rel="manifest" href="{% static 'site.webmanifest' %}">
+
+<!-- External connections -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+
+<!-- Typography -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<!-- Framework and icons -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<style>
+:root{
+    --font:"Inter",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    --primary:#d71920;--primary-hover:#b51219;
+    --ink:#14243b;--navy:#14243b;--navy-deep:#0e1a2c;
+    --blue:#174ea6;--blue-dark:#123d83;--blue-soft:#eef3fb;
+    --success:#16834a;
+    --bg:#f5f6f8;--white:#fff;
+    --text:#202b3b;--muted:#748092;
+    --border:#e7eaf0;--border-dark:#d5dbe4;
+    --radius:9px;--radius-sm:6px;--radius-lg:13px;
+    --shadow-sm:0 2px 8px rgba(20,36,59,.045);
+    --shadow-md:0 8px 25px rgba(20,36,59,.09);
+    --page-width:1400px;
+    --bottom-nav-h:62px;
+    --safe-bottom:env(safe-area-inset-bottom,0px);
+    --transition:.2s ease;
+    /* Compatibility aliases for existing templates */
+    --gs-orange:#d71920;--gs-navy:#14243b;--gs-green:#16a34a;
+    --admin-text:#f2c94c;--text-main:#202b3b;--text-main-legacy:#202b3b;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:145px;overscroll-behavior-y:contain}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:400 14px/1.55 var(--font);-webkit-font-smoothing:antialiased;overflow-x:hidden;overscroll-behavior-y:contain}
+body,button,input,select,textarea{font-family:var(--font)}
+button{cursor:pointer}
+img{max-width:100%}
+a{color:inherit;text-decoration:none;transition:color var(--transition),background var(--transition),border-color var(--transition)}
+h1,h2,h3,h4,h5,h6{color:var(--ink);font-family:var(--font);letter-spacing:-.025em}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+button:disabled{cursor:not-allowed;opacity:.65}
+
+.gs-wrap{width:100%;max-width:var(--page-width);margin:0 auto;padding-left:clamp(14px,3vw,36px);padding-right:clamp(14px,3vw,36px)}
+.gs-main{flex:1;width:100%;max-width:var(--page-width);min-height:55vh;margin:0 auto;padding:24px clamp(14px,3vw,36px) 44px}
+.btn-primary{border-color:var(--primary);border-radius:var(--radius);background:var(--primary);font-weight:600}
+.btn-primary:hover{border-color:var(--primary-hover);background:var(--primary-hover)}
+
+/* PAGE STRUCTURE */
+.gs-page{position:relative;display:flex;flex-direction:column;min-height:100vh}
+.gs-page.is-pulling{will-change:transform}
+.gs-page.is-settling{transition:transform .48s cubic-bezier(.34,1.35,.64,1)}
+
+/* PULL TO REFRESH */
+.ptr{position:absolute;left:0;right:0;bottom:100%;z-index:1100;display:flex;height:150px;align-items:flex-end;justify-content:center;overflow:visible;pointer-events:none;visibility:hidden}
+.gs-page.is-pulling .ptr,.gs-page.is-settling .ptr,.gs-page.is-refreshing .ptr{visibility:visible}
+.ptr-arm{width:76px;position:relative;transform-origin:50% 0;transform:translateY(calc(var(--p,0) * 30px));filter:drop-shadow(0 8px 8px rgba(120,60,70,.16))}
+.ptr-arm svg{display:block;width:100%;height:auto}
+.gs-page.is-refreshing .ptr-arm{animation:pawTap .65s ease-in-out infinite}
+@keyframes pawTap{0%,100%{transform:translateY(25px) rotate(-3deg)}50%{transform:translateY(12px) rotate(3deg)}}
+.ptr-label{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);color:var(--muted);font-size:11px;font-weight:600;white-space:nowrap}
+
+/* HEADER */
+.gs-header{position:sticky;top:0;z-index:1000;padding-top:env(safe-area-inset-top,0px);background:#fff;border-bottom:1px solid var(--border);transition:box-shadow .2s ease}
+.gs-header.scrolled{box-shadow:0 3px 15px rgba(20,36,59,.065)}
+.gs-top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:22px;min-height:82px;padding-top:10px;padding-bottom:10px}
+.gs-top-left{display:flex;align-items:center;width:100%;min-width:0}
+.gs-top-right{display:flex;align-items:center;justify-self:end;gap:7px;min-width:0}
+.gs-logo{display:flex;align-items:center;justify-content:center;flex:none}
+.gs-logo img{display:block;width:auto;height:49px;max-width:190px;object-fit:contain}
+
+/* SEARCH */
+.gs-search{position:relative;display:flex;align-items:center;gap:10px;width:100%;max-width:410px;height:46px;padding:0 5px 0 17px;border:1px solid var(--border-dark);border-radius:50px;background:#f7f8fa;transition:border-color .2s,background .2s,box-shadow .2s}
+.gs-search:hover{border-color:#bfc8d5}
+.gs-search:focus-within{border-color:var(--ink);background:#fff;box-shadow:0 0 0 3px rgba(20,36,59,.07)}
+.gs-search input{flex:1;min-width:0;height:40px;border:0;outline:0;background:transparent;color:var(--text);font-size:13px}
+.gs-search input::placeholder{color:#929baa}
+.gs-search input::-webkit-search-cancel-button{-webkit-appearance:none}
+.gs-search-kbd{display:grid;flex:none;place-items:center;width:23px;height:23px;border:1px solid var(--border);border-radius:5px;background:#fff;color:#929baa;font-size:11px}
+.gs-search:focus-within .gs-search-kbd{display:none}
+.gs-search-btn{display:grid;flex:none;place-items:center;width:36px;height:36px;border:0;border-radius:50%;background:var(--ink);color:#fff;font-size:14px;transition:background .2s}
+.gs-search-btn:hover{background:var(--primary)}
+.search-dropdown{display:none;position:absolute;top:calc(100% + 9px);left:0;z-index:1200;width:100%;min-width:270px;max-height:390px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--border);border-radius:var(--radius);background:#fff;box-shadow:var(--shadow-md)}
+.sd-pop{padding:14px 16px}
+.sd-pop p{margin:0 0 11px;color:var(--muted);font-size:11px;font-weight:700}
+.sd-chips{display:flex;flex-wrap:wrap;gap:7px}
+.sd-chips a{padding:6px 11px;border:1px solid var(--border);border-radius:50px;background:#fff;font-size:11px;font-weight:500}
+.sd-chips a:hover{border-color:var(--ink);background:var(--ink);color:#fff}
+
+/* DESKTOP NAVIGATION */
+.gs-links{display:none;align-items:center;gap:clamp(14px,1.8vw,25px);margin-right:10px}
+.gs-links a{padding:7px 0;border-bottom:2px solid transparent;color:var(--text);font-size:12px;font-weight:600;white-space:nowrap}
+.gs-links a:hover,.gs-links a.active{color:var(--primary)}
+.gs-links a.active{border-bottom-color:var(--primary)}
+.gs-icon-btn{position:relative;display:grid;flex:none;place-items:center;width:41px;height:41px;border:0;border-radius:50%;background:transparent;color:var(--ink);font-size:20px}
+.gs-icon-btn:hover{background:#f3f4f6;color:var(--primary)}
+.cart-count{position:absolute;top:0;right:0;display:flex;min-width:17px;height:17px;align-items:center;justify-content:center;padding:0 4px;border-radius:50px;background:var(--primary);color:#fff;font-size:9px;font-weight:700}
+
+/* ACCOUNT AVATARS AND DROPDOWNS */
+.nav-avatar-initials,.nav-avatar-initials-sm{display:flex;width:30px;height:30px;align-items:center;justify-content:center;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;font-weight:600;text-transform:uppercase}
+.nav-avatar-initials-sm{width:28px;height:28px;font-size:11px}
+.nav-avatar-img,.nav-avatar-img-sm{width:30px;height:30px;border-radius:50%;object-fit:cover}
+.nav-avatar-img-sm{width:28px;height:28px}
+.gs-dropdown-wrap{position:relative}
+.gs-dropdown{display:none;position:absolute;top:calc(100% + 9px);left:0;z-index:1200;min-width:225px;overflow:hidden;border:1px solid var(--border);border-radius:var(--radius);background:#fff;box-shadow:var(--shadow-md)}
+.gs-dropdown-right{right:0;left:auto}
+.gs-dropdown-wrap.open .gs-dropdown{display:block}
+.gs-dropdown-head{padding:13px 15px;border-bottom:1px solid var(--border);background:#f7f8fa;line-height:1.4}
+.gs-dropdown-head small{display:block;color:var(--muted);font-size:10px}
+.gs-dropdown-head strong{font-size:13px}
+.gs-dropdown-item{display:flex;align-items:center;gap:10px;padding:12px 15px;border-bottom:1px solid #f1f2f4;color:var(--text)!important;font-size:12px;font-weight:500}
+.gs-dropdown-item:last-child{border:0}
+.gs-dropdown-item i{width:17px;color:var(--muted)}
+.gs-dropdown-item:hover{background:#f6f7f9}
+.gs-dropdown-item.admin i{color:#b8860b}
+.gs-drop-badge{display:inline-flex;min-width:18px;height:18px;align-items:center;justify-content:center;margin-left:auto;padding:0 5px;border-radius:30px;background:var(--primary);color:#fff;font-size:9px;font-weight:700}
+
+/* CATEGORY BAR */
+.gs-cats{border-top:1px solid var(--border)}
+.gs-cats-inner{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:18px;min-height:64px}
+.gs-cats-list{grid-column:2;display:flex;align-items:center;gap:clamp(14px,2vw,28px);overflow-x:auto;scrollbar-width:none}
+.gs-cats-list::-webkit-scrollbar{display:none}
+.gs-cat{position:relative;display:flex;flex:none;align-items:center;gap:9px;padding:9px 0;color:var(--text);font-size:12px;font-weight:600;white-space:nowrap}
+.gs-cat-photo{display:block;flex:none;width:37px;height:37px;border-radius:50%;background:#f1f2f4;object-fit:cover;box-shadow:0 0 0 2px #fff,0 0 0 3px var(--border);transition:box-shadow .2s,transform .2s}
+.gs-cat::after{position:absolute;right:0;bottom:-1px;left:0;height:2px;background:var(--primary);content:"";transform:scaleX(0);transition:transform .2s}
+.gs-cat:hover,.gs-cat.active{color:var(--primary)}
+.gs-cat:hover .gs-cat-photo,.gs-cat.active .gs-cat-photo{box-shadow:0 0 0 2px #fff,0 0 0 3px var(--primary)}
+.gs-cat:hover::after,.gs-cat.active::after{transform:scaleX(1)}
+.gs-cat.sale{color:var(--primary)}
+.gs-cats-meta{grid-column:3;display:flex;align-items:center;justify-self:end;gap:7px;color:var(--muted);font-size:11px;white-space:nowrap}
+
+/* MOBILE HEADER */
+.gs-mobile-search-row{display:none;padding:0 14px 12px}
+.gs-mobile-call{display:none;width:41px;height:41px;align-items:center;justify-content:center;border-radius:50%;color:var(--ink);font-size:19px}
+.gs-bottom-nav{display:none}
+
+/* MOBILE SHEETS */
+.gs-sheet-overlay{position:fixed;inset:0;z-index:2400;background:rgba(14,26,44,.48);opacity:0;visibility:hidden;transition:opacity .22s,visibility .22s}
+.gs-sheet-overlay.open{opacity:1;visibility:visible}
+.gs-sheet{position:fixed;right:0;bottom:0;left:0;z-index:2500;max-height:85dvh;overflow-y:auto;padding:12px 18px calc(22px + var(--safe-bottom));border-radius:17px 17px 0 0;background:#fff;transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);overscroll-behavior:contain}
+.gs-sheet.open{transform:translateY(0)}
+.gs-sheet-grip{width:37px;height:4px;margin:0 auto 16px;border-radius:10px;background:#d6dbe2}
+.gs-sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:17px}
+.gs-sheet-head h3{margin:0;font-size:16px;font-weight:700}
+.gs-sheet-close{display:grid;width:33px;height:33px;place-items:center;border:0;border-radius:50%;background:#f1f3f6;color:var(--text);font-size:21px}
+.gs-sheet-cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 10px}
+.gs-sheet-cat{display:flex;flex-direction:column;align-items:center;gap:9px;color:var(--text);font-size:11px;font-weight:600;text-align:center}
+.gs-sheet-cat img{display:block;width:68px;height:68px;border-radius:50%;background:#f1f2f4;object-fit:cover;box-shadow:0 0 0 2px #fff,0 0 0 3px var(--border)}
+.gs-sheet-cat.sale{color:var(--primary)}
+.gs-sheet-cat.sale img{box-shadow:0 0 0 2px #fff,0 0 0 3px var(--primary)}
+.gs-sheet-cta{display:flex;align-items:center;justify-content:center;width:100%;margin-top:20px;padding:14px;border-radius:var(--radius);background:var(--ink);color:#fff!important;font-size:12px;font-weight:700}
+.gs-sheet-user{display:flex;align-items:center;gap:12px;margin-bottom:8px;padding:13px;border:1px solid var(--border);border-radius:var(--radius)}
+.gs-sheet-user .av{display:grid;flex:none;width:43px;height:43px;overflow:hidden;place-items:center;border-radius:50%;background:var(--ink);color:#fff;font-size:15px;font-weight:600}
+.gs-sheet-user .av img{width:100%;height:100%;object-fit:cover}
+.gs-sheet-user small{display:block;color:var(--muted);font-size:10px}
+.gs-sheet-user strong{font-size:13px}
+.gs-sheet-link{display:flex;align-items:center;gap:14px;padding:14px 4px;border-bottom:1px solid var(--border);color:var(--text)!important;font-size:13px;font-weight:500}
+.gs-sheet-link i{width:22px;color:var(--muted);font-size:18px;text-align:center}
+.gs-sheet-link.admin i{color:#b8860b}
+.gs-sheet-link.danger,.gs-sheet-link.danger i{color:var(--primary)!important}
+.gs-sheet-link .gs-drop-badge{margin-left:auto}
+
+/* CART DRAWER */
+.cart-sidebar{position:fixed;top:0;right:0;z-index:2000;display:flex;width:min(410px,94vw);height:100dvh;flex-direction:column;background:#fff;box-shadow:-8px 0 30px rgba(14,26,44,.13);transform:translateX(105%);visibility:hidden;transition:transform .28s ease,visibility .28s}
+.cart-sidebar.active{transform:translateX(0);visibility:visible}
+.cart-overlay{position:fixed;inset:0;z-index:1999;background:rgba(14,26,44,.48);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.cart-overlay.active{opacity:1;visibility:visible}
+.cart-header{display:flex;align-items:center;justify-content:space-between;padding:19px 20px;border-bottom:1px solid var(--border)}
+.cart-header h3{margin:0;font-size:16px;font-weight:700}
+.cart-header small{color:var(--muted);font-size:11px}
+.close-cart{border:0;background:transparent;color:var(--ink);font-size:27px}
+.cart-items-container{flex:1;overflow-y:auto;overscroll-behavior:contain}
+.cart-item-row{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--border)}
+.cart-item-row img{flex:none;width:62px;height:62px;border:1px solid var(--border);border-radius:7px;background:#fff;object-fit:contain}
+.cart-item-row .item-info{flex:1;min-width:0}
+.cart-item-row .item-info b{display:block;overflow:hidden;color:var(--text);font-size:12px;text-overflow:ellipsis;white-space:nowrap}
+.cart-item-row .item-info small{color:var(--muted);font-size:10px}
+.cart-item-subtotal{color:var(--ink);font-size:12px;font-weight:700;white-space:nowrap}
+.qty-controls{display:flex;align-items:center;gap:8px;margin-top:6px}
+.qty-btn{display:grid;width:25px;height:25px;place-items:center;border:1px solid var(--border);border-radius:5px;background:#fff;color:var(--ink)}
+.qty-btn:hover{border-color:var(--ink)}
+.qty-num{min-width:18px;font-size:12px;font-weight:600;text-align:center}
+.remove-btn{border:0;background:transparent;color:#9ba2ad;font-size:13px}
+.remove-btn:hover{color:var(--primary)}
+.cart-empty{display:flex;min-height:240px;flex-direction:column;align-items:center;justify-content:center;padding:30px 20px;color:#8993a2;text-align:center}
+.cart-empty i{margin-bottom:12px;font-size:36px}
+.cart-footer-panel{flex:none;padding:17px 20px calc(17px + var(--safe-bottom));border-top:1px solid var(--border)}
+.cart-footer-panel .total-row{display:flex;justify-content:space-between;margin-bottom:14px;font-size:14px;font-weight:700}
+.cart-footer-panel .total-row span:last-child{color:var(--primary)}
+.checkout-btn{display:block;width:100%;padding:14px;border-radius:var(--radius);background:var(--primary);color:#fff!important;font-size:13px;font-weight:700;text-align:center}
+.checkout-btn:hover{background:var(--primary-hover)}
+
+/* SHARED PRODUCT COMPONENTS */
+.section-heading h2,h2{font-weight:700}
+.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:17px}
+.product-card,.product{position:relative;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--border);border-radius:var(--radius);background:#fff;transition:border-color .2s,box-shadow .2s}
+.product-card:hover,.product:hover{border-color:#cbd3df;box-shadow:var(--shadow-md)}
+.img-container{display:flex;width:100%;height:190px;align-items:center;justify-content:center;overflow:hidden;padding:15px;background:#fff}
+.img-container img{display:block;max-width:100%;max-height:100%;object-fit:contain;transition:transform .25s ease}
+.product-card:hover .img-container img{transform:scale(1.035)}
+.product-info{padding:12px 13px 5px}
+.product-info h3{display:-webkit-box;min-height:36px;overflow:hidden;font:500 12px/1.5 var(--font);letter-spacing:0;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.price-now{color:var(--ink);font-size:16px;font-weight:800}
+.discount-tag{border-radius:4px;background:var(--primary);color:#fff;font-weight:700}
+.product-actions{display:flex;gap:7px;margin-top:auto;padding:9px 12px 13px}
+.btn-view,.btn-add{display:flex;flex:1;align-items:center;justify-content:center;gap:5px;padding:10px 6px;border-radius:6px;font-size:11px;font-weight:700;text-align:center}
+.btn-view{border:1px solid var(--border);background:#fff;color:var(--ink)}
+.btn-view:hover{border-color:var(--ink);background:var(--ink);color:#fff}
+.btn-add{border:1px solid var(--primary);background:var(--primary);color:#fff}
+.btn-add:hover{border-color:var(--primary-hover);background:var(--primary-hover);color:#fff}
+.btn-add.added{border-color:var(--success)!important;background:var(--success)!important}
+.banner-wrapper{overflow:hidden;border-radius:var(--radius-lg)}
+.banner-arrow{background:rgba(14,26,44,.78)}
+.banner-arrow:hover{background:var(--primary)}
+.service{border:1px solid var(--border);border-radius:var(--radius);background:#fff}
+.service i{color:var(--blue)}
+.category-grid a{border:1px solid var(--border);border-radius:7px;background:#fff;color:var(--ink);font-weight:600}
+.category-grid a:hover{border-color:var(--ink);background:var(--ink);color:#fff}
+
+/* TOASTS */
+#toast-container{position:fixed;top:100px;right:18px;z-index:9000;display:flex;width:min(340px,calc(100vw - 36px));flex-direction:column;gap:8px}
+.gs-toast{display:flex;align-items:center;gap:10px;padding:13px 15px;border-radius:var(--radius);color:#fff;box-shadow:var(--shadow-md);font-size:12px;font-weight:600;cursor:pointer;animation:toastIn .2s ease;transition:opacity .25s}
+.gs-toast.toast-success{background:#16794a}
+.gs-toast.toast-error{background:#bd2530}
+.gs-toast.toast-info{background:var(--ink)}
+.gs-toast.toast-warning{background:#9b6815}
+.gs-toast .toast-close{margin-left:auto;font-size:17px}
+@keyframes toastIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+/* AUTH LOADER */
+#auth-loader{position:fixed;inset:0;z-index:9999;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,.97);text-align:center}
+#auth-loader h3{font-size:19px}
+#auth-loader p{color:var(--muted);font-size:13px}
+.cart-flipper{margin-bottom:18px;color:var(--primary);font-size:42px;animation:flipCart .8s linear infinite}
+@keyframes flipCart{to{transform:rotateY(360deg)}}
+
+/* COOKIES */
+.cookie-card{position:fixed;bottom:18px;left:18px;z-index:9998;width:min(380px,calc(100vw - 36px));padding:17px;border-radius:var(--radius);background:var(--navy-deep);color:#fff;box-shadow:var(--shadow-md);transition:transform .3s}
+.cookie-card.hidden{transform:translateY(200%)}
+.cookie-content{display:flex;align-items:center;gap:12px}
+.cookie-icon i{color:#ff7078;font-size:24px}
+.cookie-text h4{margin:0;color:#fff;font-size:12px;font-weight:700}
+.cookie-text p{margin:4px 0 0;color:#cfd6e3;font-size:11px}
+.cookie-actions{display:flex;gap:8px;margin-top:13px}
+.btn-accept,.cookie-btn-dismiss{flex:1;padding:10px 12px;border-radius:6px;font-size:11px;font-weight:700}
+.btn-accept{border:1px solid var(--primary);background:var(--primary);color:#fff}
+.btn-accept:hover{background:var(--primary-hover)}
+.cookie-btn-dismiss{border:1px solid rgba(255,255,255,.2);background:transparent;color:#d7deeb}
+
+/* PWA */
+#pwa-install-btn{display:none;align-items:center;gap:7px;margin-top:12px;padding:9px 14px;border:1px solid var(--border);border-radius:6px;background:#fff;color:var(--ink);font-size:11px;font-weight:700}
+#pwa-install-btn:hover{border-color:var(--ink);background:var(--ink);color:#fff}
+#pwa-popup{display:none;position:fixed;bottom:22px;left:50%;z-index:9997;width:min(380px,calc(100vw - 30px));padding:20px;border:1px solid var(--border);border-radius:var(--radius);background:#fff;box-shadow:var(--shadow-md);opacity:0;transform:translate(-50%,15px);transition:opacity .25s,transform .25s}
+#pwa-popup.show{display:block;opacity:1;transform:translate(-50%,0)}
+.pwa-popup-close{position:absolute;top:10px;right:13px;border:0;background:transparent;color:#7b8492;font-size:22px}
+.pwa-popup-header{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.pwa-popup-icon{display:grid;width:44px;height:44px;place-items:center;border-radius:8px;background:var(--ink);color:#fff}
+.pwa-popup-title{color:var(--ink);font-size:14px;font-weight:700}
+.pwa-popup-title small{display:block;margin-top:2px;color:var(--muted);font-size:10px;font-weight:400}
+.pwa-popup-body{margin:0 0 14px;color:var(--muted);font-size:11px}
+.pwa-popup-actions{display:flex;gap:8px}
+.pwa-btn-install,.pwa-btn-dismiss{padding:10px 13px;border-radius:6px;font-size:11px;font-weight:700}
+.pwa-btn-install{flex:1;border:1px solid var(--ink);background:var(--ink);color:#fff}
+.pwa-btn-dismiss{border:1px solid var(--border);background:#fff;color:var(--muted)}
+
+/* FOOTER */
+.gs-footer{margin-top:35px;border-top:1px solid var(--border);background:#fff}
+.footer-container{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.15fr;gap:clamp(25px,4vw,58px);padding-top:43px;padding-bottom:35px}
+.footer-column h3{margin:0 0 16px;color:var(--ink);font-size:13px;font-weight:800}
+.footer-column p{margin:0 0 12px;color:var(--muted);font-size:12px;line-height:1.8}
+.footer-column a{display:block;width:fit-content;margin-bottom:11px;color:var(--muted);font-size:12px}
+.footer-column a:hover{color:var(--primary)}
+.footer-column a i{width:18px;margin-right:5px}
+.footer-logo{display:block;width:auto;max-width:165px;max-height:50px;margin-bottom:15px;object-fit:contain}
+.footer-socials{display:flex;gap:9px;margin-top:15px}
+.footer-column .footer-socials a{display:grid;width:35px;height:35px;place-items:center;margin:0;border:1px solid var(--border);border-radius:50%;color:var(--ink);font-size:14px}
+.footer-column .footer-socials a:hover{border-color:var(--primary);background:var(--primary);color:#fff}
+.footer-column .footer-socials a i{width:auto;margin:0}
+.footer-bottom{background:var(--navy-deep);color:#aab4c5;font-size:11px}
+.footer-bottom-inner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;padding-top:16px;padding-bottom:16px}
+.footer-bottom p{margin:0}
+.footer-bottom strong{color:#fff;font-weight:700}
+.footer-bottom a{color:#aab4c5}
+.footer-bottom a:hover{color:#fff}
+
+/* RESPONSIVE BREAKPOINTS */
+@media(min-width:1200px){.gs-links{display:flex}}
+@media(max-width:1100px){
+    .gs-cats-meta{display:none}
+    .gs-cats-inner{grid-template-columns:1fr}
+    .gs-cats-list{grid-column:1;justify-content:flex-start}
+}
+@media(max-width:900px){
+    .footer-container{grid-template-columns:1fr 1fr}
+    .footer-column:first-child{grid-column:1/-1}
+    .gs-main{padding-top:20px}
+}
+@media(max-width:767.98px){
+    html{scroll-padding-top:120px}
+    body{padding-bottom:calc(var(--bottom-nav-h) + var(--safe-bottom))}
+    .gs-cats,.gs-desktop-search,.gs-desktop-account{display:none!important}
+    .gs-top{grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;min-height:59px;padding-top:7px;padding-bottom:7px}
+    .gs-logo img{height:39px;max-width:145px}
+    .gs-mobile-call{display:flex}
+    .gs-top-right{justify-content:flex-end}
+    .gs-mobile-search-row{display:block}
+    .gs-mobile-search-row .gs-search{max-width:none;height:44px}
+    .gs-mobile-search-row .gs-search input{font-size:13px}
+    .gs-main{padding:15px 12px 28px}
+    .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .img-container{height:160px;padding:10px}
+    .product-info{padding:10px 9px 4px}
+    .product-info h3{font-size:11px}
+    .price-now{font-size:14px}
+    .product-actions{gap:5px;padding:8px 8px 10px}
+    .btn-view,.btn-add{padding:9px 4px;font-size:10px}
+    .gs-bottom-nav{position:fixed;right:0;bottom:0;left:0;z-index:1500;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:calc(var(--bottom-nav-h) + var(--safe-bottom));padding:0 4px var(--safe-bottom);border-top:1px solid var(--border);background:#fff}
+    .gs-bn-item{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;border:0;background:transparent;color:#7a8493;font-size:10px;font-weight:500;-webkit-tap-highlight-color:transparent}
+    .gs-bn-item i{font-size:21px;line-height:1}
+    .gs-bn-item.active{color:var(--primary);font-weight:700}
+    .gs-bn-item.active::before{position:absolute;top:-1px;right:28%;left:28%;height:2px;background:var(--primary);content:""}
+    .gs-bn-dot{position:absolute;top:8px;left:calc(50% + 7px);width:8px;height:8px;border:2px solid #fff;border-radius:50%;background:var(--primary)}
+    .cookie-card{bottom:calc(var(--bottom-nav-h) + var(--safe-bottom) + 12px);left:12px;width:calc(100vw - 24px)}
+    #pwa-popup{bottom:calc(var(--bottom-nav-h) + var(--safe-bottom) + 12px)}
+    #toast-container{top:75px;right:10px}
+    .footer-bottom-inner{flex-direction:column;text-align:center}
+}
+@media(max-width:480px){
+    .footer-container{grid-template-columns:1fr 1fr;gap:25px 18px}
+    .footer-column:first-child{grid-column:1/-1}
+    .footer-column h3{font-size:12px}
+    .footer-column a,.footer-column p{font-size:11px}
+    .img-container{height:145px}
+}
+@media(max-width:360px){
+    .gs-logo img{max-width:125px}
+    .product-grid{gap:8px}
+    .img-container{height:130px}
+    .gs-sheet-cat img{width:61px;height:61px}
+}
+@media(min-width:768px){
+    .gs-mobile-call,.gs-mobile-search-row,.gs-bottom-nav,.gs-sheet,.gs-sheet-overlay{display:none!important}
+}
+@media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+
+{% block extra_head %}{% endblock %}
 </head>
 
 <body>
@@ -2019,7 +403,6 @@ document.addEventListener('DOMContentLoaded',function(){
         {text:"{{ msg|escapejs }}",type:"{{ msg.tags|escapejs }}"},
         {% endfor %}
     ];
-
     messages.forEach(function(message){
         if(message.text && typeof showToast === 'function'){
             showToast(message.text,message.type || 'info');
@@ -2065,146 +448,66 @@ document.addEventListener('DOMContentLoaded',function(){
         <nav class="gs-wrap gs-top" aria-label="Main navigation">
 
             <div class="gs-top-left">
-
-                <form action="{% url 'search' %}"
-                      method="GET"
-                      class="gs-search gs-desktop-search"
-                      role="search">
-
-                    <input type="search"
-                           name="q"
-                           id="searchInput"
-                           placeholder="Search phones, laptops, audio and more"
-                           autocomplete="off"
-                           aria-label="Search products">
-
+                <form action="{% url 'search' %}" method="GET" class="gs-search gs-desktop-search" role="search">
+                    <input type="search" name="q" id="searchInput" placeholder="Search phones, laptops, audio and more" autocomplete="off" aria-label="Search products">
                     <span class="gs-search-kbd" aria-hidden="true">/</span>
-
-                    <button type="submit" class="gs-search-btn" aria-label="Search">
-                        <i class="bi bi-search"></i>
-                    </button>
-
+                    <button type="submit" class="gs-search-btn" aria-label="Search"><i class="bi bi-search"></i></button>
                     <div id="search-results" class="search-dropdown"></div>
                 </form>
 
-                <a href="tel:0114542427"
-                   class="gs-mobile-call"
-                   aria-label="Call Gadget Soko on 0114542427">
-
+                <a href="tel:0114542427" class="gs-mobile-call" aria-label="Call Gadget Soko on 0114542427">
                     <i class="bi bi-telephone"></i>
                 </a>
             </div>
 
-            <a class="gs-logo"
-               href="{% url 'index' %}"
-               aria-label="Gadget Soko home">
-
-                <img src="{% static 'images/FF.png' %}"
-                     alt="Gadget Soko Kenya"
-                     width="190"
-                     height="49"
-                     loading="eager"
-                     fetchpriority="high"
-                     decoding="async">
+            <a class="gs-logo" href="{% url 'index' %}" aria-label="Gadget Soko home">
+                <img src="{% static 'images/FF.png' %}" alt="Gadget Soko Kenya" width="190" height="49" loading="eager" fetchpriority="high" decoding="async">
             </a>
 
             <div class="gs-top-right">
 
                 <div class="gs-links">
-
-                    <a href="{% url 'index' %}"
-                       class="{% if request.resolver_match.url_name == 'index' %}active{% endif %}">
-                        Home
-                    </a>
-
-                    <a href="{% url 'products' %}"
-                       class="{% if request.resolver_match.url_name == 'products' %}active{% endif %}">
-                        Shop
-                    </a>
-
-                    <a href="{% url 'blog_list' %}"
-                       class="{% if request.resolver_match.url_name == 'blog_list' or request.resolver_match.url_name == 'blog_detail' %}active{% endif %}">
-                        Journal
-                    </a>
-
-                    <a href="{% url 'about' %}"
-                       class="{% if request.resolver_match.url_name == 'about' %}active{% endif %}">
-                        About
-                    </a>
-
+                    <a href="{% url 'index' %}" class="{% if request.resolver_match.url_name == 'index' %}active{% endif %}">Home</a>
+                    <a href="{% url 'products' %}" class="{% if request.resolver_match.url_name == 'products' %}active{% endif %}">Shop</a>
+                    <a href="{% url 'blog_list' %}" class="{% if request.resolver_match.url_name == 'blog_list' or request.resolver_match.url_name == 'blog_detail' %}active{% endif %}">Journal</a>
+                    <a href="{% url 'about' %}" class="{% if request.resolver_match.url_name == 'about' %}active{% endif %}">About</a>
                 </div>
 
                 {% if request.user.is_authenticated %}
-
                     <div class="gs-dropdown-wrap gs-desktop-account">
-
-                        <button class="gs-icon-btn gs-dropdown-trigger"
-                                type="button"
-                                aria-label="Account menu"
-                                aria-expanded="false">
-
-                            <span class="nav-avatar-initials">
-                                {{ request.user.username|default:"U"|slice:":1"|upper }}
-                            </span>
+                        <button class="gs-icon-btn gs-dropdown-trigger" type="button" aria-label="Account menu" aria-expanded="false">
+                            <span class="nav-avatar-initials">{{ request.user.username|default:"U"|slice:":1"|upper }}</span>
                         </button>
 
                         <div class="gs-dropdown gs-dropdown-right">
-
                             <div class="gs-dropdown-head">
                                 <small>Signed in as</small>
                                 <strong>{{ request.user.username }}</strong>
                             </div>
 
-                            <a href="{% url 'edit_profile' %}" class="gs-dropdown-item">
-                                <i class="bi bi-person"></i>
-                                My Profile
-                            </a>
+                            <a href="{% url 'edit_profile' %}" class="gs-dropdown-item"><i class="bi bi-person"></i> My Profile</a>
 
                             <a href="{% url 'my_orders' %}" class="gs-dropdown-item">
-                                <i class="bi bi-list-ul"></i>
-                                My Orders
-
-                                {% if active_order_count %}
-                                    <span class="gs-drop-badge">{{ active_order_count }}</span>
-                                {% endif %}
+                                <i class="bi bi-list-ul"></i> My Orders
+                                {% if active_order_count %}<span class="gs-drop-badge">{{ active_order_count }}</span>{% endif %}
                             </a>
 
-                            <a href="{% url 'check' %}" class="gs-dropdown-item">
-                                <i class="bi bi-credit-card"></i>
-                                Checkout
-                            </a>
+                            <a href="{% url 'check' %}" class="gs-dropdown-item"><i class="bi bi-credit-card"></i> Checkout</a>
 
                             {% if request.user.is_staff %}
-                                <a href="{% url 'dashboard' %}" class="gs-dropdown-item admin">
-                                    <i class="bi bi-shield-lock"></i>
-                                    Admin Dashboard
-                                </a>
+                                <a href="{% url 'dashboard' %}" class="gs-dropdown-item admin"><i class="bi bi-shield-lock"></i> Admin Dashboard</a>
                             {% endif %}
 
-                            <a href="{% url 'logout' %}" class="gs-dropdown-item">
-                                <i class="bi bi-box-arrow-right"></i>
-                                Logout
-                            </a>
-
+                            <a href="{% url 'logout' %}" class="gs-dropdown-item"><i class="bi bi-box-arrow-right"></i> Logout</a>
                         </div>
                     </div>
-
                 {% else %}
-
-                    <a href="{% url 'userlog' %}"
-                       class="gs-icon-btn gs-desktop-account"
-                       aria-label="Login or register">
-
+                    <a href="{% url 'userlog' %}" class="gs-icon-btn gs-desktop-account" aria-label="Login or register">
                         <i class="bi bi-person"></i>
                     </a>
-
                 {% endif %}
 
-                <button class="gs-icon-btn"
-                        type="button"
-                        onclick="toggleCart()"
-                        aria-label="Open shopping cart">
-
+                <button class="gs-icon-btn" type="button" onclick="toggleCart()" aria-label="Open shopping cart">
                     <i class="bi bi-bag"></i>
                     <span id="cart-badge" class="cart-count">{{ cart_count|default:0 }}</span>
                 </button>
@@ -2214,119 +517,67 @@ document.addEventListener('DOMContentLoaded',function(){
 
         <!-- MOBILE SEARCH -->
         <div class="gs-mobile-search-row">
-
-            <form action="{% url 'search' %}"
-                  method="GET"
-                  class="gs-search"
-                  role="search">
-
-                <input type="search"
-                       name="q"
-                       id="searchInputM"
-                       placeholder="Search phones, laptops and more"
-                       autocomplete="off"
-                       aria-label="Search products">
-
-                <button type="submit" class="gs-search-btn" aria-label="Search">
-                    <i class="bi bi-search"></i>
-                </button>
-
+            <form action="{% url 'search' %}" method="GET" class="gs-search" role="search">
+                <input type="search" name="q" id="searchInputM" placeholder="Search phones, laptops and more" autocomplete="off" aria-label="Search products">
+                <button type="submit" class="gs-search-btn" aria-label="Search"><i class="bi bi-search"></i></button>
                 <div id="search-results-m" class="search-dropdown"></div>
             </form>
-
         </div>
 
         <!-- CATEGORY BAR -->
         {% block category_bar %}
         <div class="gs-cats">
-
             <div class="gs-wrap gs-cats-inner">
 
                 <div class="gs-cats-list" aria-label="Shop by category">
 
-                    <a class="gs-cat {% if request.resolver_match.url_name == 'products' %}active{% endif %}"
-                       href="{% url 'products' %}">
-
-                        <img class="gs-cat-photo"
-                             src="https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=100&h=100&q=65"
-                             width="37"
-                             height="37"
-                             alt=""
-                             loading="lazy"
-                             decoding="async">
-
+                    <a class="gs-cat {% if request.resolver_match.url_name == 'products' %}active{% endif %}" href="{% url 'products' %}">
+                        <img class="gs-cat-photo" src="https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=100&h=100&q=65" width="37" height="37" alt="" loading="lazy" decoding="async">
                         <span>All Gadgets</span>
                     </a>
 
                     <a class="gs-cat" href="{% url 'search' %}?q=phones">
-                        <img class="gs-cat-photo"
-                             src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=100&h=100&q=65"
-                             width="37" height="37" alt=""
-                             loading="lazy" decoding="async">
+                        <img class="gs-cat-photo" src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=100&h=100&q=65" width="37" height="37" alt="" loading="lazy" decoding="async">
                         <span>Phones</span>
                     </a>
 
                     <a class="gs-cat" href="{% url 'search' %}?q=laptops">
-                        <img class="gs-cat-photo"
-                             src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=100&h=100&q=65"
-                             width="37" height="37" alt=""
-                             loading="lazy" decoding="async">
+                        <img class="gs-cat-photo" src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=100&h=100&q=65" width="37" height="37" alt="" loading="lazy" decoding="async">
                         <span>Laptops</span>
                     </a>
 
                     <a class="gs-cat" href="{% url 'search' %}?q=audio">
-                        <img class="gs-cat-photo"
-                             src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=100&h=100&q=65"
-                             width="37" height="37" alt=""
-                             loading="lazy" decoding="async">
+                        <img class="gs-cat-photo" src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=100&h=100&q=65" width="37" height="37" alt="" loading="lazy" decoding="async">
                         <span>Audio</span>
                     </a>
 
                     <a class="gs-cat" href="{% url 'search' %}?q=gaming">
-                        <img class="gs-cat-photo"
-                             src="https://images.unsplash.com/photo-1593305841991-05c297ba4575?auto=format&fit=crop&w=100&h=100&q=65"
-                             width="37" height="37" alt=""
-                             loading="lazy" decoding="async">
+                        <img class="gs-cat-photo" src="https://images.unsplash.com/photo-1593305841991-05c297ba4575?auto=format&fit=crop&w=100&h=100&q=65" width="37" height="37" alt="" loading="lazy" decoding="async">
                         <span>Gaming</span>
                     </a>
 
                     <a class="gs-cat" href="{% url 'search' %}?q=smartwatch">
-                        <img class="gs-cat-photo"
-                             src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=100&h=100&q=65"
-                             width="37" height="37" alt=""
-                             loading="lazy" decoding="async">
+                        <img class="gs-cat-photo" src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=100&h=100&q=65" width="37" height="37" alt="" loading="lazy" decoding="async">
                         <span>Wearables</span>
                     </a>
 
                     <a class="gs-cat" href="{% url 'search' %}?q=accessories">
-                        <img class="gs-cat-photo"
-                             src="https://images.unsplash.com/photo-1583394838336-acd977736f90?auto=format&fit=crop&w=100&h=100&q=65"
-                             width="37" height="37" alt=""
-                             loading="lazy" decoding="async">
+                        <img class="gs-cat-photo" src="https://images.unsplash.com/photo-1583394838336-acd977736f90?auto=format&fit=crop&w=100&h=100&q=65" width="37" height="37" alt="" loading="lazy" decoding="async">
                         <span>Accessories</span>
                     </a>
 
                     <a class="gs-cat" href="{% url 'search' %}?q=home+appliances">
-                        <img class="gs-cat-photo"
-                             src="https://images.unsplash.com/photo-1558008258-3256797b43f3?auto=format&fit=crop&w=100&h=100&q=65"
-                             width="37" height="37" alt=""
-                             loading="lazy" decoding="async">
+                        <img class="gs-cat-photo" src="https://images.unsplash.com/photo-1558008258-3256797b43f3?auto=format&fit=crop&w=100&h=100&q=65" width="37" height="37" alt="" loading="lazy" decoding="async">
                         <span>Smart Home</span>
                     </a>
 
                     <a class="gs-cat" href="{% url 'search' %}?q=cameras">
-                        <img class="gs-cat-photo"
-                             src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=100&h=100&q=65"
-                             width="37" height="37" alt=""
-                             loading="lazy" decoding="async">
+                        <img class="gs-cat-photo" src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=100&h=100&q=65" width="37" height="37" alt="" loading="lazy" decoding="async">
                         <span>Cameras</span>
                     </a>
 
                     <a class="gs-cat sale" href="{% url 'index' %}#quick-sales">
-                        <img class="gs-cat-photo"
-                             src="https://images.unsplash.com/photo-1607082349566-187342175e2f?auto=format&fit=crop&w=100&h=100&q=65"
-                             width="37" height="37" alt=""
-                             loading="lazy" decoding="async">
+                        <img class="gs-cat-photo" src="https://images.unsplash.com/photo-1607082349566-187342175e2f?auto=format&fit=crop&w=100&h=100&q=65" width="37" height="37" alt="" loading="lazy" decoding="async">
                         <span>Sale</span>
                     </a>
 
@@ -2343,6 +594,9 @@ document.addEventListener('DOMContentLoaded',function(){
 
     </header>
 
+    <!-- PROMOTIONS SHOWCASE (override with an empty block on pages that should hide it) -->
+    {% block promo_showcase %}{% include "partials/promo_showcase.html" %}{% endblock %}
+
     <!-- MAIN CONTENT -->
     <main class="gs-main">
         {% block content %}{% endblock %}
@@ -2354,19 +608,9 @@ document.addEventListener('DOMContentLoaded',function(){
         <div class="gs-wrap footer-container">
 
             <div class="footer-column">
+                <img class="footer-logo" src="{% static 'images/FF.png' %}" alt="Gadget Soko Kenya" width="165" height="50" loading="lazy" decoding="async">
 
-                <img class="footer-logo"
-                     src="{% static 'images/FF.png' %}"
-                     alt="Gadget Soko Kenya"
-                     width="165"
-                     height="50"
-                     loading="lazy"
-                     decoding="async">
-
-                <p>
-                    Technology, everyday essentials and smart accessories,
-                    selected for modern living.
-                </p>
+                <p>Technology, everyday essentials and smart accessories, selected for modern living.</p>
 
                 <p>
                     <strong style="color:var(--ink);">Laxmi Plaza, CBD</strong><br>
@@ -2375,109 +619,47 @@ document.addEventListener('DOMContentLoaded',function(){
                 </p>
 
                 <div class="footer-socials">
-
-                    <a href="https://www.facebook.com/share/18ZrBkP5AU/?mibextid=wwXIfr"
-                       aria-label="Facebook"
-                       target="_blank"
-                       rel="noopener noreferrer">
-                        <i class="fa-brands fa-facebook-f"></i>
-                    </a>
-
-                    <a href="https://www.instagram.com/gadjet_space?igsh=MWUxMTY4Mm1uMGg4dw%3D%3D&utm_source=qr"
-                       aria-label="Instagram"
-                       target="_blank"
-                       rel="noopener noreferrer">
-                        <i class="fa-brands fa-instagram"></i>
-                    </a>
-
-                    <a href="https://www.tiktok.com/@gadgetsoko254?lang=en"
-                       aria-label="TikTok"
-                       target="_blank"
-                       rel="noopener noreferrer">
-                        <i class="fa-brands fa-tiktok"></i>
-                    </a>
-
-                    <a href="https://wa.me/254759829235"
-                       aria-label="WhatsApp"
-                       target="_blank"
-                       rel="noopener noreferrer">
-                        <i class="fa-brands fa-whatsapp"></i>
-                    </a>
-
+                    <a href="https://www.facebook.com/share/18ZrBkP5AU/?mibextid=wwXIfr" aria-label="Facebook" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="https://www.instagram.com/gadjet_space?igsh=MWUxMTY4Mm1uMGg4dw%3D%3D&utm_source=qr" aria-label="Instagram" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="https://www.tiktok.com/@gadgetsoko254?lang=en" aria-label="TikTok" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-tiktok"></i></a>
+                    <a href="https://wa.me/254759829235" aria-label="WhatsApp" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp"></i></a>
                 </div>
 
-                <button id="pwa-install-btn"
-                        type="button"
-                        onclick="triggerPwaInstall()">
-                    <i class="bi bi-phone"></i>
-                    Install app
+                <button id="pwa-install-btn" type="button" onclick="triggerPwaInstall()">
+                    <i class="bi bi-phone"></i> Install app
                 </button>
-
             </div>
 
             <div class="footer-column">
-
                 <h3>Shop</h3>
-
                 <a href="{% url 'products' %}">All products</a>
                 <a href="{% url 'search' %}?q=phones">Phones</a>
                 <a href="{% url 'search' %}?q=laptops">Laptops</a>
                 <a href="{% url 'search' %}?q=audio">Audio</a>
                 <a href="{% url 'search' %}?q=gaming">Gaming</a>
-
             </div>
 
             <div class="footer-column">
-
                 <h3>Company</h3>
-
                 <a href="{% url 'about' %}">About Gadget Soko</a>
                 <a href="{% url 'blog_list' %}">News &amp; guides</a>
                 <a href="{% url 'index' %}#FAQ">Shipping &amp; FAQs</a>
                 <a href="{% url 'index' %}#contacts">Contact</a>
-
             </div>
 
             <div class="footer-column">
-
                 <h3>Contact</h3>
-
-                <a href="mailto:info@gadgetsoko.com?subject=Enquiry%20from%20Gadget%20Soko">
-                    <i class="bi bi-envelope"></i>
-                    info@gadgetsoko.com
-                </a>
-
-                <a href="tel:0114542427">
-                    <i class="bi bi-telephone"></i>
-                    0114542427
-                </a>
-
-                <a href="https://wa.me/254759829235?text=Hello%20Gadget%20Soko%2C%20I%27m%20interested%20in%20your%20products"
-                   target="_blank"
-                   rel="noopener noreferrer">
-                    <i class="bi bi-whatsapp"></i>
-                    WhatsApp us
-                </a>
-
+                <a href="mailto:info@gadgetsoko.com?subject=Enquiry%20from%20Gadget%20Soko"><i class="bi bi-envelope"></i> info@gadgetsoko.com</a>
+                <a href="tel:0114542427"><i class="bi bi-telephone"></i> 0114542427</a>
+                <a href="https://wa.me/254759829235?text=Hello%20Gadget%20Soko%2C%20I%27m%20interested%20in%20your%20products" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp"></i> WhatsApp us</a>
             </div>
 
         </div>
 
         <div class="footer-bottom">
-
             <div class="gs-wrap footer-bottom-inner">
-
-                <p>
-                    &copy; {% now "Y" %}
-                    <strong>Gadget Soko Kenya</strong>.
-                    All rights reserved.
-                </p>
-
-                <p>
-                    Developed by
-                    <strong>TingsTech Technologies</strong>
-                </p>
-
+                <p>&copy; {% now "Y" %} <strong>Gadget Soko Kenya</strong>. All rights reserved.</p>
+                <p>Developed by <strong>TingsTech Technologies</strong></p>
             </div>
         </div>
 
@@ -2486,155 +668,83 @@ document.addEventListener('DOMContentLoaded',function(){
 </div>
 
 <!-- CART OVERLAY -->
-<div class="cart-overlay"
-     id="cartOverlay"
-     onclick="toggleCart()">
-</div>
+<div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
 
 <!-- CART DRAWER -->
-<aside class="cart-sidebar"
-       id="cartSidebar"
-       aria-label="Shopping cart"
-       aria-modal="true"
-       role="dialog">
+<aside class="cart-sidebar" id="cartSidebar" aria-label="Shopping cart" aria-modal="true" role="dialog">
 
     <div class="cart-header">
-
         <div>
             <h3>Your Shopping Bag</h3>
             <small id="cartItemCount">0 items</small>
         </div>
-
-        <button class="close-cart"
-                type="button"
-                onclick="toggleCart()"
-                aria-label="Close cart">
-            &times;
-        </button>
-
+        <button class="close-cart" type="button" onclick="toggleCart()" aria-label="Close cart">&times;</button>
     </div>
 
     <div class="cart-items-container" id="cartSlides">
-
         <div class="cart-empty">
             <i class="bi bi-bag"></i>
             <p>Your bag is empty</p>
         </div>
-
     </div>
 
     <div class="cart-footer-panel">
-
         <div class="total-row">
             <span>Subtotal</span>
             <span id="sidebarTotal">KES 0</span>
         </div>
-
-        <a href="{% url 'check' %}" class="checkout-btn">
-            Continue to checkout
-        </a>
-
-        <p class="text-center mt-2 mb-0"
-           style="font-size:10px;color:#8d96a5;">
+        <a href="{% url 'check' %}" class="checkout-btn">Continue to checkout</a>
+        <p class="text-center mt-2 mb-0" style="font-size:10px;color:#8d96a5;">
             Delivery fees depend on product weight and destination.
         </p>
-
     </div>
 
 </aside>
 
 <!-- AUTH LOADER -->
 <div id="auth-loader">
-    <div class="cart-flipper">
-        <i class="bi bi-bag"></i>
-    </div>
-
+    <div class="cart-flipper"><i class="bi bi-bag"></i></div>
     <h3>One moment...</h3>
     <p>Please sign in to continue shopping.</p>
 </div>
 
 <!-- COOKIE NOTICE -->
 <div id="cookie-popup" class="cookie-card hidden">
-
     <div class="cookie-content">
-
-        <div class="cookie-icon">
-            <i class="fa-solid fa-cookie-bite"></i>
-        </div>
-
+        <div class="cookie-icon"><i class="fa-solid fa-cookie-bite"></i></div>
         <div class="cookie-text">
             <h4>Cookies</h4>
             <p>We use cookies to remember your shopping bag and improve your visit.</p>
         </div>
-
     </div>
-
     <div class="cookie-actions">
-
-        <button type="button"
-                onclick="acceptCookies()"
-                class="btn-accept">
-            Allow cookies
-        </button>
-
-        <button type="button"
-                onclick="closeCookiePopup()"
-                class="cookie-btn-dismiss">
-            Not now
-        </button>
-
+        <button type="button" onclick="acceptCookies()" class="btn-accept">Allow cookies</button>
+        <button type="button" onclick="closeCookiePopup()" class="cookie-btn-dismiss">Not now</button>
     </div>
-
 </div>
 
 <!-- PWA INSTALL PROMPT -->
 <div id="pwa-popup">
-
-    <button type="button"
-            class="pwa-popup-close"
-            onclick="dismissPwaPopup()"
-            aria-label="Close">
-        &times;
-    </button>
+    <button type="button" class="pwa-popup-close" onclick="dismissPwaPopup()" aria-label="Close">&times;</button>
 
     <div class="pwa-popup-header">
-
-        <div class="pwa-popup-icon">
-            <i class="bi bi-phone"></i>
-        </div>
-
+        <div class="pwa-popup-icon"><i class="bi bi-phone"></i></div>
         <div class="pwa-popup-title">
             Install Gadget Soko
             <small>Quick access from your home screen.</small>
         </div>
-
     </div>
 
-    <p class="pwa-popup-body">
-        Add Gadget Soko to your home screen for faster shopping.
-    </p>
+    <p class="pwa-popup-body">Add Gadget Soko to your home screen for faster shopping.</p>
 
     <div class="pwa-popup-actions">
-
-        <button type="button"
-                class="pwa-btn-install"
-                onclick="triggerPwaInstall()">
-            Install app
-        </button>
-
-        <button type="button"
-                class="pwa-btn-dismiss"
-                onclick="dismissPwaPopup()">
-            Maybe later
-        </button>
-
+        <button type="button" class="pwa-btn-install" onclick="triggerPwaInstall()">Install app</button>
+        <button type="button" class="pwa-btn-dismiss" onclick="dismissPwaPopup()">Maybe later</button>
     </div>
-
 </div>
 
 <!-- GOOGLE SIGN-IN -->
 {% if not request.user.is_authenticated %}
-
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 
 <div id="g_id_onload"
@@ -2653,259 +763,157 @@ document.addEventListener('DOMContentLoaded',function(){
      data-text="continue_with"
      data-size="large">
 </div>
-
 {% endif %}
 
 <!-- MOBILE BOTTOM NAVIGATION -->
 <nav class="gs-bottom-nav" aria-label="Mobile navigation">
 
-    <a href="{% url 'index' %}"
-       class="gs-bn-item {% if request.resolver_match.url_name == 'index' %}active{% endif %}">
-
+    <a href="{% url 'index' %}" class="gs-bn-item {% if request.resolver_match.url_name == 'index' %}active{% endif %}">
         <i class="bi {% if request.resolver_match.url_name == 'index' %}bi-house-door-fill{% else %}bi-house-door{% endif %}"></i>
         <span>Home</span>
-
     </a>
 
-    <button type="button"
-            class="gs-bn-item {% if request.resolver_match.url_name == 'products' %}active{% endif %}"
-            onclick="toggleSheet('sheetCats')"
-            aria-haspopup="dialog"
-            aria-label="Open categories">
-
+    <button type="button" class="gs-bn-item {% if request.resolver_match.url_name == 'products' %}active{% endif %}" onclick="toggleSheet('sheetCats')" aria-haspopup="dialog" aria-label="Open categories">
         <i class="bi bi-grid"></i>
         <span>Categories</span>
-
     </button>
 
-    <a href="{% url 'blog_list' %}"
-       class="gs-bn-item {% if request.resolver_match.url_name == 'blog_list' or request.resolver_match.url_name == 'blog_detail' %}active{% endif %}">
-
+    <a href="{% url 'blog_list' %}" class="gs-bn-item {% if request.resolver_match.url_name == 'blog_list' or request.resolver_match.url_name == 'blog_detail' %}active{% endif %}">
         <i class="bi bi-journal-text"></i>
         <span>Blog</span>
-
     </a>
 
-    <a href="{% url 'about' %}"
-       class="gs-bn-item {% if request.resolver_match.url_name == 'about' %}active{% endif %}">
-
+    <a href="{% url 'about' %}" class="gs-bn-item {% if request.resolver_match.url_name == 'about' %}active{% endif %}">
         <i class="bi bi-info-circle"></i>
         <span>About</span>
-
     </a>
 
-    <button type="button"
-            class="gs-bn-item"
-            onclick="toggleSheet('sheetAccount')"
-            aria-haspopup="dialog"
-            aria-label="Open account">
-
+    <button type="button" class="gs-bn-item" onclick="toggleSheet('sheetAccount')" aria-haspopup="dialog" aria-label="Open account">
         <i class="bi bi-person"></i>
-
-        {% if active_order_count %}
-            <span class="gs-bn-dot"></span>
-        {% endif %}
-
+        {% if active_order_count %}<span class="gs-bn-dot"></span>{% endif %}
         <span>Account</span>
-
     </button>
 
 </nav>
 
 <!-- MOBILE SHEET OVERLAY -->
-<div class="gs-sheet-overlay"
-     id="sheetOverlay"
-     onclick="closeSheets()">
-</div>
+<div class="gs-sheet-overlay" id="sheetOverlay" onclick="closeSheets()"></div>
 
 <!-- MOBILE CATEGORY SHEET -->
-<section class="gs-sheet"
-         id="sheetCats"
-         role="dialog"
-         aria-label="Shop by category"
-         aria-modal="true">
+<section class="gs-sheet" id="sheetCats" role="dialog" aria-label="Shop by category" aria-modal="true">
 
     <div class="gs-sheet-grip"></div>
 
     <div class="gs-sheet-head">
-
         <h3>Shop by category</h3>
-
-        <button type="button"
-                class="gs-sheet-close"
-                onclick="closeSheets()"
-                aria-label="Close">
-            &times;
-        </button>
-
+        <button type="button" class="gs-sheet-close" onclick="closeSheets()" aria-label="Close">&times;</button>
     </div>
 
     <div class="gs-sheet-cats">
 
         <a class="gs-sheet-cat" href="{% url 'products' %}">
-            <img src="https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=140&h=140&q=65"
-                 width="68" height="68" alt="" loading="lazy" decoding="async">
+            <img src="https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=140&h=140&q=65" width="68" height="68" alt="" loading="lazy" decoding="async">
             <span>All Gadgets</span>
         </a>
 
         <a class="gs-sheet-cat" href="{% url 'search' %}?q=phones">
-            <img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=140&h=140&q=65"
-                 width="68" height="68" alt="" loading="lazy" decoding="async">
+            <img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=140&h=140&q=65" width="68" height="68" alt="" loading="lazy" decoding="async">
             <span>Phones</span>
         </a>
 
         <a class="gs-sheet-cat" href="{% url 'search' %}?q=laptops">
-            <img src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=140&h=140&q=65"
-                 width="68" height="68" alt="" loading="lazy" decoding="async">
+            <img src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=140&h=140&q=65" width="68" height="68" alt="" loading="lazy" decoding="async">
             <span>Laptops</span>
         </a>
 
         <a class="gs-sheet-cat" href="{% url 'search' %}?q=audio">
-            <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=140&h=140&q=65"
-                 width="68" height="68" alt="" loading="lazy" decoding="async">
+            <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=140&h=140&q=65" width="68" height="68" alt="" loading="lazy" decoding="async">
             <span>Audio</span>
         </a>
 
         <a class="gs-sheet-cat" href="{% url 'search' %}?q=gaming">
-            <img src="https://images.unsplash.com/photo-1593305841991-05c297ba4575?auto=format&fit=crop&w=140&h=140&q=65"
-                 width="68" height="68" alt="" loading="lazy" decoding="async">
+            <img src="https://images.unsplash.com/photo-1593305841991-05c297ba4575?auto=format&fit=crop&w=140&h=140&q=65" width="68" height="68" alt="" loading="lazy" decoding="async">
             <span>Gaming</span>
         </a>
 
         <a class="gs-sheet-cat" href="{% url 'search' %}?q=smartwatch">
-            <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=140&h=140&q=65"
-                 width="68" height="68" alt="" loading="lazy" decoding="async">
+            <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=140&h=140&q=65" width="68" height="68" alt="" loading="lazy" decoding="async">
             <span>Wearables</span>
         </a>
 
         <a class="gs-sheet-cat" href="{% url 'search' %}?q=accessories">
-            <img src="https://images.unsplash.com/photo-1583394838336-acd977736f90?auto=format&fit=crop&w=140&h=140&q=65"
-                 width="68" height="68" alt="" loading="lazy" decoding="async">
+            <img src="https://images.unsplash.com/photo-1583394838336-acd977736f90?auto=format&fit=crop&w=140&h=140&q=65" width="68" height="68" alt="" loading="lazy" decoding="async">
             <span>Accessories</span>
         </a>
 
         <a class="gs-sheet-cat" href="{% url 'search' %}?q=home+appliances">
-            <img src="https://images.unsplash.com/photo-1558008258-3256797b43f3?auto=format&fit=crop&w=140&h=140&q=65"
-                 width="68" height="68" alt="" loading="lazy" decoding="async">
+            <img src="https://images.unsplash.com/photo-1558008258-3256797b43f3?auto=format&fit=crop&w=140&h=140&q=65" width="68" height="68" alt="" loading="lazy" decoding="async">
             <span>Smart Home</span>
         </a>
 
         <a class="gs-sheet-cat" href="{% url 'search' %}?q=cameras">
-            <img src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=140&h=140&q=65"
-                 width="68" height="68" alt="" loading="lazy" decoding="async">
+            <img src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=140&h=140&q=65" width="68" height="68" alt="" loading="lazy" decoding="async">
             <span>Cameras</span>
         </a>
 
-        <a class="gs-sheet-cat sale"
-           href="{% url 'index' %}#quick-sales"
-           onclick="closeSheets()">
-
-            <img src="https://images.unsplash.com/photo-1607082349566-187342175e2f?auto=format&fit=crop&w=140&h=140&q=65"
-                 width="68" height="68" alt="" loading="lazy" decoding="async">
+        <a class="gs-sheet-cat sale" href="{% url 'index' %}#quick-sales" onclick="closeSheets()">
+            <img src="https://images.unsplash.com/photo-1607082349566-187342175e2f?auto=format&fit=crop&w=140&h=140&q=65" width="68" height="68" alt="" loading="lazy" decoding="async">
             <span>Sale</span>
-
         </a>
 
     </div>
 
-    <a class="gs-sheet-cta" href="{% url 'products' %}">
-        Browse all products
-    </a>
+    <a class="gs-sheet-cta" href="{% url 'products' %}">Browse all products</a>
 
 </section>
 
 <!-- MOBILE ACCOUNT SHEET -->
-<section class="gs-sheet"
-         id="sheetAccount"
-         role="dialog"
-         aria-label="Account"
-         aria-modal="true">
+<section class="gs-sheet" id="sheetAccount" role="dialog" aria-label="Account" aria-modal="true">
 
     <div class="gs-sheet-grip"></div>
 
     <div class="gs-sheet-head">
-
         <h3>My account</h3>
-
-        <button type="button"
-                class="gs-sheet-close"
-                onclick="closeSheets()"
-                aria-label="Close">
-            &times;
-        </button>
-
+        <button type="button" class="gs-sheet-close" onclick="closeSheets()" aria-label="Close">&times;</button>
     </div>
 
     {% if request.user.is_authenticated %}
 
         <div class="gs-sheet-user">
-
-            <div class="av">
-                {{ request.user.username|default:"U"|slice:":1"|upper }}
-            </div>
-
+            <div class="av">{{ request.user.username|default:"U"|slice:":1"|upper }}</div>
             <div>
                 <small>Signed in as</small>
                 <strong>{{ request.user.username }}</strong>
             </div>
-
         </div>
 
-        <a href="{% url 'edit_profile' %}" class="gs-sheet-link">
-            <i class="bi bi-person"></i>
-            <span>My Profile</span>
-        </a>
+        <a href="{% url 'edit_profile' %}" class="gs-sheet-link"><i class="bi bi-person"></i><span>My Profile</span></a>
 
         <a href="{% url 'my_orders' %}" class="gs-sheet-link">
-            <i class="bi bi-bag-check"></i>
-            <span>My Orders</span>
-
-            {% if active_order_count %}
-                <span class="gs-drop-badge">{{ active_order_count }}</span>
-            {% endif %}
+            <i class="bi bi-bag-check"></i><span>My Orders</span>
+            {% if active_order_count %}<span class="gs-drop-badge">{{ active_order_count }}</span>{% endif %}
         </a>
 
-        <a href="{% url 'check' %}" class="gs-sheet-link">
-            <i class="bi bi-credit-card"></i>
-            <span>Checkout</span>
-        </a>
+        <a href="{% url 'check' %}" class="gs-sheet-link"><i class="bi bi-credit-card"></i><span>Checkout</span></a>
 
         {% if request.user.is_staff %}
-            <a href="{% url 'dashboard' %}" class="gs-sheet-link admin">
-                <i class="bi bi-shield-lock"></i>
-                <span>Admin Dashboard</span>
-            </a>
+            <a href="{% url 'dashboard' %}" class="gs-sheet-link admin"><i class="bi bi-shield-lock"></i><span>Admin Dashboard</span></a>
         {% endif %}
 
-        <a href="{% url 'logout' %}" class="gs-sheet-link danger">
-            <i class="bi bi-box-arrow-right"></i>
-            <span>Logout</span>
-        </a>
+        <a href="{% url 'logout' %}" class="gs-sheet-link danger"><i class="bi bi-box-arrow-right"></i><span>Logout</span></a>
 
     {% else %}
 
         <div class="gs-sheet-user">
-
-            <div class="av">
-                <i class="bi bi-person"></i>
-            </div>
-
+            <div class="av"><i class="bi bi-person"></i></div>
             <div>
                 <small>Welcome to Gadget Soko</small>
                 <strong>Sign in to your account</strong>
             </div>
-
         </div>
 
-        <a href="{% url 'userlog' %}" class="gs-sheet-link">
-            <i class="bi bi-box-arrow-in-right"></i>
-            <span>Login or Register</span>
-        </a>
-
-        <a href="{% url 'products' %}" class="gs-sheet-link">
-            <i class="bi bi-shop"></i>
-            <span>Continue Shopping</span>
-        </a>
+        <a href="{% url 'userlog' %}" class="gs-sheet-link"><i class="bi bi-box-arrow-in-right"></i><span>Login or Register</span></a>
+        <a href="{% url 'products' %}" class="gs-sheet-link"><i class="bi bi-shop"></i><span>Continue Shopping</span></a>
 
     {% endif %}
 
@@ -2913,1446 +921,650 @@ document.addEventListener('DOMContentLoaded',function(){
 
 <!-- JAVASCRIPT DEPENDENCIES -->
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
-        defer></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
 
 <script>
 "use strict";
 
 const csrfToken = document.getElementById("csrf-token").value;
+const isLoggedIn = "{{ request.user.is_authenticated|yesno:'True,False' }}" === "True";
 
-const isLoggedIn =
-    "{{ request.user.is_authenticated|yesno:'True,False' }}" === "True";
-
-/* =========================================================
-   HEADER SHADOW
-   ========================================================= */
-
+/* HEADER SHADOW */
 (function(){
-
     const header = document.getElementById("gsHeader");
-
     if(!header) return;
-
     let ticking = false;
-
     function update(){
-
         if(ticking) return;
-
         ticking = true;
-
         requestAnimationFrame(function(){
-
             header.classList.toggle("scrolled",window.scrollY > 4);
-
             ticking = false;
-
         });
-
     }
-
     update();
-
     window.addEventListener("scroll",update,{passive:true});
-
 })();
 
-
-/* =========================================================
-   IMAGE LOADING DEFAULTS
-   ========================================================= */
-
+/* IMAGE LOADING DEFAULTS */
 document.addEventListener("DOMContentLoaded",function(){
-
     document.querySelectorAll("img").forEach(function(img){
-
-        if(!img.hasAttribute("decoding")){
-            img.decoding = "async";
-        }
-
-        /*
-         * Do not override images that the individual page
-         * deliberately marks as eager or high priority.
-         */
-
-        if(
-            !img.hasAttribute("loading") &&
-            !img.hasAttribute("fetchpriority")
-        ){
-            img.loading = "lazy";
-        }
-
+        if(!img.hasAttribute("decoding")){ img.decoding = "async"; }
+        /* Do not override images that a page marks as eager or high priority. */
+        if(!img.hasAttribute("loading") && !img.hasAttribute("fetchpriority")){ img.loading = "lazy"; }
     });
-
 });
 
-
-/* =========================================================
-   PULL TO REFRESH
-   ========================================================= */
-
+/* PULL TO REFRESH */
 (function(){
-
     const page = document.getElementById("gsPage");
     const arm = document.getElementById("ptrArm");
     const label = document.getElementById("ptrLabel");
-
     if(!page || !arm || !label) return;
 
-    const THRESHOLD = 84;
-    const MAX_PULL = 145;
-    const HOLD = 70;
-
-    let startY = 0;
-    let startX = 0;
-    let pull = 0;
-
-    let tracking = false;
-    let decided = false;
-    let refreshing = false;
-
-    const reduceMotion =
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const THRESHOLD = 84, MAX_PULL = 145, HOLD = 70;
+    let startY = 0, startX = 0, pull = 0;
+    let tracking = false, decided = false, refreshing = false;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     function overlayOpen(){
-
         const cart = document.getElementById("cartSidebar");
-
-        return (
-            (cart && cart.classList.contains("active")) ||
-            document.querySelector(".gs-sheet.open") !== null
-        );
-
+        return (cart && cart.classList.contains("active")) || document.querySelector(".gs-sheet.open") !== null;
     }
-
-    function atTop(){
-
-        return (
-            window.scrollY <= 0 &&
-            document.documentElement.scrollTop <= 0
-        );
-
-    }
-
-    function rubber(dy){
-
-        return Math.min(
-            MAX_PULL,
-            MAX_PULL * (1 - Math.exp(-(dy * .48) / MAX_PULL)) * 1.55
-        );
-
-    }
+    function atTop(){ return window.scrollY <= 0 && document.documentElement.scrollTop <= 0; }
+    function rubber(dy){ return Math.min(MAX_PULL, MAX_PULL * (1 - Math.exp(-(dy * .48) / MAX_PULL)) * 1.55); }
 
     function render(px){
-
         const progress = Math.min(1,px / THRESHOLD);
-
-        page.style.transform =
-            px > 0 ? "translate3d(0," + px + "px,0)" : "";
-
+        page.style.transform = px > 0 ? "translate3d(0," + px + "px,0)" : "";
         arm.style.setProperty("--p",progress.toFixed(3));
-
-        label.textContent =
-            progress >= 1 ? "Release to refresh" : "Pull to refresh";
-
+        label.textContent = progress >= 1 ? "Release to refresh" : "Pull to refresh";
     }
 
     function settle(px,callback){
-
         page.classList.remove("is-pulling");
         page.classList.add("is-settling");
+        requestAnimationFrame(function(){ render(px); });
 
-        requestAnimationFrame(function(){
-            render(px);
-        });
-
-        let finished = false;
-        let timer = null;
-
+        let finished = false, timer = null;
         function done(){
-
             if(finished) return;
-
             finished = true;
-
             if(timer) clearTimeout(timer);
-
             page.removeEventListener("transitionend",done);
-
             page.classList.remove("is-settling");
-
-            if(px === 0){
-                page.style.transform = "";
-            }
-
+            if(px === 0){ page.style.transform = ""; }
             if(callback) callback();
-
         }
-
-        if(reduceMotion){
-
-            done();
-
-        }else{
-
+        if(reduceMotion){ done(); }
+        else{
             page.addEventListener("transitionend",done,{once:true});
-
             timer = setTimeout(done,650);
-
         }
-
     }
 
     function startRefresh(){
-
         refreshing = true;
-
         page.classList.add("is-refreshing");
-
         label.textContent = "Refreshing...";
-
         settle(HOLD);
-
-        setTimeout(function(){
-
-            window.location.reload();
-
-        },850);
-
+        setTimeout(function(){ window.location.reload(); },850);
     }
 
     document.addEventListener("touchstart",function(e){
-
-        if(refreshing || overlayOpen() || e.touches.length !== 1){
-            return;
-        }
-
+        if(refreshing || overlayOpen() || e.touches.length !== 1) return;
         if(!atTop()) return;
-
         startY = e.touches[0].clientY;
         startX = e.touches[0].clientX;
-
-        tracking = true;
-        decided = false;
-        pull = 0;
-
+        tracking = true; decided = false; pull = 0;
     },{passive:true});
 
     document.addEventListener("touchmove",function(e){
-
         if(!tracking || refreshing) return;
-
         const dy = e.touches[0].clientY - startY;
         const dx = e.touches[0].clientX - startX;
 
         if(!decided){
-
-            if(Math.abs(dx) < 6 && Math.abs(dy) < 6){
-                return;
-            }
-
-            if(Math.abs(dx) > Math.abs(dy) || dy < 0 || !atTop()){
-
-                tracking = false;
-                return;
-
-            }
-
+            if(Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+            if(Math.abs(dx) > Math.abs(dy) || dy < 0 || !atTop()){ tracking = false; return; }
             decided = true;
-
             page.classList.remove("is-settling");
             page.classList.add("is-pulling");
-
         }
 
-        if(dy <= 0){
-
-            pull = 0;
-            render(0);
-            return;
-
-        }
-
+        if(dy <= 0){ pull = 0; render(0); return; }
         e.preventDefault();
-
         pull = rubber(dy);
-
         render(pull);
-
     },{passive:false});
 
     function release(){
-
         if(!tracking) return;
-
         tracking = false;
-
         if(!decided) return;
-
-        if(pull >= THRESHOLD * .92){
-
-            startRefresh();
-
-        }else{
-
-            settle(0,function(){
-                page.classList.remove("is-pulling");
-            });
-
-        }
-
+        if(pull >= THRESHOLD * .92){ startRefresh(); }
+        else{ settle(0,function(){ page.classList.remove("is-pulling"); }); }
     }
-
     document.addEventListener("touchend",release,{passive:true});
     document.addEventListener("touchcancel",release,{passive:true});
-
 })();
 
-
-/* =========================================================
-   MOBILE SHEETS
-   ========================================================= */
-
+/* MOBILE SHEETS */
 function closeSheets(){
-
-    document.querySelectorAll(".gs-sheet.open").forEach(function(sheet){
-        sheet.classList.remove("open");
-    });
-
+    document.querySelectorAll(".gs-sheet.open").forEach(function(sheet){ sheet.classList.remove("open"); });
     const overlay = document.getElementById("sheetOverlay");
-
-    if(overlay){
-        overlay.classList.remove("open");
-    }
-
+    if(overlay){ overlay.classList.remove("open"); }
     const cart = document.getElementById("cartSidebar");
-
-    if(!cart || !cart.classList.contains("active")){
-        document.body.style.overflow = "";
-    }
-
+    if(!cart || !cart.classList.contains("active")){ document.body.style.overflow = ""; }
 }
-
 
 function toggleSheet(id){
-
     const sheet = document.getElementById(id);
-
     if(!sheet) return;
-
     const willOpen = !sheet.classList.contains("open");
-
     closeSheets();
-
     if(willOpen){
-
         sheet.classList.add("open");
-
         const overlay = document.getElementById("sheetOverlay");
-
-        if(overlay){
-            overlay.classList.add("open");
-        }
-
+        if(overlay){ overlay.classList.add("open"); }
         document.body.style.overflow = "hidden";
-
     }
-
 }
 
+function toggleMenu(){ toggleSheet("sheetCats"); }
 
-function toggleMenu(){
-
-    toggleSheet("sheetCats");
-
-}
-
-
-/* =========================================================
-   CART DRAWER
-   ========================================================= */
-
+/* CART DRAWER */
 function toggleCart(){
-
     closeSheets();
-
     const sidebar = document.getElementById("cartSidebar");
     const overlay = document.getElementById("cartOverlay");
-
     if(!sidebar || !overlay) return;
-
     const opening = !sidebar.classList.contains("active");
-
     sidebar.classList.toggle("active",opening);
     overlay.classList.toggle("active",opening);
-
     document.body.style.overflow = opening ? "hidden" : "";
-
-    if(opening){
-        loadCartItems();
-    }
-
+    if(opening){ loadCartItems(); }
 }
-
 
 function showCartError(){
-
     $("#cartSlides").html(
-        '<div class="cart-empty">' +
-        '<i class="bi bi-bag"></i>' +
-        '<p>We could not load your bag. Please try again.</p>' +
-        '</div>'
+        '<div class="cart-empty"><i class="bi bi-bag"></i><p>We could not load your bag. Please try again.</p></div>'
     );
-
     $("#sidebarTotal").text("KES 0");
     $("#cartItemCount").text("0 items");
-
 }
-
 
 function loadCartItems(){
-
     $("#cartSlides").html(
-        '<div class="cart-empty">' +
-        '<i class="fa fa-spinner fa-spin"></i>' +
-        '<p>Loading your bag...</p>' +
-        '</div>'
+        '<div class="cart-empty"><i class="fa fa-spinner fa-spin"></i><p>Loading your bag...</p></div>'
     );
-
     $.ajax({
-
         url:"{% url 'view_cart' %}",
-
         type:"GET",
-
         dataType:"json",
-
         cache:false,
-
-        data:{
-            ajax:"1"
-        },
-
+        data:{ ajax:"1" },
         success:function(data){
-
-            if(
-                !data ||
-                !Array.isArray(data.items)
-            ){
-
-                showCartError();
-                return;
-
-            }
-
+            if(!data || !Array.isArray(data.items)){ showCartError(); return; }
             renderCartItems(data);
-
         },
-
-        error:function(){
-
-            showCartError();
-
-        }
-
+        error:function(){ showCartError(); }
     });
-
 }
-
 
 function escapeHtml(value){
-
     return String(value == null ? "" : value)
-
-        .replace(/&/g,"&amp;")
-        .replace(/</g,"&lt;")
-        .replace(/>/g,"&gt;")
-        .replace(/"/g,"&quot;")
-        .replace(/'/g,"&#39;");
-
+        .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+        .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 }
-
 
 function safeImageUrl(value){
-
     const fallback = "{% static 'images/default.png' %}";
-
-    if(typeof value !== "string" || !value.trim()){
-        return fallback;
-    }
-
+    if(typeof value !== "string" || !value.trim()){ return fallback; }
     const url = value.trim();
-
-    if(url.startsWith("/")){
-        return url;
-    }
-
+    if(url.startsWith("/")){ return url; }
     try{
-
         const parsed = new URL(url,window.location.origin);
-
-        if(
-            parsed.protocol === "https:" ||
-            parsed.protocol === "http:"
-        ){
-            return parsed.href;
-        }
-
+        if(parsed.protocol === "https:" || parsed.protocol === "http:"){ return parsed.href; }
     }catch(e){}
-
     return fallback;
-
 }
 
-
 function renderCartItems(data){
-
     const items = data.items || [];
-
     const totalQty = items.reduce(function(sum,item){
-
         return sum + Math.max(0,Number(item.quantity) || 0);
-
     },0);
 
-    $("#cartItemCount").text(
-        totalQty + (totalQty === 1 ? " item" : " items")
-    );
-
-    $("#sidebarTotal").text(
-        "KES " + Math.round(Number(data.total) || 0).toLocaleString()
-    );
-
+    $("#cartItemCount").text(totalQty + (totalQty === 1 ? " item" : " items"));
+    $("#sidebarTotal").text("KES " + Math.round(Number(data.total) || 0).toLocaleString());
     $(".cart-count").text(totalQty);
 
     if(!items.length){
-
         $("#cartSlides").html(
-            '<div class="cart-empty">' +
-            '<i class="bi bi-bag"></i>' +
-            '<p>Your bag is empty.<br><small>Add something you love.</small></p>' +
-            '</div>'
+            '<div class="cart-empty"><i class="bi bi-bag"></i><p>Your bag is empty.<br><small>Add something you love.</small></p></div>'
         );
-
         return;
-
     }
 
     const fallback = "{% static 'images/default.png' %}";
-
     let html = "";
 
     items.forEach(function(item){
-
         const id = Number(item.id);
-
         if(!Number.isSafeInteger(id) || id < 1) return;
 
         const quantity = Math.max(1,Number(item.quantity) || 1);
         const price = Math.max(0,Number(item.price) || 0);
-
         const subtotal = Math.round(price * quantity);
-
         const name = escapeHtml(item.name || "Product");
-
         const image = escapeHtml(safeImageUrl(item.image));
 
         html += `
             <div class="cart-item-row" id="cart-row-${id}">
-
-                <img
-                    src="${image}"
-                    alt="${name}"
-                    width="62"
-                    height="62"
-                    loading="lazy"
-                    decoding="async"
-                    onerror="this.onerror=null;this.src='${fallback}'">
-
+                <img src="${image}" alt="${name}" width="62" height="62" loading="lazy" decoding="async"
+                     onerror="this.onerror=null;this.src='${fallback}'">
                 <div class="item-info">
-
                     <b title="${name}">${name}</b>
-
-                    <small>
-                        KES ${Math.round(price).toLocaleString()} each
-                    </small>
-
+                    <small>KES ${Math.round(price).toLocaleString()} each</small>
                     <div class="qty-controls">
-
-                        <button
-                            class="qty-btn"
-                            type="button"
-                            onclick="changeQty(${id},-1)"
-                            aria-label="Decrease quantity">
-                            −
-                        </button>
-
-                        <span class="qty-num" id="qty-${id}">
-                            ${quantity}
-                        </span>
-
-                        <button
-                            class="qty-btn"
-                            type="button"
-                            onclick="changeQty(${id},1)"
-                            aria-label="Increase quantity">
-                            +
-                        </button>
-
+                        <button class="qty-btn" type="button" onclick="changeQty(${id},-1)" aria-label="Decrease quantity">−</button>
+                        <span class="qty-num" id="qty-${id}">${quantity}</span>
+                        <button class="qty-btn" type="button" onclick="changeQty(${id},1)" aria-label="Increase quantity">+</button>
                     </div>
-
                 </div>
-
                 <div class="d-flex flex-column align-items-end gap-2">
-
-                    <span class="cart-item-subtotal" id="sub-${id}">
-                        KES ${subtotal.toLocaleString()}
-                    </span>
-
-                    <button
-                        class="remove-btn"
-                        type="button"
-                        onclick="removeCartItem(${id})"
-                        aria-label="Remove item">
-
+                    <span class="cart-item-subtotal" id="sub-${id}">KES ${subtotal.toLocaleString()}</span>
+                    <button class="remove-btn" type="button" onclick="removeCartItem(${id})" aria-label="Remove item">
                         <i class="fas fa-trash-alt"></i>
-
                     </button>
-
                 </div>
-
             </div>
         `;
-
     });
 
     $("#cartSlides").html(html);
-
 }
 
-
-/* =========================================================
-   CART QUANTITY
-   ========================================================= */
-
+/* CART QUANTITY */
 function changeQty(itemId,delta){
-
     const qtyElement = $("#qty-" + itemId);
-
     if(!qtyElement.length) return;
 
     const currentQty = parseInt(qtyElement.text(),10) || 1;
-
     const newQty = currentQty + delta;
 
-    if(newQty < 1){
-
-        removeCartItem(itemId);
-        return;
-
-    }
+    if(newQty < 1){ removeCartItem(itemId); return; }
 
     const row = qtyElement.closest(".cart-item-row");
-
     const priceText = row.find("small").text();
-
-    const unitPrice = parseInt(
-        priceText.replace(/[^0-9]/g,""),
-        10
-    ) || 0;
+    const unitPrice = parseInt(priceText.replace(/[^0-9]/g,""),10) || 0;
 
     qtyElement.text(newQty);
+    $("#sub-" + itemId).text("KES " + (unitPrice * newQty).toLocaleString());
 
-    $("#sub-" + itemId).text(
-        "KES " + (unitPrice * newQty).toLocaleString()
-    );
-
-    const url = delta > 0
-        ? "/increase-cart/" + itemId + "/"
-        : "/decrease-cart/" + itemId + "/";
+    const url = delta > 0 ? "/increase-cart/" + itemId + "/" : "/decrease-cart/" + itemId + "/";
 
     $.ajax({
-
         url:url,
-
         type:"POST",
-
-        data:{
-            csrfmiddlewaretoken:csrfToken
-        },
-
-        success:function(){
-            loadCartItems();
-        },
-
+        data:{ csrfmiddlewaretoken:csrfToken },
+        success:function(){ loadCartItems(); },
         error:function(){
             showToast("Unable to update quantity.","error");
             loadCartItems();
         }
-
     });
-
 }
 
-
-/* =========================================================
-   REMOVE CART ITEM
-   ========================================================= */
-
+/* REMOVE CART ITEM */
 function removeCartItem(itemId){
-
     $("#cart-row-" + itemId).fadeOut(150);
-
     $.ajax({
-
         url:"/remove-cart/" + itemId + "/",
-
         type:"POST",
-
-        data:{
-            csrfmiddlewaretoken:csrfToken
-        },
-
-        success:function(){
-            loadCartItems();
-        },
-
+        data:{ csrfmiddlewaretoken:csrfToken },
+        success:function(){ loadCartItems(); },
         error:function(){
             showToast("Unable to remove this item.","error");
             loadCartItems();
         }
-
     });
-
 }
 
-
-/* =========================================================
-   ADD TO CART
-   ========================================================= */
-
+/* ADD TO CART */
 function addToCart(productId,btn){
-
     const $btn = btn ? $(btn) : null;
-
     const original = $btn ? $btn.html() : "";
 
     if($btn){
-
         $btn.html('<i class="fa fa-spinner fa-spin"></i>');
-
         $btn.prop("disabled",true);
-
     }
 
-    const url = "{% url 'add_to_cart' 0 %}"
-        .replace("/0/","/" + encodeURIComponent(productId) + "/");
+    const url = "{% url 'add_to_cart' 0 %}".replace("/0/","/" + encodeURIComponent(productId) + "/");
 
     $.ajax({
-
         url:url,
-
         type:"POST",
-
         dataType:"json",
-
-        data:{
-            csrfmiddlewaretoken:csrfToken
-        },
-
+        data:{ csrfmiddlewaretoken:csrfToken },
         success:function(res){
-
             if(res && res.success){
-
                 $(".cart-count").text(res.cart_count);
 
                 if($btn){
-
                     $btn.html('<i class="fa fa-check"></i> Added');
-
                     $btn.addClass("added");
-
                 }
 
                 closeSheets();
-
                 $("#cartSidebar,#cartOverlay").addClass("active");
-
                 document.body.style.overflow = "hidden";
-
                 loadCartItems();
 
                 if($btn){
-
                     setTimeout(function(){
-
                         $btn.html(original);
-
                         $btn.removeClass("added");
-
                         $btn.prop("disabled",false);
-
                     },1500);
-
                 }
-
             }else{
-
                 if($btn){
-
                     $btn.html(original);
-
                     $btn.prop("disabled",false);
-
                 }
-
-                showToast(
-                    res && res.error
-                        ? res.error
-                        : "Unable to add this product.",
-                    "error"
-                );
-
+                showToast(res && res.error ? res.error : "Unable to add this product.","error");
             }
-
         },
-
         error:function(){
-
             if($btn){
-
                 $btn.html(original);
-
                 $btn.prop("disabled",false);
-
             }
-
-            showToast(
-                "Unable to add this item. Please try again.",
-                "error"
-            );
-
+            showToast("Unable to add this item. Please try again.","error");
         }
-
     });
-
 }
 
-
-/* =========================================================
-   TOAST NOTIFICATIONS
-   ========================================================= */
-
+/* TOAST NOTIFICATIONS */
 function showToast(message,type){
-
-    if(
-        !message ||
-        !String(message).trim() ||
-        ["None","undefined"].includes(String(message))
-    ){
-
-        return;
-
-    }
+    if(!message || !String(message).trim() || ["None","undefined"].includes(String(message))){ return; }
 
     let kind = "info";
-
-    if(type && (type.includes("error") || type.includes("danger"))){
-
-        kind = "error";
-
-    }else if(type && type.includes("success")){
-
-        kind = "success";
-
-    }else if(type && type.includes("warning")){
-
-        kind = "warning";
-
-    }
+    if(type && (type.includes("error") || type.includes("danger"))){ kind = "error"; }
+    else if(type && type.includes("success")){ kind = "success"; }
+    else if(type && type.includes("warning")){ kind = "warning"; }
 
     const icons = {
-
         success:"fa-check-circle",
         error:"fa-exclamation-circle",
         info:"fa-info-circle",
         warning:"fa-exclamation-triangle"
-
     };
 
     const toast = document.createElement("div");
-
     toast.className = "gs-toast toast-" + kind;
 
     const icon = document.createElement("i");
-
     icon.className = "fas " + icons[kind];
 
     const text = document.createElement("span");
-
     text.textContent = message;
 
     const close = document.createElement("span");
-
     close.className = "toast-close";
     close.textContent = "×";
 
     toast.append(icon,text,close);
 
     const container = document.getElementById("toast-container");
-
     if(!container) return;
-
     container.appendChild(toast);
 
-    toast.addEventListener("click",function(){
-        toast.remove();
-    });
+    toast.addEventListener("click",function(){ toast.remove(); });
 
     setTimeout(function(){
-
         toast.style.opacity = "0";
-
-        setTimeout(function(){
-            toast.remove();
-        },250);
-
+        setTimeout(function(){ toast.remove(); },250);
     },4000);
-
 }
 
-
-/* =========================================================
-   LIVE SEARCH
-   ========================================================= */
-
+/* LIVE SEARCH */
 $(function(){
-
     const searchUrl = "{% url 'search' %}";
-
     const liveSearchUrl = "{% url 'live_search' %}";
 
     const popular = [
-
         ["Phones","phones"],
         ["Laptops","laptops"],
         ["Earbuds","audio"],
         ["Smartwatches","smartwatch"],
         ["Gaming","gaming"],
         ["Power banks","accessories"]
-
     ];
 
     const popularHtml =
-        '<div class="sd-pop">' +
-            '<p>Popular searches</p>' +
-            '<div class="sd-chips">' +
-
-                popular.map(function(p){
-
-                    return (
-                        '<a href="' + searchUrl +
-                        '?q=' + encodeURIComponent(p[1]) +
-                        '">' + p[0] + '</a>'
-                    );
-
-                }).join("") +
-
-            '</div>' +
-        '</div>';
-
+        '<div class="sd-pop"><p>Popular searches</p><div class="sd-chips">' +
+        popular.map(function(p){
+            return '<a href="' + searchUrl + '?q=' + encodeURIComponent(p[1]) + '">' + p[0] + '</a>';
+        }).join("") +
+        '</div></div>';
 
     function bindSearch(inputSelector,dropdownSelector){
-
         const $input = $(inputSelector);
-
         const $drop = $(dropdownSelector);
-
         if(!$input.length || !$drop.length) return;
 
-        let timer = null;
-
-        let request = null;
+        let timer = null, request = null;
 
         function update(){
-
             const value = String($input.val() || "").trim();
-
             clearTimeout(timer);
 
-            if(request){
+            if(request){ request.abort(); request = null; }
 
-                request.abort();
-
-                request = null;
-
-            }
-
-            if(!value){
-
-                $drop.html(popularHtml).show();
-
-                return;
-
-            }
-
-            if(value.length < 2){
-
-                $drop.hide();
-
-                return;
-
-            }
+            if(!value){ $drop.html(popularHtml).show(); return; }
+            if(value.length < 2){ $drop.hide(); return; }
 
             timer = setTimeout(function(){
-
                 request = $.ajax({
-
                     url:liveSearchUrl,
-
                     type:"GET",
-
                     dataType:"json",
-
-                    data:{
-                        q:value
-                    },
-
+                    data:{ q:value },
                     success:function(data){
-
-                        if(String($input.val()).trim() !== value){
-                            return;
-                        }
-
-                        if(data && typeof data.html === "string"){
-
-                            $drop.html(data.html).show();
-
-                        }else{
-
-                            $drop.hide();
-
-                        }
-
+                        if(String($input.val()).trim() !== value) return;
+                        if(data && typeof data.html === "string"){ $drop.html(data.html).show(); }
+                        else{ $drop.hide(); }
                     },
-
                     error:function(xhr,status){
-
-                        if(status !== "abort"){
-                            $drop.hide();
-                        }
-
+                        if(status !== "abort"){ $drop.hide(); }
                     }
-
                 });
-
             },220);
-
         }
 
         $input.on("input",update);
-
         $input.on("focus",function(){
-
-            if(!String($input.val() || "").trim()){
-                $drop.html(popularHtml).show();
-            }
-
+            if(!String($input.val() || "").trim()){ $drop.html(popularHtml).show(); }
         });
-
     }
 
     bindSearch("#searchInput","#search-results");
-
     bindSearch("#searchInputM","#search-results-m");
 
-
     $(document).on("click",function(e){
-
-        if(!$(e.target).closest(".gs-search").length){
-
-            $(".search-dropdown").hide();
-
-        }
-
+        if(!$(e.target).closest(".gs-search").length){ $(".search-dropdown").hide(); }
     });
-
 });
 
-
-/* =========================================================
-   KEYBOARD SHORTCUTS
-   ========================================================= */
-
+/* KEYBOARD SHORTCUTS */
 document.addEventListener("keydown",function(e){
-
     const tag = (e.target.tagName || "").toLowerCase();
 
-    if(
-        e.key === "/" &&
-        !["input","textarea","select"].includes(tag) &&
-        !e.target.isContentEditable
-    ){
-
+    if(e.key === "/" && !["input","textarea","select"].includes(tag) && !e.target.isContentEditable){
         const searchInput = document.getElementById("searchInput");
-
         if(searchInput && searchInput.offsetParent !== null){
-
             e.preventDefault();
-
             searchInput.focus();
-
         }
-
     }
 
     if(e.key === "Escape"){
-
         closeSheets();
-
         $(".search-dropdown").hide();
-
-        if($("#cartSidebar").hasClass("active")){
-            toggleCart();
-        }
-
+        if($("#cartSidebar").hasClass("active")){ toggleCart(); }
     }
-
 });
 
-
-/* =========================================================
-   DESKTOP ACCOUNT DROPDOWN
-   ========================================================= */
-
+/* DESKTOP ACCOUNT DROPDOWN */
 document.querySelectorAll(".gs-dropdown-wrap").forEach(function(wrap){
-
     const trigger = wrap.querySelector(".gs-dropdown-trigger");
-
     if(!trigger) return;
 
     trigger.addEventListener("click",function(e){
-
         e.stopPropagation();
 
         document.querySelectorAll(".gs-dropdown-wrap.open").forEach(function(other){
-
             if(other !== wrap){
-
                 other.classList.remove("open");
-
                 const otherTrigger = other.querySelector(".gs-dropdown-trigger");
-
-                if(otherTrigger){
-                    otherTrigger.setAttribute("aria-expanded","false");
-                }
-
+                if(otherTrigger){ otherTrigger.setAttribute("aria-expanded","false"); }
             }
-
         });
 
         const opened = wrap.classList.toggle("open");
-
         trigger.setAttribute("aria-expanded",String(opened));
-
     });
-
 });
-
 
 document.addEventListener("click",function(){
-
     document.querySelectorAll(".gs-dropdown-wrap.open").forEach(function(wrap){
-
         wrap.classList.remove("open");
-
         const trigger = wrap.querySelector(".gs-dropdown-trigger");
-
-        if(trigger){
-            trigger.setAttribute("aria-expanded","false");
-        }
-
+        if(trigger){ trigger.setAttribute("aria-expanded","false"); }
     });
-
 });
 
-
-/* =========================================================
-   PRODUCT COUNTDOWNS
-   ========================================================= */
-
+/* PRODUCT COUNTDOWNS */
 function initCountdowns(){
-
     document.querySelectorAll("[data-expiry]").forEach(function(el){
-
         if(el.dataset.countdownInitialized) return;
-
         el.dataset.countdownInitialized = "true";
 
         const expiryStr = el.getAttribute("data-expiry");
+        const display = el.querySelector(".countdown-text") || el.querySelector(".cd-text") || el;
 
-        const display =
-            el.querySelector(".countdown-text") ||
-            el.querySelector(".cd-text") ||
-            el;
-
-        if(!expiryStr || expiryStr === "None"){
-
-            el.style.display = "none";
-
-            return;
-
-        }
+        if(!expiryStr || expiryStr === "None"){ el.style.display = "none"; return; }
 
         const expiry = new Date(expiryStr).getTime();
-
-        if(Number.isNaN(expiry)){
-
-            el.style.display = "none";
-
-            return;
-
-        }
+        if(Number.isNaN(expiry)){ el.style.display = "none"; return; }
 
         function tick(){
-
             const diff = expiry - Date.now();
-
             if(diff <= 0){
-
                 display.textContent = "EXPIRED";
-
                 el.style.opacity = ".6";
-
                 return;
-
             }
-
-            const h = String(
-                Math.floor(diff / 3600000)
-            ).padStart(2,"0");
-
-            const m = String(
-                Math.floor((diff % 3600000) / 60000)
-            ).padStart(2,"0");
-
-            const s = String(
-                Math.floor((diff % 60000) / 1000)
-            ).padStart(2,"0");
-
+            const h = String(Math.floor(diff / 3600000)).padStart(2,"0");
+            const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2,"0");
+            const s = String(Math.floor((diff % 60000) / 1000)).padStart(2,"0");
             display.textContent = h + ":" + m + ":" + s;
-
         }
 
         tick();
 
         const timer = setInterval(function(){
-
             tick();
-
-            if(Date.now() >= expiry){
-                clearInterval(timer);
-            }
-
+            if(Date.now() >= expiry){ clearInterval(timer); }
         },1000);
-
     });
-
 }
-
 document.addEventListener("DOMContentLoaded",initCountdowns);
 
-
-/* =========================================================
-   COOKIE NOTICE
-   ========================================================= */
-
+/* COOKIE NOTICE */
 document.addEventListener("DOMContentLoaded",function(){
-
     try{
-
         if(!isLoggedIn && !localStorage.getItem("gsk_cookies")){
-
             setTimeout(function(){
-
                 const popup = document.getElementById("cookie-popup");
-
-                if(popup){
-                    popup.classList.remove("hidden");
-                }
-
+                if(popup){ popup.classList.remove("hidden"); }
             },2500);
-
         }
-
     }catch(e){}
-
 });
 
-
 function acceptCookies(){
-
-    try{
-
-        localStorage.setItem("gsk_cookies","accepted");
-
-    }catch(e){}
-
+    try{ localStorage.setItem("gsk_cookies","accepted"); }catch(e){}
     closeCookiePopup();
-
 }
-
 
 function closeCookiePopup(){
-
     const popup = document.getElementById("cookie-popup");
-
-    if(popup){
-        popup.classList.add("hidden");
-    }
-
+    if(popup){ popup.classList.add("hidden"); }
 }
 
-
-/* =========================================================
-   PWA INSTALLATION
-   ========================================================= */
-
+/* PWA INSTALLATION */
 let _pwaPrompt = null;
 
-
 window.addEventListener("beforeinstallprompt",function(e){
-
     e.preventDefault();
-
     _pwaPrompt = e;
 
     const btn = document.getElementById("pwa-install-btn");
-
-    if(btn){
-        btn.style.display = "inline-flex";
-    }
+    if(btn){ btn.style.display = "inline-flex"; }
 
     try{
-
         if(!sessionStorage.getItem("gsk_pwa_dismissed")){
-
             setTimeout(function(){
-
                 const popup = document.getElementById("pwa-popup");
-
                 if(!popup || !_pwaPrompt) return;
-
                 popup.style.display = "block";
-
-                requestAnimationFrame(function(){
-
-                    popup.classList.add("show");
-
-                });
-
+                requestAnimationFrame(function(){ popup.classList.add("show"); });
             },4000);
-
         }
-
-    }catch(e){}
-
+    }catch(err){}
 });
-
 
 async function triggerPwaInstall(){
-
     if(!_pwaPrompt){
-
-        showToast(
-            "App installation is not available in this browser yet.",
-            "info"
-        );
-
+        showToast("App installation is not available in this browser yet.","info");
         return;
-
     }
-
     try{
-
         await _pwaPrompt.prompt();
-
         const result = await _pwaPrompt.userChoice;
-
         if(result.outcome === "accepted"){
-
-            showToast(
-                "Gadget Soko has been installed.",
-                "success"
-            );
-
+            showToast("Gadget Soko has been installed.","success");
             const btn = document.getElementById("pwa-install-btn");
-
-            if(btn){
-                btn.style.display = "none";
-            }
-
+            if(btn){ btn.style.display = "none"; }
         }
-
     }catch(error){
-
         showToast("Unable to start installation.","error");
-
     }finally{
-
         dismissPwaPopup();
-
         _pwaPrompt = null;
-
     }
-
 }
-
 
 function dismissPwaPopup(){
-
     const popup = document.getElementById("pwa-popup");
-
     if(popup){
-
         popup.classList.remove("show");
-
-        setTimeout(function(){
-
-            popup.style.display = "none";
-
-        },300);
-
+        setTimeout(function(){ popup.style.display = "none"; },300);
     }
-
-    try{
-
-        sessionStorage.setItem("gsk_pwa_dismissed","1");
-
-    }catch(e){}
-
+    try{ sessionStorage.setItem("gsk_pwa_dismissed","1"); }catch(e){}
 }
 
-
 window.addEventListener("appinstalled",function(){
-
     const btn = document.getElementById("pwa-install-btn");
-
-    if(btn){
-        btn.style.display = "none";
-    }
-
+    if(btn){ btn.style.display = "none"; }
     dismissPwaPopup();
-
-    showToast(
-        "Gadget Soko is ready on your home screen.",
-        "success"
-    );
-
+    showToast("Gadget Soko is ready on your home screen.","success");
 });
-
 </script>
 
 {% block extra_js %}{% endblock %}

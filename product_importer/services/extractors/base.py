@@ -1,4 +1,3 @@
-
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from decimal import Decimal
@@ -7,19 +6,10 @@ from typing import Any
 
 @dataclass
 class ExtractedProduct:
-    """
-    Standard product structure returned by every extractor.
-
-    Stock is optional because many supplier websites disclose
-    availability without disclosing an actual quantity.
-    """
-
     title: str = ""
     product_url: str = ""
-
     external_id: str = ""
     sku: str = ""
-
     brand: str = ""
     category: str = ""
 
@@ -36,35 +26,27 @@ class ExtractedProduct:
     availability: str = ""
 
     source_platform: str = "unknown"
-
     raw_data: dict[str, Any] = field(default_factory=dict)
 
 
 class BaseExtractor(ABC):
-    """
-    Common interface for all product extractors.
-    """
-
     name = "base"
 
     @abstractmethod
     def extract(self, html: str, page_url: str) -> list[ExtractedProduct]:
         """
-        Extract products from HTML.
+        Extract product data from HTML.
 
-        Returns a list because some pages can contain
-        multiple structured products.
+        Every extractor must return a list of ExtractedProduct objects.
         """
         raise NotImplementedError
 
     @staticmethod
-    def clean_text(value):
+    def clean_text(value: Any) -> str:
         if value is None:
             return ""
 
-        if isinstance(value, list):
-            value = " ".join(
-                str(item) for item in value
-            )
+        if isinstance(value, (list, tuple, set)):
+            value = " ".join(str(item) for item in value)
 
         return " ".join(str(value).split())
