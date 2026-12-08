@@ -1,0 +1,65 @@
+
+{% extends "baseadmin.html" %}
+
+{% block title %}Import Product URL | Gadget Soko{% endblock %}
+
+{% block content %}
+<style>
+.ai-create { max-width:850px; margin:30px auto; padding:24px; }
+.ai-create-card { background:white; border:1px solid #e8ebef; border-radius:12px; padding:28px; }
+.ai-create h1 { font-size:25px; font-weight:800; color:#14243b; }
+.ai-create p { color:#718096; line-height:1.7; }
+.ai-field { margin-top:24px; }
+.ai-field label { display:block; font-weight:700; margin-bottom:9px; color:#14243b; }
+.ai-field input { width:100%; padding:14px; border:1px solid #dce1e8; border-radius:7px; font-size:14px; }
+.ai-field input:focus { outline:none; border-color:#174ea6; box-shadow:0 0 0 3px #174ea61a; }
+.ai-submit { background:#d71920; color:white; border:0; padding:13px 20px; border-radius:7px; font-weight:800; cursor:pointer; margin-top:20px; }
+.ai-back { color:#174ea6; text-decoration:none; display:inline-block; margin-bottom:20px; }
+.ai-notice { background:#f1f5f9; padding:15px; border-radius:8px; margin-top:20px; color:#475569; font-size:13px; line-height:1.7; }
+@media(max-width:600px) { .ai-create { padding:12px; margin:10px auto; } .ai-create-card { padding:19px; } }
+</style>
+
+<div class="ai-create">
+    <a href="{% url 'ai_import_dashboard' %}" class="ai-back">
+        <i class="fas fa-arrow-left"></i> Back to AI imports
+    </a>
+
+    <div class="ai-create-card">
+        <h1>Import a product</h1>
+        <p>
+            Paste the public supplier product page URL. The importer will retrieve
+            available product information, send the page data to AI for extraction,
+            and download discovered product images for your review.
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="ai-field">
+                <label for="source_url">Supplier product URL</label>
+                <input
+                    type="url"
+                    name="source_url"
+                    id="source_url"
+                    placeholder="https://supplier.com/product/example"
+                    required
+                    maxlength="2000"
+                >
+            </div>
+
+            <button type="submit" class="ai-submit">
+                <i class="fas fa-robot"></i>
+                Start AI extraction
+            </button>
+        </form>
+
+        <div class="ai-notice">
+            <strong>Important:</strong>
+            Only publicly accessible pages or supplier-authorised feeds and APIs
+            can be processed. Protected pages and access challenges will be
+            reported rather than bypassed. Supplier prices are kept separate
+            from your Gadget Soko KSh selling price.
+        </div>
+    </div>
+</div>
+{% endblock %}

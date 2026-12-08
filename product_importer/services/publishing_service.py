@@ -1,6 +1,8 @@
-
 import json
+import logging
+
 from decimal import Decimal, InvalidOperation
+from urllib.parse import urlsplit
 
 from django.core.files.storage import default_storage
 from django.db import transaction
@@ -11,6 +13,9 @@ from product_importer.models import ImportItem, ImportJob
 
 from .validator import ProductValidator
 from .image_downloader import ProductImageDownloader
+
+
+logger = logging.getLogger(__name__)
 
 
 class ProductPublishingError(Exception):
@@ -57,7 +62,9 @@ class ProductPublishingService:
     }
 
     def __init__(self, validator=None, image_downloader=None):
+
         self.validator = validator or ProductValidator()
+
         self.image_downloader = (
             image_downloader or ProductImageDownloader()
         )
@@ -68,6 +75,7 @@ class ProductPublishingService:
 
     @staticmethod
     def _json_safe(value):
+
         if value is None:
             return None
 
@@ -88,13 +96,24 @@ class ProductPublishingService:
                 if val is not None
             ]
 
-        if isinstance(value, (str, int, float, bool)):
+        if isinstance(value, float):
+
+            if value != value or value in (
+                float("inf"),
+                float("-inf"),
+            ):
+                return str(value)
+
+            return value
+
+        if isinstance(value, (str, int, bool)):
             return value
 
         return str(value)
 
     @staticmethod
     def _normalise_key(value):
+
         return (
             str(value)
             .strip()
@@ -108,7 +127,27 @@ class ProductPublishingService:
         return value not in (None, "", [], {})
 
     @staticmethod
+    def _get_dict(value):
+
+        if isinstance(value, dict):
+            return value
+
+        if isinstance(value, str):
+
+            try:
+                parsed = json.loads(value)
+
+                if isinstance(parsed, dict):
+                    return parsed
+
+            except (ValueError, TypeError):
+                pass
+
+        return {}
+
+    @staticmethod
     def _clean_list(value):
+
         if value is None:
             return []
 
@@ -125,6 +164,7 @@ class ProductPublishingService:
         seen = set()
 
         for entry in value:
+
             if entry is None or entry == "":
                 continue
 
@@ -145,6 +185,7 @@ class ProductPublishingService:
 
     @staticmethod
     def _clean_mapping(value):
+
         if isinstance(value, dict):
             return ProductPublishingService._json_safe(value)
 
@@ -157,6 +198,7 @@ class ProductPublishingService:
             return {}
 
         if isinstance(value, str):
+
             try:
                 parsed = json.loads(value)
 
@@ -173,11 +215,51 @@ class ProductPublishingService:
 
         return {}
 
+    @staticmethod
+    def _first_content(*values):
+
+        for value in values:
+
+            if ProductPublishingService._has_content(value):
+                return value
+
+        return None
+
+    # =========================================================
+    # MODEL FIELD COMPATIBILITY
+    # =========================================================
+
+    @staticmethod
+    def _get_model_field_names(instance):
+
+        return {
+            field.name
+            for field in instance._meta.concrete_fields
+        }
+
+    @classmethod
+    def _get_existing_field_value(
+        cls,
+        instance,
+        field_names,
+        default=None,
+    ):
+
+        available = cls._get_model_field_names(instance)
+
+        for field_name in field_names:
+
+            if field_name in available:
+                return getattr(instance, field_name, default)
+
+        return default
+
     # =========================================================
     # SLUG GENERATION
     # =========================================================
 
     def _make_slug(self, name):
+
         base_slug = (
             slugify(name)[:self.MAX_SLUG_LENGTH]
             or "product"
@@ -187,6 +269,7 @@ class ProductPublishingService:
         counter = 1
 
         while Product.objects.filter(slug=slug).exists():
+
             suffix = f"-{counter}"
 
             slug = (
@@ -203,25 +286,36 @@ class ProductPublishingService:
     # =========================================================
 
     def _record_error(self, item, message):
+
+        message = str(message)
+
+        # Refresh before recording the error so that we do not
+        # overwrite newer validation information with stale data.
+        try:
+            item.refresh_from_db()
+        except Exception:
+            pass
+
         errors = item.validation_errors or []
 
         if not isinstance(errors, list):
             errors = []
 
-        message = str(message)
-
-        already_recorded = any(
-            isinstance(error, dict)
-            and error.get("stage") == "publishing"
-            and error.get("message") == message
+        # Remove an identical previous publishing error.
+        errors = [
+            error
             for error in errors
-        )
+            if not (
+                isinstance(error, dict)
+                and error.get("stage") == "publishing"
+                and error.get("message") == message
+            )
+        ]
 
-        if not already_recorded:
-            errors.append({
-                "stage": "publishing",
-                "message": message,
-            })
+        errors.append({
+            "stage": "publishing",
+            "message": message,
+        })
 
         item.error_message = message
         item.validation_errors = errors
@@ -238,8 +332,11 @@ class ProductPublishingService:
 
     def _get_valid_price(self, item):
         """
-        Store price comes exclusively from selling_price_kes.
-        Supplier price and currency remain unchanged.
+        The public store price must come exclusively from
+        selling_price_kes.
+
+        Supplier prices are retained separately and must never
+        silently become the public store price.
         """
 
         raw_price = item.selling_price_kes
@@ -283,19 +380,51 @@ class ProductPublishingService:
         return price
 
     # =========================================================
+    # SUPPLIER PRICE AND CURRENCY
+    # =========================================================
+
+    def _get_supplier_information(self, item):
+        """
+        Read the supplier's original price and currency.
+
+        These values are informational. They are not used as
+        the public Gadget Soko selling price.
+        """
+
+        supplier_price = self._get_existing_field_value(
+            item,
+            ("original_price", "price"),
+        )
+
+        supplier_currency = self._get_existing_field_value(
+            item,
+            ("original_currency", "currency"),
+            "",
+        )
+
+        return {
+            "supplier_original_price": (
+                str(supplier_price)
+                if supplier_price is not None
+                else None
+            ),
+            "supplier_original_currency": (
+                str(supplier_currency or "").strip().upper()
+            ),
+        }
+
+    # =========================================================
     # STOCK HANDLING
     # =========================================================
 
     def _get_valid_stock(self, item):
         """
         Missing, blank or unconfirmed stock defaults to 10.
-        Explicitly confirmed quantities, including zero, are preserved.
+
+        Explicit quantities, including zero, are preserved.
         """
 
-        cleaned_data = item.cleaned_data or {}
-
-        if not isinstance(cleaned_data, dict):
-            cleaned_data = {}
+        cleaned_data = self._get_dict(item.cleaned_data)
 
         raw_stock = cleaned_data.get("stock")
 
@@ -309,14 +438,13 @@ class ProductPublishingService:
             or str(raw_stock).strip() == ""
             or stock_confirmed is False
         ):
-            stock = self.DEFAULT_STOCK
 
-            cleaned_data["stock"] = stock
+            cleaned_data["stock"] = self.DEFAULT_STOCK
             cleaned_data["stock_defaulted"] = True
 
             item.cleaned_data = cleaned_data
 
-            return stock
+            return self.DEFAULT_STOCK
 
         if isinstance(raw_stock, bool):
             raise ProductPublishingError(
@@ -324,7 +452,9 @@ class ProductPublishingService:
             )
 
         try:
-            stock_decimal = Decimal(str(raw_stock).strip())
+            stock_decimal = Decimal(
+                str(raw_stock).replace(",", "").strip()
+            )
 
         except (
             InvalidOperation,
@@ -367,26 +497,40 @@ class ProductPublishingService:
     # SPECIFICATION NORMALIZATION
     # =========================================================
 
-    def _get_specifications_data(self, item, validated_data=None):
+    def _get_specifications_data(
+        self,
+        item,
+        validated_data=None,
+    ):
+
         validated_data = (
             validated_data
             if isinstance(validated_data, dict)
             else {}
         )
 
-        specifications = validated_data.get("specifications")
+        cleaned_data = self._get_dict(item.cleaned_data)
+        extracted_data = self._get_dict(item.extracted_data)
 
-        if not self._has_content(specifications):
-            specifications = item.specifications
+        specifications = self._first_content(
+            validated_data.get("specifications"),
+            cleaned_data.get("specifications"),
+            item.specifications,
+            extracted_data.get("specifications"),
+        )
 
         if isinstance(specifications, str):
+
             raw = specifications.strip()
 
             if raw:
+
                 try:
                     specifications = json.loads(raw)
+
                 except (ValueError, TypeError):
                     specifications = {"details": raw}
+
             else:
                 specifications = {}
 
@@ -400,9 +544,14 @@ class ProductPublishingService:
 
         return self._json_safe(specifications)
 
-    def _get_specifications_text(self, item, validated_data=None):
+    def _get_specifications_text(
+        self,
+        item,
+        validated_data=None,
+    ):
         """
         Product.specifications is a TextField.
+
         Store structured specifications as readable JSON text.
         """
 
@@ -422,27 +571,22 @@ class ProductPublishingService:
     # NORMALIZED PRODUCT CONTENT
     # =========================================================
 
-    def _get_product_details(self, item, validated_data=None):
+    def _get_product_details(
+        self,
+        item,
+        validated_data=None,
+    ):
         """
-        Combine original extracted content, AI-normalized content,
-        cleaned data and the latest validator output.
+        Combine supplier extraction, AI normalization,
+        cleaned content and validator output.
 
-        Existing supplier-specific keys are preserved.
+        Supplier-specific information is preserved.
         """
 
         details = self._clean_mapping(item.product_details)
 
-        extracted_data = (
-            item.extracted_data
-            if isinstance(item.extracted_data, dict)
-            else {}
-        )
-
-        cleaned_data = (
-            item.cleaned_data
-            if isinstance(item.cleaned_data, dict)
-            else {}
-        )
+        extracted_data = self._get_dict(item.extracted_data)
+        cleaned_data = self._get_dict(item.cleaned_data)
 
         validated_data = (
             validated_data
@@ -462,54 +606,61 @@ class ProductPublishingService:
             ),
         ]
 
-        # Original content is retained; newer normalized values
-        # take priority when they contain actual content.
+        # Merge supplier, AI-cleaned and validated details.
         for source in sources:
+
             for key, value in source.items():
+
                 if self._has_content(value):
                     details[key] = value
 
-        # Recover normalized content from separate fields.
+        # Recover content saved in separate fields.
         for field in self.CONTENT_FIELDS:
-            value = validated_data.get(field)
 
-            if not self._has_content(value):
-                value = cleaned_data.get(field)
-
-            if not self._has_content(value):
-                value = extracted_data.get(field)
+            value = self._first_content(
+                validated_data.get(field),
+                cleaned_data.get(field),
+                extracted_data.get(field),
+            )
 
             if self._has_content(value):
                 details[field] = value
 
-        # Support alternate feature field names.
+        # Support alternative feature names.
         if not details.get("features"):
+
             for source in (
                 validated_data,
                 cleaned_data,
                 extracted_data,
             ):
+
                 for key, value in source.items():
+
                     if (
                         self._normalise_key(key)
                         in self.FEATURE_ALIASES
                         and self._has_content(value)
                     ):
+
                         details["features"] = self._clean_list(value)
                         break
 
                 if details.get("features"):
                     break
 
-        # Recover feature lists from specifications.
+        # Recover features stored inside specifications.
         specifications = self._get_specifications_data(
             item,
             validated_data,
         )
 
         if isinstance(specifications, dict):
+
             for key, value in specifications.items():
+
                 if self._normalise_key(key) in self.FEATURE_ALIASES:
+
                     existing = self._clean_list(
                         details.get("features", [])
                     )
@@ -527,6 +678,7 @@ class ProductPublishingService:
             "faq",
             "buying_guide",
         ):
+
             details[field] = self._clean_list(
                 details.get(field, [])
             )
@@ -535,6 +687,7 @@ class ProductPublishingService:
         sections = details.get("sections", [])
 
         if isinstance(sections, dict):
+
             sections = [
                 {
                     "title": title,
@@ -549,10 +702,13 @@ class ProductPublishingService:
         clean_sections = []
 
         for section in self._clean_list(sections):
+
             if not isinstance(section, dict):
                 continue
 
-            title = str(section.get("title", "")).strip()
+            title = str(
+                section.get("title", "")
+            ).strip()
 
             items = section.get("items", [])
 
@@ -565,6 +721,7 @@ class ProductPublishingService:
             items = self._clean_list(items)
 
             if title and items:
+
                 clean_sections.append({
                     "title": title,
                     "items": items,
@@ -577,25 +734,110 @@ class ProductPublishingService:
 
         if isinstance(warranty, (dict, list)):
             details["warranty"] = self._json_safe(warranty)
-        else:
-            details["warranty"] = str(warranty or "").strip()
 
-        # Normalize additional details without discarding
-        # supplier-specific nested information.
+        else:
+            details["warranty"] = str(
+                warranty or ""
+            ).strip()
+
+        # Preserve additional information.
         details["additional_details"] = self._clean_mapping(
             details.get("additional_details", {})
         )
 
-        # Keep specifications available inside product_details too.
+        # Keep specifications accessible in product_details too.
         details["specifications"] = specifications
 
         return self._json_safe(details)
+
+    # =========================================================
+    # DESCRIPTION FALLBACKS
+    # =========================================================
+
+    def _get_descriptions(self, item):
+
+        cleaned_data = self._get_dict(item.cleaned_data)
+        extracted_data = self._get_dict(item.extracted_data)
+
+        short_description = self._first_content(
+            item.short_description,
+            cleaned_data.get("short_description"),
+            extracted_data.get("short_description"),
+        )
+
+        detailed_description = self._first_content(
+            item.detailed_description,
+            cleaned_data.get("detailed_description"),
+            cleaned_data.get("description"),
+            extracted_data.get("detailed_description"),
+            extracted_data.get("description"),
+        )
+
+        if not short_description and detailed_description:
+            short_description = str(detailed_description)[:300]
+
+        if not detailed_description and short_description:
+            detailed_description = short_description
+
+        return {
+            "short_description": str(
+                short_description or ""
+            )[:300],
+
+            "detailed_description": str(
+                detailed_description or ""
+            ),
+        }
+
+    # =========================================================
+    # IMAGE URL COLLECTION
+    # =========================================================
+
+    def _get_validated_images(self, validation):
+
+        image_urls = validation.get("valid_image_urls") or []
+
+        if isinstance(image_urls, str):
+            image_urls = [image_urls]
+
+        if not isinstance(image_urls, (list, tuple)):
+            return []
+
+        result = []
+        seen = set()
+
+        for image_url in image_urls:
+
+            if not isinstance(image_url, str):
+                continue
+
+            image_url = image_url.strip()
+
+            if not image_url:
+                continue
+
+            parsed = urlsplit(image_url)
+
+            if (
+                parsed.scheme not in ("http", "https")
+                or not parsed.hostname
+            ):
+                continue
+
+            normalized = image_url.split("#", 1)[0]
+
+            if normalized not in seen:
+                seen.add(normalized)
+                result.append(normalized)
+
+        return result
 
     # =========================================================
     # DUPLICATE HANDLING
     # =========================================================
 
     def _mark_duplicate(self, item, duplicate):
+
         item.duplicate_product = duplicate
         item.status = ImportItem.Status.DUPLICATE
 
@@ -623,28 +865,41 @@ class ProductPublishingService:
     # =========================================================
 
     def _cleanup_storage_files(self, file_names):
+
         for file_name in set(file_names):
+
             if not file_name:
                 continue
 
             try:
+
                 if default_storage.exists(file_name):
                     default_storage.delete(file_name)
+
             except Exception:
-                pass
+                logger.exception(
+                    "Could not clean up publication image %s",
+                    file_name,
+                )
 
     def _collect_image_files(self, product, image_result=None):
+
         file_names = set()
 
         if product is not None:
+
             try:
+
                 if product.image and product.image.name:
                     file_names.add(product.image.name)
+
             except (ValueError, OSError):
                 pass
 
             try:
+
                 for additional_image in product.images.all():
+
                     if (
                         additional_image.image
                         and additional_image.image.name
@@ -652,14 +907,18 @@ class ProductPublishingService:
                         file_names.add(
                             additional_image.image.name
                         )
+
             except Exception:
                 pass
 
         if isinstance(image_result, dict):
+
             results = image_result.get("results", [])
 
             if isinstance(results, list):
+
                 for result in results:
+
                     if not isinstance(result, dict):
                         continue
 
@@ -675,8 +934,11 @@ class ProductPublishingService:
     # =========================================================
 
     def publish_item(self, item, *, allow_draft=False):
+
         if not isinstance(item, ImportItem):
-            raise TypeError("Expected an ImportItem instance.")
+            raise TypeError(
+                "Expected an ImportItem instance."
+            )
 
         if not item.pk:
             raise ProductPublishingError(
@@ -689,6 +951,7 @@ class ProductPublishingService:
         product_created = False
 
         try:
+
             with transaction.atomic():
 
                 item = (
@@ -704,41 +967,60 @@ class ProductPublishingService:
                     .get(pk=item.pk)
                 )
 
-                # Publishing mode.
+                # -------------------------------------------------
+                # PUBLISHING MODE
+                # -------------------------------------------------
+
                 if (
                     item.job.publishing_mode
                     != ImportJob.PublishingMode.AUTOMATIC
                     and not allow_draft
                 ):
+
                     raise ProductPublishingError(
                         "This job requires manual review. "
                         "Explicitly approve the item before publishing."
                     )
 
-                # Approval status.
+                # -------------------------------------------------
+                # APPROVAL STATUS
+                # -------------------------------------------------
+
                 if item.status != ImportItem.Status.APPROVED:
+
                     raise ProductPublishingError(
                         "Only approved import items can be published."
                     )
 
                 if item.product_id:
+
                     raise ProductPublishingError(
                         "This import item is already linked to a product."
                     )
 
-                # Final selling price.
+                # -------------------------------------------------
+                # FINAL SELLING PRICE
+                # -------------------------------------------------
+
                 price = self._get_valid_price(item)
 
-                # Stock.
+                # -------------------------------------------------
+                # STOCK
+                # -------------------------------------------------
+
                 stock_quantity = self._get_valid_stock(item)
 
-                # Validation.
+                # -------------------------------------------------
+                # VALIDATION
+                # -------------------------------------------------
+
                 validation = self.validator.validate(
                     item,
                     for_publication=True,
                 )
 
                 if not isinstance(validation, dict):
+
                     raise ProductPublishingError(
                         "The product validator returned an invalid result."
                     )
@@ -749,6 +1031,7 @@ class ProductPublishingService:
                     return self._mark_duplicate(item, duplicate)
 
                 if not validation.get("is_valid", False):
+
                     errors = validation.get("errors", [])
 
                     if not isinstance(errors, list):
@@ -756,7 +1039,9 @@ class ProductPublishingService:
 
                     raise ProductPublishingError(
                         "Validation failed: "
-                        + "; ".join(str(error) for error in errors)
+                        + "; ".join(
+                            str(error) for error in errors
+                        )
                     )
 
                 validated_data = validation.get(
@@ -767,75 +1052,102 @@ class ProductPublishingService:
                 if not isinstance(validated_data, dict):
                     validated_data = {}
 
-                # Category and brand.
+                # -------------------------------------------------
+                # BRAND AND CATEGORY
+                # -------------------------------------------------
+
                 category = validation.get("matched_category")
                 brand = validation.get("matched_brand")
 
                 if category is None:
+
                     raise ProductPublishingError(
                         "Select a valid store category before publishing."
                     )
 
-                # Product title.
+                # -------------------------------------------------
+                # TITLE
+                # -------------------------------------------------
+
                 title = (item.title or "").strip()
 
                 if not title:
+
                     raise ProductPublishingError(
                         "A product title is required."
                     )
 
                 if len(title) > 255:
+
                     raise ProductPublishingError(
                         "Product title exceeds the store's "
                         "255-character limit."
                     )
 
-                # Images.
-                image_urls = (
-                    validation.get("valid_image_urls") or []
-                )
+                # -------------------------------------------------
+                # IMAGES
+                # -------------------------------------------------
+
+                image_urls = self._get_validated_images(validation)
 
                 if not image_urls:
+
                     raise ProductPublishingError(
                         "At least one valid product image URL "
                         "is required."
                     )
 
-                # Specifications.
+                # -------------------------------------------------
+                # PRODUCT CONTENT
+                # -------------------------------------------------
+
                 specifications_text = self._get_specifications_text(
                     item,
                     validated_data,
                 )
 
-                # Structured product content.
                 product_details = self._get_product_details(
                     item,
                     validated_data,
                 )
 
-                # Descriptions.
-                short_description = (
-                    item.short_description or ""
-                )[:300]
+                descriptions = self._get_descriptions(item)
 
-                detailed_description = (
-                    item.detailed_description or ""
+                short_description = descriptions["short_description"]
+                detailed_description = descriptions["detailed_description"]
+
+                # -------------------------------------------------
+                # SUPPLIER INFORMATION
+                # -------------------------------------------------
+
+                supplier_information = (
+                    self._get_supplier_information(item)
                 )
 
-                # Create product.
+                # -------------------------------------------------
+                # CREATE STORE PRODUCT
+                # -------------------------------------------------
+
                 product = Product.objects.create(
                     name=title,
                     slug=self._make_slug(title),
+
+                    # Public price is the approved KSh selling price.
                     price=price,
+
                     category=category,
                     brand=brand,
                     stock=stock_quantity,
+
                     short_description=short_description,
                     detailed_description=detailed_description,
+
                     specifications=specifications_text,
                     product_details=product_details,
+
                     focus_keyword=title[:255],
                     seo_title=title[:255],
+
                     meta_description=(
                         short_description or title
                     )[:320],
@@ -843,7 +1155,10 @@ class ProductPublishingService:
 
                 product_created = True
 
-                # Download images.
+                # -------------------------------------------------
+                # DOWNLOAD PRODUCT IMAGES
+                # -------------------------------------------------
+
                 image_result = (
                     self.image_downloader.download_images(
                         product,
@@ -852,6 +1167,7 @@ class ProductPublishingService:
                 )
 
                 if not isinstance(image_result, dict):
+
                     raise ProductPublishingError(
                         "The image downloader returned an invalid result."
                     )
@@ -860,10 +1176,12 @@ class ProductPublishingService:
                     images_saved = int(
                         image_result.get("images_saved", 0)
                     )
+
                 except (TypeError, ValueError):
                     images_saved = 0
 
                 if images_saved < 1:
+
                     raise ProductPublishingError(
                         "No product images could be downloaded. "
                         "The product will not be published."
@@ -872,47 +1190,71 @@ class ProductPublishingService:
                 product.refresh_from_db()
 
                 if not product.image:
+
                     raise ProductPublishingError(
                         "The product's main image was not saved."
                     )
 
-                # Final import data.
-                final_cleaned_data = (
-                    dict(item.cleaned_data)
-                    if isinstance(item.cleaned_data, dict)
-                    else {}
-                )
+                # -------------------------------------------------
+                # PRESERVE FINAL IMPORT DATA
+                # -------------------------------------------------
+
+                final_cleaned_data = self._get_dict(
+                    item.cleaned_data
+                ).copy()
 
                 final_cleaned_data.update(validated_data)
-
-                stock_defaulted = (
-                    item.cleaned_data.get(
-                        "stock_defaulted",
-                        False,
-                    )
-                    if isinstance(item.cleaned_data, dict)
-                    else False
-                )
 
                 final_cleaned_data.update({
                     "stock": stock_quantity,
                     "selling_price_kes": str(price),
+
+                    "supplier_original_price": (
+                        supplier_information[
+                            "supplier_original_price"
+                        ]
+                    ),
+
+                    "supplier_original_currency": (
+                        supplier_information[
+                            "supplier_original_currency"
+                        ]
+                    ),
+
                     "selected_brand_id": (
                         brand.pk if brand else None
                     ),
+
                     "selected_category_id": category.pk,
+
                     "brand_was_cleared": item.brand_was_cleared,
+
                     "published_product_id": product.pk,
+
                     "images_saved": images_saved,
-                    "stock_defaulted": stock_defaulted,
+
+                    "stock_defaulted": bool(
+                        final_cleaned_data.get(
+                            "stock_defaulted",
+                            False,
+                        )
+                    ),
+
                     "published_product_details": product_details,
                 })
 
-                # Link import item.
+                # -------------------------------------------------
+                # LINK IMPORT ITEM
+                # -------------------------------------------------
+
                 item.product = product
                 item.status = ImportItem.Status.IMPORTED
                 item.error_message = ""
-                item.cleaned_data = final_cleaned_data
+
+                item.cleaned_data = self._json_safe(
+                    final_cleaned_data
+                )
+
                 item.validation_errors = []
 
                 item.save(update_fields=[
@@ -937,18 +1279,42 @@ class ProductPublishingService:
                     "product_id": product.pk,
                     "product_name": product.name,
                     "selling_price_kes": str(price),
+
+                    "supplier_original_price": (
+                        supplier_information[
+                            "supplier_original_price"
+                        ]
+                    ),
+
+                    "supplier_original_currency": (
+                        supplier_information[
+                            "supplier_original_currency"
+                        ]
+                    ),
+
                     "stock": stock_quantity,
                     "images_saved": images_saved,
-                    "image_errors": image_result.get("errors", []),
+
+                    "image_errors": image_result.get(
+                        "errors",
+                        [],
+                    ),
                 }
 
             return result
 
         except Exception as exc:
 
-            # Only clean files if this attempt created the product.
-            # Never collect or delete files from an existing product.
+            logger.exception(
+                "Product publication failed for ImportItem %s",
+                item.pk,
+            )
+
+            # Database transactions cannot roll back files written
+            # to external storage. Remove files from this failed
+            # publication attempt.
             if product_created and product is not None:
+
                 downloaded_files.update(
                     self._collect_image_files(
                         product,
@@ -960,8 +1326,12 @@ class ProductPublishingService:
 
             try:
                 self._record_error(item, exc)
+
             except Exception:
-                pass
+                logger.exception(
+                    "Could not record publishing error for ImportItem %s",
+                    item.pk,
+                )
 
             if isinstance(exc, ProductPublishingError):
                 raise
@@ -975,7 +1345,9 @@ class ProductPublishingService:
     # =========================================================
 
     def close(self):
+
         if self.image_downloader:
+
             close_method = getattr(
                 self.image_downloader,
                 "close",
@@ -983,4 +1355,11 @@ class ProductPublishingService:
             )
 
             if callable(close_method):
-                close_method()
+
+                try:
+                    close_method()
+
+                except Exception:
+                    logger.exception(
+                        "Error closing product image downloader."
+                    )

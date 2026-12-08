@@ -215,18 +215,56 @@ class WebsiteFetcher:
                 "The download exceeds the maximum allowed size."
             )
 
+    
     @staticmethod
     def _check_status(response):
-        if response.status_code in (403, 429, 503):
-            raise FetchError(
-                f"Website denied or limited the request "
-                f"(HTTP {response.status_code}). "
-                "Access challenges and rate limits are not bypassed."
+        status = response.status_code
+
+        cloudflare_challenge = (
+            response.headers.get("cf-mitigated", "").lower()
+            == "challenge"
+        )
+
+        server = response.headers.get("server", "").lower()
+        ray_id = response.headers.get("cf-ray", "")
+
+        if cloudflare_challenge:
+            details = (
+                f"HTTP {status}; "
+                f"server={server or 'unknown'}"
             )
 
-        if not 200 <= response.status_code < 300:
+            if ray_id:
+                details += f"; Cloudflare-Ray-ID={ray_id}"
+
             raise FetchError(
-                f"Website returned HTTP {response.status_code}."
+                "Cloudflare access challenge detected. "
+                "The supplier requires an authorised access method. "
+                f"{details}"
+            )
+
+        if status == 403:
+            raise FetchError(
+                "The supplier denied the import request (HTTP 403). "
+                "The website may require authorised access or "
+                "supplier approval."
+            )
+
+        if status == 429:
+            raise FetchError(
+                "The supplier rate-limited the import request (HTTP 429). "
+                "Retry only according to the supplier's permitted "
+                "request limits."
+            )
+
+        if status == 503:
+            raise FetchError(
+                "The supplier is temporarily unavailable (HTTP 503)."
+            )
+
+        if not 200 <= status < 300:
+            raise FetchError(
+                f"Website returned HTTP {status}."
             )
 
     def _read_limited_body(self, response, maximum):

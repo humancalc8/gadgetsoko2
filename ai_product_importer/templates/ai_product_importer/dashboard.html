@@ -1,0 +1,137 @@
+
+{% extends "baseadmin.html" %}
+
+{% block title %}AI Product Importer | Gadget Soko{% endblock %}
+
+{% block content %}
+<style>
+.ai-wrap { padding: 24px; color: #14243b; }
+.ai-header { display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; margin-bottom:25px; }
+.ai-header h1 { margin:0; font-size:25px; font-weight:800; }
+.ai-subtitle { color:#718096; margin-top:6px; }
+.ai-btn { display:inline-flex; align-items:center; justify-content:center; padding:11px 17px; border-radius:7px; background:#d71920; color:white; text-decoration:none; font-weight:700; border:0; cursor:pointer; }
+.ai-btn:hover { background:#b9151b; color:white; }
+.ai-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:15px; margin-bottom:25px; }
+.ai-stat { background:white; border:1px solid #e8ebef; border-radius:10px; padding:19px; }
+.ai-stat span { display:block; color:#718096; font-size:13px; }
+.ai-stat strong { display:block; font-size:27px; margin-top:8px; }
+.ai-panel { background:white; border:1px solid #e8ebef; border-radius:10px; overflow:hidden; }
+.ai-panel-head { padding:18px 20px; border-bottom:1px solid #edf0f3; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.ai-panel-head h2 { font-size:17px; margin:0; font-weight:800; }
+.ai-table-wrap { overflow-x:auto; }
+.ai-table { width:100%; border-collapse:collapse; min-width:750px; }
+.ai-table th,.ai-table td { padding:14px 17px; text-align:left; border-bottom:1px solid #edf0f3; font-size:13px; }
+.ai-table th { background:#f8f9fb; color:#65748b; font-weight:700; }
+.ai-table td a { color:#174ea6; font-weight:700; text-decoration:none; }
+.ai-status { display:inline-block; padding:5px 9px; border-radius:20px; font-size:11px; font-weight:800; background:#edf2f7; color:#475569; }
+.ai-status.review { background:#fff4d6; color:#946200; }
+.ai-status.published { background:#dcfce7; color:#166534; }
+.ai-status.failed { background:#fee2e2; color:#991b1b; }
+.ai-empty { padding:45px 20px; text-align:center; color:#718096; }
+.ai-empty h3 { color:#14243b; margin-bottom:8px; }
+@media(max-width:800px) {
+    .ai-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .ai-wrap { padding:15px; }
+}
+@media(max-width:450px) {
+    .ai-stats { grid-template-columns:1fr 1fr; gap:9px; }
+    .ai-stat { padding:13px; }
+}
+</style>
+
+<div class="ai-wrap">
+    <div class="ai-header">
+        <div>
+            <h1>AI Product Importer</h1>
+            <div class="ai-subtitle">
+                Extract supplier product information and images for review before publishing.
+            </div>
+        </div>
+        <a href="{% url 'ai_import_create' %}" class="ai-btn">
+            <i class="fas fa-plus"></i>&nbsp; Import Product URL
+        </a>
+    </div>
+
+    <div class="ai-stats">
+        <div class="ai-stat">
+            <span>Total imports</span>
+            <strong>{{ counts.total }}</strong>
+        </div>
+        <div class="ai-stat">
+            <span>Awaiting review</span>
+            <strong>{{ counts.review }}</strong>
+        </div>
+        <div class="ai-stat">
+            <span>Published</span>
+            <strong>{{ counts.published }}</strong>
+        </div>
+        <div class="ai-stat">
+            <span>Failed</span>
+            <strong>{{ counts.failed }}</strong>
+        </div>
+    </div>
+
+    <div class="ai-panel">
+        <div class="ai-panel-head">
+            <h2>Recent AI imports</h2>
+            <span>{{ imports|length }} records</span>
+        </div>
+
+        {% if imports %}
+        <div class="ai-table-wrap">
+            <table class="ai-table">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Supplier</th>
+                        <th>Status</th>
+                        <th>KSh selling price</th>
+                        <th>Images</th>
+                        <th>Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in imports %}
+                    <tr>
+                        <td>
+                            <strong>{{ item.title|default:"Product not extracted" }}</strong>
+                            {% if item.model_number %}
+                            <br><small>{{ item.model_number }}</small>
+                            {% endif %}
+                        </td>
+                        <td>{{ item.source_domain|default:"Supplier website" }}</td>
+                        <td>
+                            <span class="ai-status {{ item.status }}">
+                                {{ item.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if item.selling_price_kes %}
+                                KSh {{ item.selling_price_kes|floatformat:2 }}
+                            {% else %}
+                                <span style="color:#94a3b8">Not set</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ item.images.count }}</td>
+                        <td>{{ item.created_at|date:"d M Y, H:i" }}</td>
+                        <td>
+                            <a href="{% url 'ai_import_detail' item.pk %}">Open record →</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="ai-empty">
+            <h3>No AI imports yet</h3>
+            <p>Paste a supplier product URL to begin your first import.</p>
+            <a href="{% url 'ai_import_create' %}" class="ai-btn">
+                Start importing
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

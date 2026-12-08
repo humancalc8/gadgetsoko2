@@ -1,5 +1,6 @@
 
 from decimal import Decimal, InvalidOperation
+from urllib.parse import urlsplit
 
 from django.core.validators import URLValidator
 from django.core.exceptions import ValidationError
@@ -7,18 +8,22 @@ from django.core.exceptions import ValidationError
 from app.models import Product, Brand, Category
 from product_importer.models import ImportItem
 
+
 class ProductValidator:
     """
-    Validates extracted and reviewed products before approval
-    or publication to the Gadget Soko catalogue.
+    Validates imported products before approval and publication.
 
-    Missing or unconfirmed stock defaults to 10 units.
+    Pricing:
+    - Supplier price and currency are source information.
+    - Foreign supplier currencies are accepted.
+    - Exchange rates are optional.
+    - Cost price and profit margin are optional.
+    - The final KSh selling price must be entered by an administrator.
+    - Supplier prices are never used as the public selling price.
 
-    Original supplier price and currency remain separate from
-    the administrator-approved KSh selling price.
-
-    Foreign currency prices require an explicitly configured
-    exchange rate to KSh.
+    Stock:
+    - Missing or unconfirmed stock defaults to 10.
+    - Explicitly confirmed zero stock is preserved.
     """
 
     MAX_PRODUCT_PRICE = Decimal("99999999.99")
@@ -41,7 +46,12 @@ class ProductValidator:
 
         try:
             number = Decimal(str(value).strip())
-        except (InvalidOperation, TypeError, ValueError):
+        except (
+            InvalidOperation,
+            TypeError,
+            ValueError,
+            AttributeError,
+        ):
             return None
 
         if not number.is_finite():
@@ -64,17 +74,58 @@ class ProductValidator:
         return price
 
     # =========================================================
+    # STOCK CONFIRMATION
+    # =========================================================
+
+    def _is_confirmed(self, value):
+        """
+        Interpret explicit stock confirmation safely.
+
+        Missing, blank or unrecognised values are treated
+        as unconfirmed.
+        """
+
+        if value is True:
+            return True
+
+        if value is False or value is None:
+            return False
+
+        if isinstance(value, str):
+            normalized = value.strip().lower()
+
+            return normalized in {
+                "true",
+                "1",
+                "yes",
+                "confirmed",
+            }
+
+        if isinstance(value, int):
+            return value == 1
+
+        return False
+
+    # =========================================================
     # PRICING VALIDATION
     # =========================================================
 
-    def _validate_pricing(self, item, for_publication=False):
+    def _validate_pricing(
+        self,
+        item,
+        for_publication=False,
+    ):
         errors = []
         warnings = []
 
+        # Original supplier price.
         source_price = self._parse_price(item.price)
 
-        currency = (item.currency or "").strip().upper()
+        currency = (
+            item.currency or ""
+        ).strip().upper()
 
+        # Optional administrator-entered pricing information.
         exchange_rate = self._parse_decimal(
             item.exchange_rate_to_kes
         )
@@ -91,9 +142,14 @@ class ProductValidator:
             item.profit_margin_percent
         )
 
+        # -----------------------------------------------------
+        # SUPPLIER PRICE
+        # -----------------------------------------------------
+
         if source_price is None:
             warnings.append(
-                "Original supplier price is missing or invalid."
+                "Original supplier price is missing or invalid. "
+                "You can still enter the store's KSh selling price."
             )
 
         if not currency:
@@ -101,23 +157,48 @@ class ProductValidator:
                 "Supplier currency was not identified."
             )
 
-        if currency == "KES":
-            if exchange_rate is not None and exchange_rate != Decimal("1"):
-                errors.append(
-                    "KES products must use an exchange rate of 1."
+        # -----------------------------------------------------
+        # EXCHANGE RATE
+        # -----------------------------------------------------
+
+        if exchange_rate is not None:
+            if exchange_rate <= 0:
+                warnings.append(
+                    "The configured exchange rate must be positive."
                 )
 
-        elif currency and source_price is not None:
-            if exchange_rate is None or exchange_rate <= 0:
-                message = (
-                    "A positive, explicitly confirmed exchange rate "
-                    "to KSh is required for foreign-currency products."
+            elif (
+                currency == "KES"
+                and exchange_rate != Decimal("1")
+            ):
+                warnings.append(
+                    "KES supplier prices normally use an exchange "
+                    "rate of 1."
                 )
 
-                if for_publication:
-                    errors.append(message)
-                else:
-                    warnings.append(message)
+        elif (
+            currency
+            and currency != "KES"
+            and source_price is not None
+        ):
+            warnings.append(
+                "No exchange rate has been configured. "
+                "The supplier price is retained in its original "
+                "currency and does not prevent publication."
+            )
+
+        # -----------------------------------------------------
+        # COST PRICE
+        # -----------------------------------------------------
+
+        if cost_price_kes is None:
+            warnings.append(
+                "A KSh cost price has not been entered."
+            )
+
+        # -----------------------------------------------------
+        # PROFIT MARGIN
+        # -----------------------------------------------------
 
         if margin is not None:
             if margin < 0 or margin >= 100:
@@ -126,80 +207,17 @@ class ProductValidator:
                     "and less than 100%."
                 )
 
-        elif for_publication:
-            errors.append(
-                "Enter a gross profit margin before publishing."
-            )
+        # Margin is optional. Administrators can enter the
+        # final KSh selling price directly.
 
-        if (
-            source_price is not None
-            and currency
-            and (
-                currency == "KES"
-                or (
-                    exchange_rate is not None
-                    and exchange_rate > 0
-                )
-            )
-        ):
-            effective_rate = (
-                Decimal("1")
-                if currency == "KES"
-                else exchange_rate
-            )
+        # -----------------------------------------------------
+        # FINAL SELLING PRICE
+        # -----------------------------------------------------
 
-            expected_cost = (
-                source_price * effective_rate
-            ).quantize(Decimal("0.01"))
-
-            if cost_price_kes is not None:
-                if cost_price_kes != expected_cost:
-                    errors.append(
-                        "The KSh cost price does not match the "
-                        "supplier price and exchange rate. "
-                        "Recalculate the pricing."
-                    )
-
-            elif for_publication:
-                errors.append(
-                    "KSh cost price has not been calculated."
-                )
-
-            else:
-                warnings.append(
-                    "KSh cost price has not been calculated."
-                )
-
-            if margin is not None and Decimal("0") <= margin < Decimal("100"):
-                expected_selling_price = (
-                    expected_cost
-                    / (
-                        Decimal("1")
-                        - margin / Decimal("100")
-                    )
-                ).quantize(Decimal("0.01"))
-
-                if selling_price_kes is not None:
-                    if selling_price_kes != expected_selling_price:
-                        errors.append(
-                            "The KSh selling price does not match "
-                            "the configured gross profit margin. "
-                            "Recalculate the pricing."
-                        )
-
-                elif for_publication:
-                    errors.append(
-                        "Final KSh selling price has not been calculated."
-                    )
-
-                else:
-                    warnings.append(
-                        "Final KSh selling price has not been calculated."
-                    )
-
-        elif selling_price_kes is None:
+        if selling_price_kes is None:
             message = (
-                "Enter a valid final selling price in KSh."
+                "Enter a valid final selling price in KSh "
+                "before publishing."
             )
 
             if for_publication:
@@ -219,30 +237,22 @@ class ProductValidator:
         }
 
     # =========================================================
-    # STOCK HELPERS
+    # STOCK VALIDATION
     # =========================================================
 
     def _resolve_stock(self, cleaned_data):
-        """
-        Return a valid stock quantity.
-
-        Missing, blank, or unconfirmed stock defaults to 10.
-
-        Explicitly confirmed quantities, including zero,
-        are preserved.
-        """
-
         raw_stock = cleaned_data.get("stock")
 
-        stock_confirmed = cleaned_data.get(
-            "stock_confirmed",
-            True,
+        # Important: stock is NOT assumed to be confirmed
+        # when the confirmation field is missing.
+        stock_confirmed = self._is_confirmed(
+            cleaned_data.get("stock_confirmed", False)
         )
 
         if (
             raw_stock is None
             or str(raw_stock).strip() == ""
-            or stock_confirmed is False
+            or not stock_confirmed
         ):
             cleaned_data["stock"] = self.DEFAULT_STOCK
             cleaned_data["stock_defaulted"] = True
@@ -256,9 +266,8 @@ class ProductValidator:
 
         try:
             stock_decimal = Decimal(
-                str(raw_stock).strip()
+                str(raw_stock).replace(",", "").strip()
             )
-
         except (
             InvalidOperation,
             TypeError,
@@ -309,7 +318,9 @@ class ProductValidator:
         if job.selected_brand_id:
             return job.selected_brand
 
-        brand_name = (item.brand_name or "").strip()
+        brand_name = (
+            item.brand_name or ""
+        ).strip()
 
         if not brand_name:
             return None
@@ -349,8 +360,10 @@ class ProductValidator:
     def _valid_images(self, image_urls):
         valid_urls = []
 
-        if not isinstance(image_urls, list):
+        if not isinstance(image_urls, (list, tuple)):
             return valid_urls
+
+        seen = set()
 
         for url in image_urls:
             if not isinstance(url, str):
@@ -363,19 +376,34 @@ class ProductValidator:
 
             try:
                 self.url_validator(url)
-                valid_urls.append(url)
 
-            except ValidationError:
+                parsed = urlsplit(url)
+
+                if (
+                    parsed.scheme not in ("http", "https")
+                    or not parsed.hostname
+                ):
+                    continue
+
+                normalized = url.split("#", 1)[0]
+
+                if normalized not in seen:
+                    seen.add(normalized)
+                    valid_urls.append(normalized)
+
+            except (ValidationError, ValueError):
                 continue
 
-        return list(dict.fromkeys(valid_urls))
+        return valid_urls
 
     # =========================================================
     # DUPLICATE DETECTION
     # =========================================================
 
     def _find_duplicate(self, item):
-        title = (item.title or "").strip()
+        title = (
+            item.title or ""
+        ).strip()
 
         if not title:
             return None
@@ -395,7 +423,12 @@ class ProductValidator:
     # MAIN VALIDATION
     # =========================================================
 
-    def validate(self, item, *, for_publication=False):
+    def validate(
+        self,
+        item,
+        *,
+        for_publication=False,
+    ):
         if not isinstance(item, ImportItem):
             raise TypeError(
                 "ProductValidator requires an ImportItem instance."
@@ -404,9 +437,17 @@ class ProductValidator:
         errors = []
         warnings = []
 
-        title = (item.title or "").strip()
-        brand_name = (item.brand_name or "").strip()
-        category_name = (item.source_category or "").strip()
+        title = (
+            item.title or ""
+        ).strip()
+
+        brand_name = (
+            item.brand_name or ""
+        ).strip()
+
+        category_name = (
+            item.source_category or ""
+        ).strip()
 
         cleaned_data = (
             dict(item.cleaned_data)
@@ -430,7 +471,9 @@ class ProductValidator:
         # -----------------------------------------------------
 
         if not title:
-            errors.append("Product title is missing.")
+            errors.append(
+                "Product title is missing."
+            )
 
         elif len(title) > self.MAX_PRODUCT_NAME_LENGTH:
             errors.append(
@@ -543,14 +586,26 @@ class ProductValidator:
             )
 
         # -----------------------------------------------------
-        # CLEANED DATA
+        # PRESERVE SUPPLIER INFORMATION
         # -----------------------------------------------------
 
         cleaned_data.update({
             "title": title,
+
             "brand_name": brand_name,
+
             "source_category": category_name,
 
+            # Preserve the exact original supplier value.
+            "supplier_original_price": (
+                str(item.price)
+                if item.price is not None
+                else ""
+            ),
+
+            "supplier_original_currency": pricing["currency"],
+
+            # Normalized source price and currency.
             "price": (
                 str(pricing["source_price"])
                 if pricing["source_price"] is not None
@@ -559,6 +614,7 @@ class ProductValidator:
 
             "currency": pricing["currency"],
 
+            # Optional administrative pricing information.
             "exchange_rate_to_kes": (
                 str(pricing["exchange_rate"])
                 if pricing["exchange_rate"] is not None
@@ -577,6 +633,7 @@ class ProductValidator:
                 else ""
             ),
 
+            # This is the only price used as the public store price.
             "selling_price_kes": (
                 str(pricing["selling_price_kes"])
                 if pricing["selling_price_kes"] is not None
@@ -584,9 +641,13 @@ class ProductValidator:
             ),
 
             "stock": stock_quantity,
+
             "short_description": short_description,
+
             "detailed_description": detailed_description,
+
             "specifications": specifications,
+
             "image_urls": valid_image_urls,
 
             "selected_brand_id": (
@@ -610,15 +671,24 @@ class ProductValidator:
 
         return {
             "is_valid": not errors,
+
             "errors": errors,
+
             "warnings": warnings,
+
             "matched_brand": matched_brand,
+
             "matched_category": matched_category,
+
             "source_brand_name": brand_name,
+
             "source_category_name": category_name,
+
             "valid_image_urls": valid_image_urls,
+
             "duplicate_item": None,
+
             "duplicate_product": duplicate_product,
+
             "cleaned_data": cleaned_data,
         }
-        

@@ -22,17 +22,24 @@ class ExtractorRegistry:
     2. JSON-LD structured product data.
     3. Generic HTML extraction.
 
+    Microless uses the existing HTMLExtractor.
     This class does not save products or modify the database.
     """
 
     def __init__(self):
+        html_extractor = HTMLExtractor()
+
         self.extractors = {
             "jumia": JumiaExtractor(),
             "shopify": ShopifyExtractor(),
             "woocommerce": WooCommerceExtractor(),
             "magento": MagentoExtractor(),
+
+            # Microless currently uses the generic HTML extractor.
+            "microless": html_extractor,
+
             "jsonld": JSONLDExtractor(),
-            "html": HTMLExtractor(),
+            "html": html_extractor,
         }
 
         self.platform_aliases = {
@@ -40,6 +47,7 @@ class ExtractorRegistry:
             "woo_commerce": "woocommerce",
             "magento2": "magento",
             "magento-2": "magento",
+            "microless.com": "microless",
         }
 
     def _normalise_platform(self, platform):
@@ -48,7 +56,13 @@ class ExtractorRegistry:
 
         platform = str(platform).strip().lower()
 
-        if platform in ("", "custom", "auto", "automatic", "unknown"):
+        if platform in (
+            "",
+            "custom",
+            "auto",
+            "automatic",
+            "unknown",
+        ):
             return None
 
         return self.platform_aliases.get(platform, platform)
@@ -99,8 +113,6 @@ class ExtractorRegistry:
             )
             return []
 
-        # Automatically detect platforms when the source is
-        # missing, custom, unknown, or explicitly set to auto.
         normalised_platform = self._normalise_platform(platform)
 
         if normalised_platform is None:

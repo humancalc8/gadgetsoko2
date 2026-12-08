@@ -2202,36 +2202,45 @@ class HTMLExtractor(BaseExtractor):
     # PLATFORM DETECTION
     # ---------------------------------------------------------
 
-    def _detect_source_platform(self):
-        page_html = str(self.soup).lower()
+    
+def _detect_source_platform(self):
+    hostname = (urlsplit(self.page_url).hostname or "").lower()
 
-        if (
-            "mage/gallery/gallery" in page_html
-            or "mage/collapsible" in page_html
-            or "magento" in page_html
-            or "catalog/product" in page_html
-            or "fotorama" in page_html
-        ):
-            return "magento"
+    if (
+        hostname == "microless.com"
+        or hostname.endswith(".microless.com")
+    ):
+        return "microless"
 
-        if (
-            "woocommerce" in page_html
-            or "wc-block" in page_html
-            or "wp-content/plugins/woocommerce" in page_html
-        ):
-            return "woocommerce"
+    if hostname == "jumia.com" or hostname.endswith(".jumia.com"):
+        return "jumia"
 
-        if (
-            "cdn.shopify.com" in page_html
-            or "shopify-section" in page_html
-            or "shopify.theme" in page_html
-        ):
-            return "shopify"
+    if hostname == "kilimall.com" or hostname.endswith(".kilimall.com"):
+        return "kilimall"
 
-        if "jumia" in self.page_url.lower():
-            return "jumia"
+    page_html = str(self.soup).lower()
 
-        if "kilimall" in self.page_url.lower():
-            return "kilimall"
+    if (
+        "mage/gallery/gallery" in page_html
+        or "mage/collapsible" in page_html
+        or "magento" in page_html
+        or "catalog/product" in page_html
+        or "fotorama" in page_html
+    ):
+        return "magento"
 
-        return "unknown"
+    if (
+        "woocommerce" in page_html
+        or "wc-block" in page_html
+        or "wp-content/plugins/woocommerce" in page_html
+    ):
+        return "woocommerce"
+
+    if (
+        "cdn.shopify.com" in page_html
+        or "shopify-section" in page_html
+        or "shopify.theme" in page_html
+    ):
+        return "shopify"
+
+    return "unknown"

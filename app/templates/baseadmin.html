@@ -218,6 +218,7 @@
             width: 16px;
             font-size: 12px;
             text-align: center;
+            flex-shrink: 0;
         }
 
         .imports-submenu a:hover {
@@ -229,6 +230,29 @@
             color: white;
             background: rgba(215,25,32,.2);
             border-left: 2px solid var(--primary);
+        }
+
+        .imports-section-label {
+            padding: 12px 12px 6px;
+            color: #858e9c;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .imports-section-divider {
+            border: 0;
+            border-top: 1px solid #414650;
+            margin: 11px 8px 5px;
+        }
+
+        .ai-import-link i {
+            color: #e45b60;
+        }
+
+        .ai-import-link.active i {
+            color: white;
         }
 
         .sidebar-divider {
@@ -338,6 +362,11 @@
             display: none;
         }
 
+        .sidebar.collapsed .imports-section-label,
+        .sidebar.collapsed .imports-section-divider {
+            display: none;
+        }
+
         body.sidebar-collapsed .navbar {
             left: var(--sidebar-small);
         }
@@ -427,6 +456,11 @@
                 display: none;
             }
 
+            .sidebar .imports-section-label,
+            .sidebar .imports-section-divider {
+                display: none;
+            }
+
             .navbar {
                 left: var(--sidebar-small);
             }
@@ -463,6 +497,14 @@
             }
 
             .sidebar.mobile-expanded .imports-submenu {
+                display: block;
+            }
+
+            .sidebar.mobile-expanded .imports-section-label {
+                display: block;
+            }
+
+            .sidebar.mobile-expanded .imports-section-divider {
                 display: block;
             }
         }
@@ -533,13 +575,14 @@
             <span>Products</span>
         </a>
 
-        <!-- PRODUCT IMPORTER -->
+        <!-- EXISTING IMPORTER + NEW AI IMPORTER -->
+
         <details class="imports-menu
-            {% if url_name == 'importer_dashboard' or url_name == 'bulk_product_import' or url_name == 'import_job_list' or url_name == 'import_job_detail' or url_name == 'run_import_job' or url_name == 'import_source_list' or url_name == 'import_source_create' or url_name == 'import_source_edit' or url_name == 'import_source_toggle' or url_name == 'import_item_list' or url_name == 'import_item_detail' or url_name == 'mark_item_for_review' or url_name == 'approve_import_item' or url_name == 'publish_import_item' or url_name == 'reject_import_item' or url_name == 'bulk_manage_import_items' %}
+            {% if url_name == 'importer_dashboard' or url_name == 'bulk_product_import' or url_name == 'import_job_list' or url_name == 'import_job_detail' or url_name == 'run_import_job' or url_name == 'import_source_list' or url_name == 'import_source_create' or url_name == 'import_source_edit' or url_name == 'import_source_toggle' or url_name == 'import_item_list' or url_name == 'import_item_detail' or url_name == 'mark_item_for_review' or url_name == 'approve_import_item' or url_name == 'publish_import_item' or url_name == 'reject_import_item' or url_name == 'bulk_manage_import_items' or url_name == 'ai_import_dashboard' or url_name == 'ai_import_create' or url_name == 'ai_import_detail' or url_name == 'ai_import_run' or url_name == 'ai_import_set_main_image' or url_name == 'ai_import_approve' or url_name == 'ai_import_publish' %}
                 has-active
             {% endif %}"
-            {% if url_name == 'importer_dashboard' or url_name == 'bulk_product_import' or url_name == 'import_job_list' or url_name == 'import_job_detail' or url_name == 'run_import_job' or url_name == 'import_source_list' or url_name == 'import_source_create' or url_name == 'import_source_edit' or url_name == 'import_source_toggle' or url_name == 'import_item_list' or url_name == 'import_item_detail' or url_name == 'mark_item_for_review' or url_name == 'approve_import_item' or url_name == 'publish_import_item' or url_name == 'reject_import_item' or url_name == 'bulk_manage_import_items' %}
-                open
+            {% if url_name == 'importer_dashboard' or url_name == 'bulk_product_import' or url_name == 'import_job_list' or url_name == 'import_job_detail' or url_name == 'run_import_job' or url_name == 'import_source_list' or url_name == 'import_source_create' or url_name == 'import_source_edit' or url_name == 'import_source_toggle' or url_name == 'import_item_list' or url_name == 'import_item_detail' or url_name == 'mark_item_for_review' or url_name == 'approve_import_item' or url_name == 'publish_import_item' or url_name == 'reject_import_item' or url_name == 'bulk_manage_import_items' or url_name == 'ai_import_dashboard' or url_name == 'ai_import_create' or url_name == 'ai_import_detail' or url_name == 'ai_import_run' or url_name == 'ai_import_set_main_image' or url_name == 'ai_import_approve' or url_name == 'ai_import_publish' %}
+            open
             {% endif %}>
 
             <summary class="imports-toggle">
@@ -549,6 +592,8 @@
             </summary>
 
             <div class="imports-submenu">
+
+                <!-- EXISTING IMPORTER -->
 
                 <a href="{% url 'importer_dashboard' %}"
                    class="{% if url_name == 'importer_dashboard' %}active{% endif %}">
@@ -578,6 +623,26 @@
                    class="{% if url_name == 'import_item_list' or url_name == 'import_item_detail' or url_name == 'mark_item_for_review' or url_name == 'approve_import_item' or url_name == 'publish_import_item' or url_name == 'reject_import_item' or url_name == 'bulk_manage_import_items' %}active{% endif %}">
                     <i class="fa-solid fa-clipboard-check"></i>
                     <span>Product Review</span>
+                </a>
+
+                <!-- AI IMPORTER SECTION -->
+
+                <hr class="imports-section-divider">
+
+                <div class="imports-section-label">
+                    AI-powered importing
+                </div>
+
+                <a href="{% url 'ai_import_dashboard' %}"
+                   class="ai-import-link {% if url_name == 'ai_import_dashboard' or url_name == 'ai_import_detail' or url_name == 'ai_import_run' or url_name == 'ai_import_set_main_image' or url_name == 'ai_import_approve' or url_name == 'ai_import_publish' %}active{% endif %}">
+                    <i class="fa-solid fa-robot"></i>
+                    <span>AI Import Overview</span>
+                </a>
+
+                <a href="{% url 'ai_import_create' %}"
+                   class="ai-import-link {% if url_name == 'ai_import_create' %}active{% endif %}">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>Import Product URL</span>
                 </a>
 
             </div>
@@ -643,7 +708,9 @@
 <header class="navbar">
 
     <div class="navbar-left">
-        <button type="button" class="menu-toggle" id="menuToggle"
+        <button type="button"
+                class="menu-toggle"
+                id="menuToggle"
                 aria-label="Toggle sidebar"
                 aria-controls="adminSidebar"
                 aria-expanded="true">
@@ -670,7 +737,6 @@
 
     const sidebar = document.getElementById("adminSidebar");
     const toggle = document.getElementById("menuToggle");
-    const importsMenu = document.querySelector(".imports-menu");
 
     if (!sidebar || !toggle) return;
 
@@ -719,14 +785,6 @@
 
         updateToggleState();
     });
-
-    if (importsMenu) {
-        importsMenu.addEventListener("toggle", function () {
-            if (importsMenu.open) {
-                importsMenu.classList.add("has-active");
-            }
-        });
-    }
 
     updateToggleState();
 })();

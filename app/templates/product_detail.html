@@ -16,18 +16,17 @@
     --soko-blue:#174ea6;
     --soko-green:#16834b;
     --soko-text:#263449;
-    --soko-muted:#718096;
-    --soko-border:#e4e9f0;
-    --soko-soft:#f5f7fa;
-    --soko-white:#fff;
-    --soko-radius:14px;
-    --soko-shadow:0 8px 28px rgba(20,36,59,.055);
+    --soko-muted:#7b8798;
+    --soko-border:#e7ebf1;
+    --soko-soft:#f6f8fb;
+    --soko-radius:16px;
+    --soko-shadow:0 12px 35px rgba(20,36,59,.055);
 }
 
 .product-detail-page {
     color:var(--soko-text);
     background:#fff;
-    padding-bottom:45px;
+    padding-bottom:50px;
 }
 
 .product-detail-page a {
@@ -42,14 +41,14 @@
     max-width:1440px;
 }
 
-/* TOP NAVIGATION */
+/* TOP BAR */
 
 .product-topbar {
     display:flex;
     align-items:center;
     justify-content:space-between;
     gap:15px;
-    margin-bottom:22px;
+    margin-bottom:24px;
 }
 
 .back-link {
@@ -57,9 +56,9 @@
     align-items:center;
     gap:9px;
     color:var(--soko-navy);
-    font-size:12px;
-    font-weight:850;
-    letter-spacing:.45px;
+    font-size:11px;
+    font-weight:900;
+    letter-spacing:.65px;
 }
 
 .back-link:hover {
@@ -69,16 +68,16 @@
 .product-share {
     display:flex;
     align-items:center;
-    gap:15px;
+    gap:9px;
 }
 
 .product-share a,
 .product-share button {
-    display:inline-flex;
+    display:flex;
     align-items:center;
     justify-content:center;
-    width:34px;
-    height:34px;
+    width:36px;
+    height:36px;
     padding:0;
     border:1px solid var(--soko-border);
     border-radius:50%;
@@ -90,11 +89,11 @@
 
 .product-share a:hover,
 .product-share button:hover {
-    color:var(--soko-red);
     border-color:var(--soko-red);
+    color:var(--soko-red);
 }
 
-/* MAIN PRODUCT LAYOUT */
+/* MAIN PRODUCT AREA */
 
 .product-main-row {
     align-items:start;
@@ -111,7 +110,7 @@
 
 .gallery-layout {
     display:grid;
-    grid-template-columns:minmax(0,1fr) 78px;
+    grid-template-columns:minmax(0,1fr) 76px;
     gap:12px;
     align-items:start;
 }
@@ -122,14 +121,14 @@
     align-items:center;
     justify-content:center;
     width:100%;
-    min-width:0;
     aspect-ratio:1/1;
     max-height:570px;
+    min-width:0;
     overflow:hidden;
     padding:28px;
-    background:#fff;
     border:1px solid var(--soko-border);
-    border-radius:17px;
+    border-radius:18px;
+    background:#fff;
     box-shadow:var(--soko-shadow);
 }
 
@@ -167,11 +166,11 @@
     display:flex;
     align-items:center;
     justify-content:center;
-    width:36px;
-    height:36px;
+    width:35px;
+    height:35px;
     padding:0;
     border:1px solid var(--soko-border);
-    border-radius:8px;
+    border-radius:9px;
     background:rgba(255,255,255,.96);
     color:var(--soko-navy);
     cursor:pointer;
@@ -180,21 +179,14 @@
 }
 
 .viewer-control:hover:not(:disabled) {
-    color:#fff;
-    background:var(--soko-navy);
     border-color:var(--soko-navy);
+    background:var(--soko-navy);
+    color:#fff;
 }
 
 .viewer-control:disabled {
     opacity:.35;
     cursor:not-allowed;
-}
-
-.viewer-control:focus-visible,
-.thumb-btn:focus-visible,
-.angle-view-button:focus-visible {
-    outline:3px solid rgba(23,78,166,.35);
-    outline-offset:2px;
 }
 
 .stage-box:fullscreen {
@@ -224,12 +216,11 @@
     transform:translateX(-50%);
     overflow:hidden;
     border:1px solid var(--soko-border);
-    border-radius:6px;
+    border-radius:7px;
     background:rgba(255,255,255,.96);
     color:var(--soko-navy);
     font-size:10px;
     font-weight:850;
-    letter-spacing:.35px;
     text-align:center;
     text-overflow:ellipsis;
     white-space:nowrap;
@@ -242,12 +233,11 @@
     left:14px;
     z-index:5;
     padding:8px 12px;
-    border-radius:6px;
+    border-radius:7px;
     background:var(--soko-red);
     color:#fff;
     font-size:10px;
     font-weight:900;
-    letter-spacing:.4px;
 }
 
 .out-of-stock-overlay {
@@ -272,7 +262,7 @@
     letter-spacing:2px;
 }
 
-/* GALLERY THUMBNAILS */
+/* THUMBNAILS */
 
 .thumb-row {
     display:flex;
@@ -293,9 +283,9 @@
     padding:5px;
     overflow:hidden;
     border:1px solid var(--soko-border);
-    border-radius:9px;
+    border-radius:10px;
     background:#fff;
-    opacity:.78;
+    opacity:.8;
     cursor:pointer;
     transition:.2s ease;
 }
@@ -316,13 +306,13 @@
 .thumb-btn.active {
     opacity:1;
     border:2px solid var(--soko-red);
-    box-shadow:0 0 0 3px rgba(215,25,32,.08);
+    box-shadow:0 0 0 3px rgba(215,25,32,.07);
 }
 
 /* PRODUCT INFORMATION */
 
 .product-info {
-    padding:3px 0 0 8px;
+    padding:4px 0 0 8px;
 }
 
 .product-heading {
@@ -334,8 +324,8 @@
     margin:0;
     color:var(--soko-navy);
     font-size:clamp(25px,3vw,37px);
-    font-weight:950;
-    letter-spacing:-.85px;
+    font-weight:900;
+    letter-spacing:-1px;
     line-height:1.2;
 }
 
@@ -343,7 +333,7 @@
     display:inline-flex;
     align-items:center;
     gap:7px;
-    margin-top:16px;
+    margin-top:15px;
     padding:7px 11px;
     border-radius:6px;
     font-size:10px;
@@ -362,20 +352,23 @@
 }
 
 .p-short-desc {
-    margin:17px 0;
-    padding:13px 15px;
-    border-left:4px solid var(--soko-red);
-    border-radius:0 8px 8px 0;
+    margin:16px 0;
+    padding:12px 15px;
+    border-left:3px solid var(--soko-red);
+    border-radius:0 9px 9px 0;
     background:#f7f8fb;
-    color:#405069;
+    color:#536176;
     font-size:13px;
-    font-weight:600;
     line-height:1.75;
+}
+
+.p-short-desc p:last-child {
+    margin-bottom:0;
 }
 
 .old-price {
     color:#929bab;
-    font-size:16px;
+    font-size:15px;
     font-weight:700;
     text-decoration:line-through;
 }
@@ -394,14 +387,14 @@
 .p-price {
     margin-top:6px;
     color:var(--soko-red);
-    font-size:clamp(35px,4vw,47px);
+    font-size:clamp(34px,4vw,46px);
     font-weight:950;
     letter-spacing:-1.2px;
     line-height:1.1;
 }
 
 .stock-quantity {
-    margin:12px 0 19px;
+    margin:12px 0 17px;
     color:var(--soko-green);
     font-size:12px;
     font-weight:800;
@@ -413,15 +406,72 @@
     font-weight:900;
 }
 
-/* TECHNICAL SPECIFICATIONS */
+/* PAYMENT ASSURANCE */
+
+.purchase-assurance {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:9px;
+    margin:18px 0 17px;
+}
+
+.assurance-item {
+    display:flex;
+    align-items:center;
+    gap:11px;
+    min-width:0;
+    padding:12px;
+    border:1px solid var(--soko-border);
+    border-radius:11px;
+    background:#fff;
+}
+
+.assurance-icon {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex:0 0 36px;
+    width:36px;
+    height:36px;
+    border-radius:10px;
+    background:#f0f4fa;
+    color:var(--soko-navy);
+    font-size:14px;
+}
+
+.assurance-item:first-child .assurance-icon {
+    background:#edf7f0;
+    color:var(--soko-green);
+}
+
+.assurance-copy {
+    min-width:0;
+}
+
+.assurance-copy strong {
+    display:block;
+    color:var(--soko-navy);
+    font-size:11px;
+    font-weight:900;
+    line-height:1.35;
+}
+
+.assurance-copy span {
+    display:block;
+    margin-top:3px;
+    color:var(--soko-muted);
+    font-size:9px;
+    line-height:1.4;
+}
+
+/* SPECIFICATIONS */
 
 .specs-box {
-    margin:21px 0 22px;
-    padding:20px;
-    border:1px solid #dfe5ee;
-    border-radius:14px;
-    background:#f7f9fc;
-    box-shadow:0 5px 20px rgba(20,36,59,.035);
+    margin:19px 0 20px;
+    padding:17px;
+    border:1px solid var(--soko-border);
+    border-radius:13px;
+    background:#f8f9fb;
 }
 
 .specs-heading {
@@ -429,15 +479,15 @@
     align-items:center;
     justify-content:space-between;
     gap:12px;
-    padding-bottom:15px;
-    margin-bottom:15px;
-    border-bottom:1px solid #dfe5ee;
+    padding-bottom:13px;
+    margin-bottom:13px;
+    border-bottom:1px solid #e4e9f0;
 }
 
 .specs-heading-left {
     display:flex;
     align-items:center;
-    gap:12px;
+    gap:11px;
     min-width:0;
 }
 
@@ -445,44 +495,42 @@
     display:flex;
     align-items:center;
     justify-content:center;
-    flex:0 0 43px;
-    width:43px;
-    height:43px;
-    border-radius:10px;
+    flex:0 0 38px;
+    width:38px;
+    height:38px;
+    border-radius:9px;
     background:var(--soko-navy);
     color:#fff;
-    font-size:17px;
 }
 
 .specs-heading h2 {
     margin:0;
     color:var(--soko-navy);
-    font-size:18px;
-    font-weight:950;
-    letter-spacing:-.3px;
+    font-size:16px;
+    font-weight:900;
 }
 
 .specs-heading p {
-    margin:4px 0 0;
+    margin:3px 0 0;
     color:var(--soko-muted);
-    font-size:11px;
+    font-size:10px;
 }
 
 .specs-tag {
     flex:0 0 auto;
-    padding:7px 9px;
+    padding:6px 8px;
     border-radius:5px;
     background:#eaf1fc;
     color:var(--soko-blue);
-    font-size:9px;
+    font-size:8px;
     font-weight:950;
-    letter-spacing:.45px;
+    letter-spacing:.4px;
 }
 
 .specs-table-wrap {
     overflow:hidden;
-    border:1px solid #e1e7ef;
-    border-radius:10px;
+    border:1px solid #e5eaf0;
+    border-radius:9px;
     background:#fff;
 }
 
@@ -502,20 +550,20 @@
 }
 
 .specs-table td {
-    padding:12px 13px;
+    padding:10px 11px;
     vertical-align:middle;
 }
 
 .specs-label-cell {
-    width:43%;
+    width:42%;
 }
 
 .specs-label-content {
     display:flex;
     align-items:center;
-    gap:10px;
-    color:#42516a;
-    font-size:12px;
+    gap:9px;
+    color:#526075;
+    font-size:11px;
     font-weight:800;
     overflow-wrap:anywhere;
 }
@@ -524,18 +572,18 @@
     display:inline-flex;
     align-items:center;
     justify-content:center;
-    flex:0 0 29px;
-    width:29px;
-    height:29px;
+    flex:0 0 27px;
+    width:27px;
+    height:27px;
     border-radius:7px;
     background:#edf3fc;
     color:var(--soko-blue);
-    font-size:12px;
+    font-size:11px;
 }
 
 .specs-value-cell {
     color:var(--soko-navy);
-    font-size:12px;
+    font-size:11px;
     font-weight:650;
     line-height:1.6;
     overflow-wrap:anywhere;
@@ -543,18 +591,18 @@
 }
 
 .specs-empty {
-    padding:17px;
+    padding:15px;
     color:var(--soko-muted);
-    font-size:12px;
+    font-size:11px;
     text-align:center;
 }
 
-/* CART BUTTONS */
+/* CART ACTIONS */
 
 .cart-actions {
     display:grid;
-    gap:10px;
-    margin-top:20px;
+    gap:9px;
+    margin-top:18px;
 }
 
 .btn-cart,
@@ -564,15 +612,15 @@
     justify-content:center;
     gap:9px;
     width:100%;
-    min-height:53px;
-    padding:14px 17px;
+    min-height:51px;
+    padding:13px 16px;
     border:1px solid transparent;
-    border-radius:8px;
-    font-size:13px;
+    border-radius:9px;
+    font-size:12px;
     font-weight:950;
     letter-spacing:.55px;
     cursor:pointer;
-    transition:background .2s,border-color .2s,transform .2s;
+    transition:.2s ease;
 }
 
 .btn-cart {
@@ -600,12 +648,7 @@
 }
 
 .btn-buy-now i {
-    color:#f6c84c;
-}
-
-.btn-cart:active,
-.btn-buy-now:active {
-    transform:scale(.99);
+    color:#f5cb59;
 }
 
 .btn-cart:disabled,
@@ -618,229 +661,371 @@
 }
 
 .unavailable-note {
-    margin-top:13px;
+    margin-top:12px;
     color:var(--soko-red);
     font-size:12px;
     font-weight:750;
-    line-height:1.6;
 }
 
-/* FOUR PRODUCT VIEWS */
+/* =====================================================
+   COMBINED PRODUCT DETAILS + ROTATING PRODUCT VIEWS
+===================================================== */
 
-.product-views-section {
-    margin-top:43px;
-    padding:26px;
-    border:1px solid var(--soko-border);
-    border-radius:16px;
-    background:#f8f9fb;
+.product-details-showcase {
+    display:grid;
+    grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);
+    gap:0;
+    margin-top:42px;
+    overflow:hidden;
+    border:1px solid #e5e9ef;
+    border-radius:18px;
+    background:#fff;
+    box-shadow:var(--soko-shadow);
 }
 
-.views-section-heading {
+.showcase-visual {
+    position:relative;
     display:flex;
-    align-items:flex-start;
-    justify-content:space-between;
-    gap:20px;
-    margin-bottom:22px;
+    flex-direction:column;
+    min-width:0;
+    padding:25px;
+    background:#f6f8fb;
+    border-right:1px solid var(--soko-border);
 }
 
-.views-eyebrow {
-    display:inline-flex;
+.showcase-visual-header {
+    display:flex;
     align-items:center;
-    gap:8px;
-    margin-bottom:8px;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:17px;
+}
+
+.showcase-kicker {
     color:var(--soko-red);
-    font-size:10px;
+    font-size:9px;
     font-weight:950;
-    letter-spacing:1.2px;
+    letter-spacing:1.3px;
     text-transform:uppercase;
 }
 
-.views-section-title {
-    margin:0;
-    color:var(--soko-navy);
-    font-size:clamp(21px,2.5vw,28px);
-    font-weight:950;
-    letter-spacing:-.6px;
-}
-
-.views-section-intro {
-    max-width:670px;
-    margin:9px 0 0;
+.showcase-visual-header span:last-child {
     color:var(--soko-muted);
-    font-size:12px;
-    line-height:1.75;
-}
-
-.views-count {
-    display:inline-flex;
-    flex:0 0 auto;
-    align-items:center;
-    gap:7px;
-    padding:8px 11px;
-    border:1px solid var(--soko-border);
-    border-radius:7px;
-    background:#fff;
-    color:var(--soko-navy);
     font-size:10px;
-    font-weight:850;
-    white-space:nowrap;
+    font-weight:750;
 }
 
-.product-views-grid {
-    display:grid;
-    grid-template-columns:repeat(4,minmax(0,1fr));
-    gap:13px;
-}
-
-.product-view-card {
-    min-width:0;
-    overflow:hidden;
-    border:1px solid var(--soko-border);
-    border-radius:11px;
-    background:#fff;
-    transition:.2s ease;
-}
-
-.product-view-card:hover {
-    transform:translateY(-2px);
-    border-color:#b8c2d0;
-    box-shadow:0 8px 22px rgba(9,19,38,.055);
-}
-
-.angle-view-button {
-    display:flex;
-    flex-direction:column;
-    width:100%;
-    height:100%;
-    padding:0;
-    border:0;
-    background:transparent;
-    color:inherit;
-    text-align:left;
-    cursor:pointer;
-}
-
-.view-card-image {
+.rotating-product-stage {
     position:relative;
     display:flex;
     align-items:center;
     justify-content:center;
+    width:100%;
+    min-height:330px;
     aspect-ratio:1/1;
-    padding:12px;
     overflow:hidden;
-    border-bottom:1px solid var(--soko-border);
+    border:1px solid #e7ebf1;
+    border-radius:13px;
     background:#fff;
 }
 
-.view-card-image img {
+.rotating-product-stage img {
     display:block;
     width:100%;
     height:100%;
+    max-height:440px;
+    padding:22px;
     object-fit:contain;
-    transition:transform .3s ease;
+    opacity:1;
+    transition:opacity .25s ease,transform .3s ease;
 }
 
-.product-view-card:hover .view-card-image img {
-    transform:scale(1.035);
+.rotating-product-stage img.is-changing {
+    opacity:.15;
+    transform:scale(.98);
 }
 
-.view-number {
+.rotating-view-label {
     position:absolute;
-    top:9px;
-    left:9px;
-    padding:5px 7px;
+    left:14px;
+    bottom:14px;
+    padding:7px 10px;
     border:1px solid var(--soko-border);
-    border-radius:5px;
-    background:rgba(255,255,255,.95);
+    border-radius:6px;
+    background:rgba(255,255,255,.94);
     color:var(--soko-navy);
     font-size:9px;
-    font-weight:950;
+    font-weight:900;
+    letter-spacing:.45px;
 }
 
-.view-source-tag {
-    position:absolute;
-    right:8px;
-    bottom:8px;
-    padding:5px 7px;
-    border-radius:5px;
-    background:rgba(16,29,53,.86);
-    color:#fff;
-    font-size:8px;
-    font-weight:850;
-    text-transform:uppercase;
-}
-
-.view-card-content {
+.rotating-view-controls {
     display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-top:13px;
+}
+
+.rotating-view-dots {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
     flex:1;
-    flex-direction:column;
-    padding:13px;
 }
 
-.view-card-title {
-    margin-bottom:6px;
+.rotating-view-dot {
+    width:7px;
+    height:7px;
+    padding:0;
+    border:0;
+    border-radius:50%;
+    background:#c9d0da;
+    cursor:pointer;
+    transition:.2s ease;
+}
+
+.rotating-view-dot.active {
+    width:22px;
+    border-radius:8px;
+    background:var(--soko-red);
+}
+
+.rotating-view-arrow {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex:0 0 34px;
+    width:34px;
+    height:34px;
+    border:1px solid #e1e6ed;
+    border-radius:50%;
+    background:#fff;
     color:var(--soko-navy);
-    font-size:13px;
-    font-weight:950;
+    cursor:pointer;
+    transition:.2s ease;
 }
 
-.view-card-description {
-    min-height:57px;
+.rotating-view-arrow:hover {
+    border-color:var(--soko-navy);
+    background:var(--soko-navy);
+    color:#fff;
+}
+
+.showcase-visual-note {
+    margin:13px 0 0;
     color:var(--soko-muted);
     font-size:10px;
     line-height:1.65;
 }
 
-.view-card-action {
+/* DETAILS PANEL */
+
+.showcase-information {
+    min-width:0;
+    padding:27px 29px;
+}
+
+.showcase-information-header {
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:14px;
+    padding-bottom:17px;
+    border-bottom:1px solid var(--soko-border);
+}
+
+.showcase-information-title {
+    margin:0;
+    color:var(--soko-navy);
+    font-size:22px;
+    font-weight:950;
+    letter-spacing:-.55px;
+}
+
+.showcase-information-subtitle {
+    margin:5px 0 0;
+    color:var(--soko-muted);
+    font-size:11px;
+    line-height:1.6;
+}
+
+.showcase-information-mark {
     display:flex;
     align-items:center;
-    gap:7px;
-    margin-top:12px;
-    padding-top:10px;
-    border-top:1px solid var(--soko-border);
+    justify-content:center;
+    flex:0 0 40px;
+    width:40px;
+    height:40px;
+    border-radius:11px;
+    background:#edf3fc;
     color:var(--soko-blue);
+    font-size:16px;
+}
+
+.product-content-rendered {
+    display:grid;
+    gap:18px;
+    padding-top:19px;
+}
+
+.detail-content-group {
+    min-width:0;
+}
+
+.detail-content-group + .detail-content-group {
+    padding-top:17px;
+    border-top:1px solid #edf0f4;
+}
+
+.detail-group-heading {
+    display:flex;
+    align-items:center;
+    gap:9px;
+    margin:0 0 11px;
+    color:var(--soko-navy);
+    font-size:13px;
+    font-weight:900;
+}
+
+.detail-group-heading i {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:27px;
+    height:27px;
+    border-radius:7px;
+    background:#f0f4fa;
+    color:var(--soko-blue);
+    font-size:11px;
+}
+
+.detail-content-list {
+    display:grid;
+    gap:7px;
+    padding:0;
+    margin:0;
+    list-style:none;
+}
+
+.detail-content-list li {
+    position:relative;
+    padding:8px 10px 8px 27px;
+    border-radius:7px;
+    background:#f8f9fb;
+    color:#526075;
+    font-size:11px;
+    line-height:1.65;
+    overflow-wrap:anywhere;
+}
+
+.detail-content-list li::before {
+    content:"";
+    position:absolute;
+    top:14px;
+    left:11px;
+    width:6px;
+    height:6px;
+    border-radius:50%;
+    background:var(--soko-green);
+}
+
+.detail-content-list strong {
+    color:var(--soko-navy);
+    font-weight:850;
+}
+
+.detail-content-paragraph {
+    margin:0;
+    color:#536176;
+    font-size:12px;
+    line-height:1.85;
+    overflow-wrap:anywhere;
+    white-space:pre-wrap;
+}
+
+.detail-faq-item {
+    padding:11px 0;
+    border-bottom:1px solid #edf0f4;
+}
+
+.detail-faq-item:last-child {
+    border-bottom:0;
+}
+
+.detail-faq-question {
+    margin:0 0 5px;
+    color:var(--soko-navy);
+    font-size:12px;
+    font-weight:900;
+}
+
+.detail-faq-answer {
+    margin:0;
+    color:#647187;
+    font-size:11px;
+    line-height:1.75;
+    white-space:pre-wrap;
+}
+
+.detail-key-value-grid {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+}
+
+.detail-key-value {
+    min-width:0;
+    padding:10px 11px;
+    border:1px solid #edf0f4;
+    border-radius:8px;
+    background:#fafbfd;
+}
+
+.detail-key {
+    display:block;
+    margin-bottom:4px;
+    color:#8993a2;
     font-size:9px;
-    font-weight:950;
-    letter-spacing:.35px;
+    font-weight:850;
+    letter-spacing:.45px;
     text-transform:uppercase;
 }
 
-.views-information {
-    display:flex;
-    align-items:flex-start;
-    gap:11px;
-    margin-top:18px;
-    padding:13px 15px;
-    border:1px solid var(--soko-border);
+.detail-value {
+    display:block;
+    color:var(--soko-navy);
+    font-size:11px;
+    font-weight:750;
+    line-height:1.6;
+    overflow-wrap:anywhere;
+    white-space:pre-wrap;
+}
+
+.details-empty {
+    padding:17px;
+    border:1px dashed #dce3ec;
     border-radius:9px;
-    background:#fff;
-}
-
-.views-information i {
-    margin-top:2px;
-    color:var(--soko-blue);
-}
-
-.views-information p {
-    margin:0;
     color:var(--soko-muted);
-    font-size:10px;
+    font-size:11px;
     line-height:1.7;
 }
 
-.views-information strong {
-    color:var(--soko-navy);
+.details-empty i {
+    margin-right:7px;
+    color:var(--soko-blue);
 }
 
 /* PRODUCT DESCRIPTION */
 
 .product-description-section {
-    margin-top:40px;
+    margin-top:34px;
     scroll-margin-top:25px;
 }
 
 .product-description-box {
-    padding:27px;
+    padding:25px 27px;
     border:1px solid var(--soko-border);
     border-radius:15px;
     background:#fff;
@@ -850,64 +1035,46 @@
 .description-heading {
     display:flex;
     align-items:center;
-    justify-content:space-between;
-    gap:15px;
-    padding-bottom:16px;
-    margin-bottom:19px;
-    border-bottom:1px solid var(--soko-border);
-}
-
-.description-heading-left {
-    display:flex;
-    align-items:center;
     gap:12px;
+    padding-bottom:15px;
+    margin-bottom:17px;
+    border-bottom:1px solid var(--soko-border);
 }
 
 .description-heading-icon {
     display:flex;
     align-items:center;
     justify-content:center;
-    flex:0 0 43px;
-    width:43px;
-    height:43px;
+    flex:0 0 40px;
+    width:40px;
+    height:40px;
     border-radius:10px;
     background:#fff0f0;
     color:var(--soko-red);
-    font-size:17px;
 }
 
 .description-heading h2 {
     margin:0;
     color:var(--soko-navy);
-    font-size:21px;
+    font-size:19px;
     font-weight:950;
 }
 
 .description-heading p {
     margin:4px 0 0;
     color:var(--soko-muted);
-    font-size:11px;
-}
-
-.description-tag {
-    padding:7px 10px;
-    border-radius:5px;
-    background:#f0f3f8;
-    color:var(--soko-navy);
-    font-size:9px;
-    font-weight:900;
-    letter-spacing:.4px;
+    font-size:10px;
 }
 
 .rich-text {
     color:#536176;
-    font-size:14px;
-    line-height:1.85;
+    font-size:13px;
+    line-height:1.9;
     overflow-wrap:anywhere;
 }
 
 .rich-text p {
-    margin-bottom:15px;
+    margin-bottom:13px;
 }
 
 .rich-text h1,
@@ -916,24 +1083,24 @@
 .rich-text h4,
 .rich-text h5,
 .rich-text h6 {
-    margin:23px 0 10px;
+    margin:21px 0 9px;
     color:var(--soko-navy);
     font-weight:900;
-    line-height:1.35;
+    line-height:1.4;
 }
 
-.rich-text h2 { font-size:22px; }
-.rich-text h3 { font-size:19px; }
-.rich-text h4 { font-size:16px; }
+.rich-text h2 { font-size:20px; }
+.rich-text h3 { font-size:17px; }
+.rich-text h4 { font-size:15px; }
 
 .rich-text ul,
 .rich-text ol {
-    padding-left:24px;
-    margin-bottom:17px;
+    padding-left:23px;
+    margin-bottom:15px;
 }
 
 .rich-text li {
-    margin-bottom:7px;
+    margin-bottom:6px;
 }
 
 .rich-text strong {
@@ -947,9 +1114,9 @@
 }
 
 .rich-text blockquote {
-    margin:17px 0;
-    padding:12px 16px;
-    border-left:4px solid var(--soko-red);
+    margin:15px 0;
+    padding:12px 15px;
+    border-left:3px solid var(--soko-red);
     border-radius:0 8px 8px 0;
     background:#f7f8fb;
 }
@@ -957,18 +1124,18 @@
 .rich-text img {
     max-width:100%;
     height:auto;
-    border-radius:9px;
+    border-radius:8px;
 }
 
 .rich-text table {
     width:100%;
-    margin:16px 0;
+    margin:15px 0;
     border-collapse:collapse;
 }
 
 .rich-text table th,
 .rich-text table td {
-    padding:10px;
+    padding:9px;
     border:1px solid var(--soko-border);
     text-align:left;
 }
@@ -980,209 +1147,46 @@
 }
 
 .description-empty {
-    padding:20px;
+    padding:17px;
     border:1px dashed #d8e0ea;
     border-radius:9px;
     background:#fafbfd;
     color:var(--soko-muted);
-    font-size:13px;
+    font-size:12px;
     line-height:1.7;
 }
-
-/* ======================================================
-   STRUCTURED IMPORTED PRODUCT CONTENT
-====================================================== */
-
-.structured-content-section {
-    margin-top:25px;
-    padding:24px;
-    border:1px solid var(--soko-border);
-    border-radius:14px;
-    background:#fff;
-    box-shadow:var(--soko-shadow);
-}
-
-.structured-content-heading {
-    display:flex;
-    align-items:center;
-    gap:11px;
-    margin-bottom:17px;
-    padding-bottom:13px;
-    border-bottom:1px solid var(--soko-border);
-}
-
-.structured-content-heading i {
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    flex:0 0 39px;
-    width:39px;
-    height:39px;
-    border-radius:9px;
-    background:#edf3fc;
-    color:var(--soko-blue);
-}
-
-.structured-content-heading h2 {
-    margin:0;
-    color:var(--soko-navy);
-    font-size:18px;
-    font-weight:950;
-}
-
-.structured-content-heading p {
-    margin:4px 0 0;
-    color:var(--soko-muted);
-    font-size:11px;
-}
-
-.structured-content-list {
-    display:grid;
-    gap:10px;
-    padding:0;
-    margin:0;
-    list-style:none;
-}
-
-.structured-content-list li {
-    position:relative;
-    padding:10px 12px 10px 35px;
-    border:1px solid #edf0f4;
-    border-radius:8px;
-    background:#fafbfd;
-    color:#46556b;
-    font-size:13px;
-    line-height:1.7;
-}
-
-.structured-content-list li::before {
-    content:"✓";
-    position:absolute;
-    top:10px;
-    left:12px;
-    color:var(--soko-green);
-    font-weight:950;
-}
-
-.structured-detail-grid {
-    display:grid;
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:10px;
-}
-
-.structured-detail-item {
-    padding:12px;
-    border:1px solid #edf0f4;
-    border-radius:8px;
-    background:#fafbfd;
-    min-width:0;
-}
-
-.structured-detail-label {
-    display:block;
-    margin-bottom:5px;
-    color:var(--soko-muted);
-    font-size:10px;
-    font-weight:850;
-    text-transform:uppercase;
-    letter-spacing:.4px;
-}
-
-.structured-detail-value {
-    color:var(--soko-navy);
-    font-size:12px;
-    font-weight:700;
-    line-height:1.65;
-    overflow-wrap:anywhere;
-    white-space:pre-wrap;
-}
-
-.product-faq-item {
-    padding:14px 0;
-    border-bottom:1px solid var(--soko-border);
-}
-
-.product-faq-item:last-child {
-    border-bottom:0;
-}
-
-.product-faq-question {
-    margin:0 0 7px;
-    color:var(--soko-navy);
-    font-size:13px;
-    font-weight:900;
-}
-
-.product-faq-answer {
-    margin:0;
-    color:#536176;
-    font-size:12px;
-    line-height:1.75;
-    white-space:pre-wrap;
-}
-
-.product-source-section {
-    margin-top:16px;
-}
-
-.product-source-section h3 {
-    margin-bottom:10px;
-    color:var(--soko-navy);
-    font-size:15px;
-    font-weight:900;
-}
-
-.product-source-section p {
-    color:#536176;
-    font-size:13px;
-    line-height:1.75;
-}
-
-@media(max-width:575px) {
-    .structured-content-section {
-        padding:16px;
-    }
-
-    .structured-detail-grid {
-        grid-template-columns:1fr;
-    }
-
-    .structured-content-heading h2 {
-        font-size:16px;
-    }
-}
-
 
 /* CUSTOMER FEEDBACK */
 
 .feedback-section {
-    margin-top:38px;
+    margin-top:34px;
 }
 
 .section-title {
-    margin-bottom:16px;
+    margin-bottom:14px;
     color:var(--soko-navy);
-    font-size:21px;
+    font-size:19px;
     font-weight:950;
+    letter-spacing:-.3px;
 }
 
 .feedback-placeholder {
-    padding:22px;
+    padding:19px;
     border:1px solid var(--soko-border);
-    border-radius:12px;
+    border-radius:11px;
     background:#f8f9fb;
     color:var(--soko-muted);
-    font-size:13px;
+    font-size:12px;
 }
 
 /* RECOMMENDED PRODUCTS */
 
 .recommended-section {
-    margin-top:40px;
+    margin-top:37px;
 }
 
 .recommendedSwiper {
-    padding:10px 0 42px !important;
+    padding:8px 0 38px !important;
 }
 
 .swiper-pagination-bullet-active {
@@ -1191,7 +1195,7 @@
 
 .rope-item {
     height:100%;
-    padding:13px;
+    padding:12px;
     overflow:hidden;
     border:1px solid var(--soko-border);
     border-radius:12px;
@@ -1209,7 +1213,7 @@
     display:flex;
     align-items:center;
     justify-content:center;
-    height:145px;
+    height:140px;
     overflow:hidden;
 }
 
@@ -1220,9 +1224,9 @@
 }
 
 .rope-name {
-    margin-top:11px;
+    margin-top:10px;
     color:var(--soko-navy);
-    font-size:12px;
+    font-size:11px;
     font-weight:850;
     line-height:1.5;
 }
@@ -1239,7 +1243,7 @@
 .comm-float {
     position:fixed;
     right:19px;
-    bottom:28px;
+    bottom:25px;
     z-index:1500;
     display:flex;
     flex-direction:column;
@@ -1250,8 +1254,8 @@
     display:flex;
     align-items:center;
     justify-content:center;
-    width:48px;
-    height:48px;
+    width:46px;
+    height:46px;
     border-radius:50%;
     color:#fff;
     box-shadow:0 5px 15px rgba(9,19,38,.18);
@@ -1284,7 +1288,7 @@
     font-weight:850;
 }
 
-/* MOBILE CART BAR */
+/* MOBILE CART */
 
 .sticky-cart-bar {
     position:fixed;
@@ -1303,12 +1307,22 @@
 /* RESPONSIVE */
 
 @media(max-width:991px) {
-    .product-views-grid {
-        grid-template-columns:repeat(2,minmax(0,1fr));
-    }
-
     .product-gallery {
         position:static;
+    }
+
+    .product-details-showcase {
+        grid-template-columns:1fr;
+    }
+
+    .showcase-visual {
+        border-right:0;
+        border-bottom:1px solid var(--soko-border);
+    }
+
+    .rotating-product-stage {
+        min-height:280px;
+        max-height:430px;
     }
 }
 
@@ -1351,48 +1365,47 @@
     }
 
     .thumb-btn {
-        flex:0 0 66px;
-        width:66px;
-        height:66px;
+        flex:0 0 65px;
+        width:65px;
+        height:65px;
     }
 
     .product-info {
         padding:9px 0 0;
     }
 
-    .product-views-section {
-        margin-top:30px;
-        padding:18px;
+    .product-details-showcase {
+        margin-top:29px;
+        border-radius:13px;
     }
 
-    .views-section-heading {
-        gap:10px;
+    .showcase-visual {
+        padding:17px;
     }
 
-    .views-count {
-        padding:7px 8px;
-        font-size:9px;
+    .showcase-information {
+        padding:20px 18px;
     }
 
-    .view-card-content {
-        padding:11px;
-    }
-
-    .product-description-section {
-        margin-top:30px;
-    }
-
-    .product-description-box {
-        padding:19px;
-    }
-
-    .description-heading h2 {
+    .showcase-information-title {
         font-size:19px;
     }
 
+    .rotating-product-stage {
+        min-height:250px;
+    }
+
+    .product-description-section {
+        margin-top:27px;
+    }
+
+    .product-description-box {
+        padding:18px;
+    }
+
     .comm-float {
-        bottom:90px;
         right:12px;
+        bottom:90px;
     }
 }
 
@@ -1402,36 +1415,53 @@
     }
 
     .product-share {
-        gap:7px;
+        gap:6px;
     }
 
     .product-share a,
     .product-share button {
-        width:31px;
-        height:31px;
+        width:32px;
+        height:32px;
+    }
+
+    .purchase-assurance {
+        gap:7px;
+    }
+
+    .assurance-item {
+        gap:7px;
+        padding:9px 7px;
+    }
+
+    .assurance-icon {
+        flex-basis:30px;
+        width:30px;
+        height:30px;
+        font-size:12px;
+    }
+
+    .assurance-copy strong {
+        font-size:9px;
+    }
+
+    .assurance-copy span {
+        font-size:8px;
     }
 
     .specs-box {
-        padding:14px;
+        padding:13px;
     }
 
     .specs-heading h2 {
-        font-size:16px;
-    }
-
-    .specs-heading-icon {
-        flex-basis:38px;
-        width:38px;
-        height:38px;
+        font-size:14px;
     }
 
     .specs-tag {
-        font-size:8px;
-        padding:6px 7px;
+        display:none;
     }
 
     .specs-table td {
-        padding:10px 8px;
+        padding:9px 7px;
     }
 
     .specs-label-cell {
@@ -1439,84 +1469,54 @@
     }
 
     .specs-label-content {
-        gap:7px;
-        font-size:10px;
+        gap:6px;
+        font-size:9px;
     }
 
     .specs-icon {
-        flex-basis:25px;
-        width:25px;
-        height:25px;
-        font-size:10px;
+        flex-basis:23px;
+        width:23px;
+        height:23px;
+        font-size:9px;
     }
 
     .specs-value-cell {
         font-size:10px;
     }
 
-    .product-views-section {
-        padding:14px;
+    .detail-key-value-grid {
+        grid-template-columns:1fr;
     }
 
-    .views-section-heading {
-        display:block;
+    .rotating-product-stage {
+        min-height:220px;
     }
 
-    .views-count {
-        margin-top:12px;
-    }
-
-    .product-views-grid {
-        gap:9px;
-    }
-
-    .view-card-image {
-        padding:7px;
-    }
-
-    .view-card-content {
-        padding:9px;
-    }
-
-    .view-card-title {
-        font-size:11px;
-    }
-
-    .view-card-description {
-        min-height:70px;
-        font-size:9px;
-    }
-
-    .view-source-tag {
-        font-size:7px;
-        padding:4px 5px;
+    .rotating-product-stage img {
+        padding:13px;
     }
 
     .product-description-box {
         padding:15px;
     }
 
-    .description-tag {
-        display:none;
-    }
-
     .rich-text {
-        font-size:13px;
+        font-size:12px;
     }
 
     .rope-thumb {
-        height:115px;
+        height:110px;
     }
 
     .sticky-cart-bar .btn-cart,
     .sticky-cart-bar .btn-buy-now {
-        min-height:48px;
-        padding:11px 8px;
-        font-size:11px;
+        min-height:47px;
+        padding:10px 7px;
+        font-size:10px;
     }
 
     .sticky-cart-bar .btn-buy-now {
-        min-width:115px;
+        min-width:110px;
     }
 
     .viewer-toolbar {
@@ -1526,8 +1526,8 @@
     }
 
     .viewer-control {
-        width:32px;
-        height:32px;
+        width:31px;
+        height:31px;
     }
 
     .main-image-caption {
@@ -1569,7 +1569,7 @@
            rel="noopener noreferrer"
            class="float-btn btn-whatsapp"
            aria-label="Chat on WhatsApp">
-            <i class="fab fa-whatsapp fa-xl"></i>
+            <i class="fab fa-whatsapp fa-lg"></i>
         </a>
 
         <a href="tel:0114542427"
@@ -1585,14 +1585,12 @@
         <!-- TOP NAVIGATION -->
 
         <div class="product-topbar">
-
             <a href="{% url 'index' %}" class="back-link">
                 <i class="fas fa-arrow-left"></i>
                 BACK TO SHOPPING
             </a>
 
             <div class="product-share">
-
                 <a href="https://wa.me/?text=Check%20out%20{{ product.name|urlencode }}%20on%20Gadget%20Soko:%20{{ request.build_absolute_uri|urlencode }}"
                    target="_blank"
                    rel="noopener noreferrer"
@@ -1614,7 +1612,6 @@
                         aria-label="Copy product link">
                     <i class="fas fa-link"></i>
                 </button>
-
             </div>
         </div>
 
@@ -1626,9 +1623,7 @@
             <!-- PRODUCT GALLERY -->
 
             <div class="col-12 col-md-6 col-lg-7 product-gallery-column">
-
                 <div class="product-gallery">
-
                     <div class="gallery-layout">
 
                         <div class="stage-box" id="product-image-stage">
@@ -1658,55 +1653,39 @@
                                  draggable="false"
                                  {% if product.is_out_of_stock %}style="filter:grayscale(100%);opacity:.8;"{% endif %}>
 
-                            <div class="main-image-caption"
-                                 id="main-image-caption">
+                            <div class="main-image-caption" id="main-image-caption">
                                 Main product image
                             </div>
 
-                            <div class="viewer-toolbar"
-                                 aria-label="Image viewer controls">
-
-                                <button type="button"
-                                        class="viewer-control"
-                                        id="zoom-out"
-                                        aria-label="Zoom out"
-                                        title="Zoom out">
+                            <div class="viewer-toolbar" aria-label="Image viewer controls">
+                                <button type="button" class="viewer-control"
+                                        id="zoom-out" aria-label="Zoom out" title="Zoom out">
                                     <i class="fas fa-minus"></i>
                                 </button>
 
-                                <button type="button"
-                                        class="viewer-control"
-                                        id="zoom-in"
-                                        aria-label="Zoom in"
-                                        title="Zoom in">
+                                <button type="button" class="viewer-control"
+                                        id="zoom-in" aria-label="Zoom in" title="Zoom in">
                                     <i class="fas fa-plus"></i>
                                 </button>
 
-                                <button type="button"
-                                        class="viewer-control"
-                                        id="zoom-reset"
-                                        aria-label="Reset zoom"
-                                        title="Reset zoom">
+                                <button type="button" class="viewer-control"
+                                        id="zoom-reset" aria-label="Reset zoom" title="Reset zoom">
                                     <i class="fas fa-compress"></i>
                                 </button>
 
-                                <button type="button"
-                                        class="viewer-control"
-                                        id="viewer-fullscreen"
-                                        aria-label="Enter fullscreen"
+                                <button type="button" class="viewer-control"
+                                        id="viewer-fullscreen" aria-label="Enter fullscreen"
                                         title="Fullscreen">
                                     <i class="fas fa-expand-arrows-alt"></i>
                                 </button>
-
                             </div>
                         </div>
 
 
-                        <!-- IMAGE THUMBNAILS -->
+                        <!-- PRODUCT IMAGE THUMBNAILS -->
 
                         {% if product.image or product.images.all %}
-                        <div class="thumb-row"
-                             aria-label="Product photographs">
+                        <div class="thumb-row" aria-label="Product photographs">
 
                             {% if product.image %}
                             <button type="button"
@@ -1717,11 +1696,8 @@
                                     data-image-alt="{{ product.name|escape }}"
                                     data-image-label="Main product image"
                                     onclick="updateMain(this)">
-
-                                <img src="{{ product.image.url }}"
-                                     alt=""
-                                     loading="lazy"
-                                     decoding="async">
+                                <img src="{{ product.image.url }}" alt=""
+                                     loading="lazy" decoding="async">
                             </button>
                             {% endif %}
 
@@ -1735,11 +1711,8 @@
                                         data-image-alt="{% if p_img.alt_text %}{{ p_img.alt_text|escape }}{% else %}{{ product.name|escape }} additional photograph {{ forloop.counter }}{% endif %}"
                                         data-image-label="{% if p_img.alt_text %}{{ p_img.alt_text|escape }}{% else %}Additional product photograph{% endif %}"
                                         onclick="updateMain(this)">
-
-                                    <img src="{{ p_img.image.url }}"
-                                         alt=""
-                                         loading="lazy"
-                                         decoding="async">
+                                    <img src="{{ p_img.image.url }}" alt=""
+                                         loading="lazy" decoding="async">
                                 </button>
                                 {% endif %}
                             {% endfor %}
@@ -1755,16 +1728,11 @@
             <!-- PRODUCT INFORMATION -->
 
             <div class="col-12 col-md-6 col-lg-5">
-
                 <div class="product-info">
 
                     <div class="product-heading">
-
                         <div class="d-flex align-items-start flex-wrap gap-2">
-
-                            <h1 class="p-title">
-                                {{ product.name }}
-                            </h1>
+                            <h1 class="p-title">{{ product.name }}</h1>
 
                             {% if product.is_out_of_stock %}
                             <span class="badge bg-danger px-3 py-2"
@@ -1772,9 +1740,7 @@
                                 SOLD OUT
                             </span>
                             {% endif %}
-
                         </div>
-
                     </div>
 
 
@@ -1796,8 +1762,8 @@
                     <!-- SHORT DESCRIPTION -->
 
                     {% if product.short_description %}
-                    <div class="p-short-desc rich-text">
-                        {{ product.short_description|safe }}
+                    <div class="p-short-desc">
+                        {{ product.short_description|striptags|linebreaks }}
                     </div>
                     {% endif %}
 
@@ -1805,10 +1771,8 @@
                     <!-- PRICE -->
 
                     <div class="my-3">
-
                         {% if product.price > product.discounted_price %}
                         <div class="d-flex align-items-center gap-2 mb-1">
-
                             <span class="old-price">
                                 KES {{ product.price|floatformat:0 }}
                             </span>
@@ -1816,7 +1780,6 @@
                             <span class="badge-discount">
                                 -{{ product.discount|floatformat:0 }}%
                             </span>
-
                         </div>
                         {% endif %}
 
@@ -1824,16 +1787,13 @@
                             <span style="font-size:55%;">KES</span>
                             {{ product.discounted_price|floatformat:0 }}
                         </div>
-
                     </div>
 
 
                     <!-- STOCK QUANTITY -->
 
                     <div class="stock-quantity">
-
                         {% if product.stock > 0 %}
-
                             <i class="fas fa-box-open me-1"></i>
                             {{ product.stock }} item{{ product.stock|pluralize }} available
 
@@ -1843,15 +1803,38 @@
                                 Only {{ product.stock }} left
                             </span>
                             {% endif %}
-
                         {% else %}
-
                             <span style="color:var(--soko-red);">
                                 <i class="fas fa-circle-xmark me-1"></i>
                                 Currently unavailable
                             </span>
-
                         {% endif %}
+                    </div>
+
+
+                    <!-- PREMIUM PAYMENT AND DELIVERY ASSURANCE -->
+
+                    <div class="purchase-assurance">
+
+                        <div class="assurance-item">
+                            <div class="assurance-icon">
+                                <i class="fas fa-truck-fast"></i>
+                            </div>
+                            <div class="assurance-copy">
+                                <strong>Pay on Delivery</strong>
+                                <span>Payment options at checkout</span>
+                            </div>
+                        </div>
+
+                        <div class="assurance-item">
+                            <div class="assurance-icon">
+                                <i class="fas fa-headset"></i>
+                            </div>
+                            <div class="assurance-copy">
+                                <strong>Customer Support</strong>
+                                <span>We're here to help</span>
+                            </div>
+                        </div>
 
                     </div>
 
@@ -1859,43 +1842,26 @@
                     <!-- TECHNICAL SPECIFICATIONS -->
 
                     {% if product.specifications %}
-
-                    <section class="specs-box"
-                             aria-labelledby="specifications-title">
+                    <section class="specs-box" aria-labelledby="specifications-title">
 
                         <div class="specs-heading">
-
                             <div class="specs-heading-left">
-
                                 <div class="specs-heading-icon">
                                     <i class="fas fa-list-check"></i>
                                 </div>
 
                                 <div>
-                                    <h2 id="specifications-title">
-                                        Technical Specifications
-                                    </h2>
-
-                                    <p>
-                                        Product details and key technical information
-                                    </p>
+                                    <h2 id="specifications-title">Technical Specifications</h2>
+                                    <p>Key product information at a glance</p>
                                 </div>
-
                             </div>
 
-                            <span class="specs-tag">
-                                SPECIFICATIONS
-                            </span>
-
+                            <span class="specs-tag">SPECIFICATIONS</span>
                         </div>
 
-
-                        <div class="specs-table-wrap"
-                             id="specifications-table-container">
-
+                        <div class="specs-table-wrap">
                             <table class="specs-table"
                                    aria-label="Product technical specifications">
-
                                 <tbody id="specifications-table-body">
                                     <tr>
                                         <td colspan="2" class="specs-empty">
@@ -1903,15 +1869,11 @@
                                         </td>
                                     </tr>
                                 </tbody>
-
                             </table>
-
                         </div>
 
                         {{ product.specifications|json_script:"product-specifications-data" }}
-
                     </section>
-
                     {% endif %}
 
 
@@ -1924,7 +1886,6 @@
                                 id="cart-btn-inline"
                                 onclick="addToCartDetail({{ product.id }})"
                                 {% if product.stock <= 0 %}disabled{% endif %}>
-
                             {% if product.stock > 0 %}
                                 <i class="fas fa-shopping-basket"></i>
                                 ADD TO CART
@@ -1932,31 +1893,25 @@
                                 <i class="fas fa-ban"></i>
                                 OUT OF STOCK
                             {% endif %}
-
                         </button>
-
 
                         <button type="button"
                                 class="btn-buy-now"
                                 onclick="buyNow({{ product.id }})"
                                 {% if product.stock <= 0 %}disabled{% endif %}>
-
                             {% if product.stock > 0 %}
                                 BUY NOW
                                 <i class="fas fa-bolt"></i>
                             {% else %}
                                 UNAVAILABLE
                             {% endif %}
-
                         </button>
 
                     </div>
 
-
                     {% if product.stock <= 0 %}
                     <p class="unavailable-note">
-                        This item is currently unavailable.
-                        Please check again later.
+                        This item is currently unavailable. Please check again later.
                     </p>
                     {% endif %}
 
@@ -1966,236 +1921,163 @@
         </div>
 
 
-<!-- FOUR PRODUCT VIEWS -->
+        <!-- COMBINED PRODUCT DETAILS AND ROTATING PRODUCT IMAGES -->
 
-{% with frames=product.product_360_images.all %}
+        <section class="product-details-showcase"
+                 id="product-details-showcase"
+                 aria-labelledby="product-details-title">
 
-{% if frames %}
+            <!-- LEFT: ROTATING PRODUCT IMAGES -->
 
-<section class="product-views-section"
-         id="product-views"
-         aria-labelledby="product-views-title">
+            <div class="showcase-visual">
 
-    <div class="views-section-heading">
-        <div>
-            <div class="views-eyebrow">
-                <i class="fas fa-cube"></i>
-                PRODUCT VIEW GUIDE
+                <div class="showcase-visual-header">
+                    <span class="showcase-kicker">
+                        <i class="fas fa-cube me-1"></i>
+                        Product views
+                    </span>
+                    <span id="rotating-view-counter">Product gallery</span>
+                </div>
+
+                <div class="rotating-product-stage" id="rotating-product-stage">
+
+                    {% with frames=product.product_360_images.all %}
+                        {% for frame in frames %}
+                            {% if frame.image and forloop.first %}
+                            <img id="rotating-product-image"
+                                 src="{{ frame.image.url }}"
+                                 alt="{{ product.name }} product view"
+                                 data-current-index="0"
+                                 loading="lazy"
+                                 decoding="async">
+                            {% endif %}
+                        {% endfor %}
+                    {% endwith %}
+
+                    {% with frames=product.product_360_images.all %}
+                        {% if not frames %}
+                            <img id="rotating-product-image"
+                                 src="{% if product.image %}{{ product.image.url }}{% else %}{% static 'images/default.png' %}{% endif %}"
+                                 alt="{{ product.name }}"
+                                 data-current-index="0"
+                                 loading="lazy"
+                                 decoding="async">
+                        {% endif %}
+                    {% endwith %}
+
+                    <span class="rotating-view-label" id="rotating-view-label">
+                        PRODUCT VIEW
+                    </span>
+                </div>
+
+                <div class="rotating-view-controls">
+                    <button type="button"
+                            class="rotating-view-arrow"
+                            id="rotating-view-prev"
+                            aria-label="Previous product view">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+
+                    <div class="rotating-view-dots" id="rotating-view-dots"></div>
+
+                    <button type="button"
+                            class="rotating-view-arrow"
+                            id="rotating-view-next"
+                            aria-label="Next product view">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+
+                <p class="showcase-visual-note">
+                    Explore the available product angles. Use the arrows or select a view indicator to move between photographs.
+                </p>
+
+                <!-- All actual 360 images are supplied as data for the viewer. -->
+
+                <div id="product-360-image-data" hidden>
+                    {% for frame in product.product_360_images.all %}
+                        {% if frame.image %}
+                        <span data-url="{{ frame.image.url }}"
+                              data-angle="{{ frame.angle }}"></span>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+
             </div>
 
-            <h2 class="views-section-title" id="product-views-title">
-                Explore the product from four angles
-            </h2>
 
-            <p class="views-section-intro">
-                Select a view to display it in the main product image viewer.
-            </p>
-        </div>
+            <!-- RIGHT: STRUCTURED PRODUCT INFORMATION -->
 
-        <div class="views-count">
-            <i class="fas fa-images"></i>
-            PRODUCT VIEWS
-        </div>
-    </div>
+            <div class="showcase-information">
 
-    <div class="product-views-grid">
+                <div class="showcase-information-header">
+                    <div>
+                        <h2 class="showcase-information-title"
+                            id="product-details-title">
+                            Product Details
+                        </h2>
+                        <p class="showcase-information-subtitle">
+                            A closer look at the product's features and information
+                        </p>
+                    </div>
 
-        {% for frame in frames %}
-            {% if frame.image %}
+                    <div class="showcase-information-mark">
+                        <i class="fas fa-circle-info"></i>
+                    </div>
+                </div>
 
-                {% if frame.angle == 0 %}
-                    <article class="product-view-card">
-                        <button type="button"
-                                class="angle-view-button"
-                                aria-pressed="false"
-                                data-angle="0"
-                                data-image-url="{{ frame.image.url }}"
-                                data-image-alt="{{ product.name|escape }} - front view"
-                                data-image-label="Front view"
-                                onclick="showProductAngle(this)">
+                {{ product.product_details|json_script:"product-details-json" }}
 
-                            <span class="view-card-image">
-                                <img src="{{ frame.image.url }}"
-                                     alt="{{ product.name }} front view"
-                                     loading="lazy"
-                                     decoding="async">
-                                <span class="view-number">01 / FRONT</span>
-                            </span>
+                <div class="product-content-rendered"
+                     id="product-content-rendered">
+                    <div class="details-empty">
+                        <i class="fas fa-circle-info"></i>
+                        Product information will appear here when available.
+                    </div>
+                </div>
 
-                            <span class="view-card-content">
-                                <span class="view-card-title">Front view</span>
-                                <span class="view-card-description">
-                                    Inspect the front appearance and overall design
-                                </span>
-                                <span class="view-card-action">
-                                    View larger <i class="fas fa-arrow-right"></i>
-                                </span>
-                            </span>
-                        </button>
-                    </article>
+            </div>
 
-                {% elif frame.angle == 90 %}
-                    <article class="product-view-card">
-                        <button type="button"
-                                class="angle-view-button"
-                                aria-pressed="false"
-                                data-angle="90"
-                                data-image-url="{{ frame.image.url }}"
-                                data-image-alt="{{ product.name|escape }} - right-side view"
-                                data-image-label="Right-side view"
-                                onclick="showProductAngle(this)">
+        </section>
 
-                            <span class="view-card-image">
-                                <img src="{{ frame.image.url }}"
-                                     alt="{{ product.name }} right-side view"
-                                     loading="lazy"
-                                     decoding="async">
-                                <span class="view-number">02 / RIGHT</span>
-                            </span>
 
-                            <span class="view-card-content">
-                                <span class="view-card-title">Right-side view</span>
-                                <span class="view-card-description">
-                                    Inspect the side profile and visible connections
-                                </span>
-                                <span class="view-card-action">
-                                    View larger <i class="fas fa-arrow-right"></i>
-                                </span>
-                            </span>
-                        </button>
-                    </article>
+        <!-- PRODUCT DESCRIPTION -->
 
-                {% elif frame.angle == 180 %}
-                    <article class="product-view-card">
-                        <button type="button"
-                                class="angle-view-button"
-                                aria-pressed="false"
-                                data-angle="180"
-                                data-image-url="{{ frame.image.url }}"
-                                data-image-alt="{{ product.name|escape }} - rear view"
-                                data-image-label="Rear view"
-                                onclick="showProductAngle(this)">
+        <section class="product-description-section"
+                 id="product-description"
+                 aria-labelledby="product-description-title">
 
-                            <span class="view-card-image">
-                                <img src="{{ frame.image.url }}"
-                                     alt="{{ product.name }} rear view"
-                                     loading="lazy"
-                                     decoding="async">
-                                <span class="view-number">03 / REAR</span>
-                            </span>
+            <div class="product-description-box">
 
-                            <span class="view-card-content">
-                                <span class="view-card-title">Rear view</span>
-                                <span class="view-card-description">
-                                    Inspect the rear design and visible ports
-                                </span>
-                                <span class="view-card-action">
-                                    View larger <i class="fas fa-arrow-right"></i>
-                                </span>
-                            </span>
-                        </button>
-                    </article>
+                <div class="description-heading">
+                    <div class="description-heading-icon">
+                        <i class="fas fa-file-lines"></i>
+                    </div>
 
-                {% elif frame.angle == 270 %}
-                    <article class="product-view-card">
-                        <button type="button"
-                                class="angle-view-button"
-                                aria-pressed="false"
-                                data-angle="270"
-                                data-image-url="{{ frame.image.url }}"
-                                data-image-alt="{{ product.name|escape }} - left-side view"
-                                data-image-label="Left-side view"
-                                onclick="showProductAngle(this)">
+                    <div>
+                        <h2 id="product-description-title">Product Overview</h2>
+                        <p>More information to help you understand the product</p>
+                    </div>
+                </div>
 
-                            <span class="view-card-image">
-                                <img src="{{ frame.image.url }}"
-                                     alt="{{ product.name }} left-side view"
-                                     loading="lazy"
-                                     decoding="async">
-                                <span class="view-number">04 / LEFT</span>
-                            </span>
-
-                            <span class="view-card-content">
-                                <span class="view-card-title">Left-side view</span>
-                                <span class="view-card-description">
-                                    Inspect the opposite side profile
-                                </span>
-                                <span class="view-card-action">
-                                    View larger <i class="fas fa-arrow-right"></i>
-                                </span>
-                            </span>
-                        </button>
-                    </article>
+                {% if product.detailed_description %}
+                    <div class="rich-text">
+                        {{ product.detailed_description|striptags|linebreaks }}
+                    </div>
+                {% elif product.short_description %}
+                    <div class="rich-text">
+                        {{ product.short_description|striptags|linebreaks }}
+                    </div>
+                {% else %}
+                    <div class="description-empty">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Detailed product information is being updated.
+                        Please contact our team if you need more information.
+                    </div>
                 {% endif %}
 
-            {% endif %}
-        {% endfor %}
-
-    </div>
-
-    <div class="views-information">
-        <i class="fas fa-circle-info"></i>
-        <p>
-            <strong>About these views:</strong>
-            Additional views may be generated from product reference
-            photographs. Refer to the technical specifications for
-            confirmed product measurements and compatibility.
-        </p>
-    </div>
-
-</section>
-
-{% endif %}
-{% endwith %}
-
-
-
-        
-<!-- PRODUCT DESCRIPTION -->
-
-<section class="product-description-section"
-         id="product-description"
-         aria-labelledby="product-description-title">
-
-    <div class="product-description-box">
-
-        <div class="description-heading">
-            <div class="description-heading-left">
-                <div class="description-heading-icon">
-                    <i class="fas fa-file-lines"></i>
-                </div>
-
-                <div>
-                    <h2 id="product-description-title">
-                        Product Description
-                    </h2>
-                    <p>Learn more about this product before purchasing</p>
-                </div>
             </div>
-
-            <span class="description-tag">PRODUCT DETAILS</span>
-        </div>
-
-        {% if product.detailed_description %}
-            <div class="rich-text">
-                {{ product.detailed_description|linebreaks }}
-            </div>
-        {% elif product.short_description %}
-            <div class="rich-text">
-                {{ product.short_description|linebreaks }}
-            </div>
-        {% else %}
-            <div class="description-empty">
-                <i class="fas fa-info-circle me-2"></i>
-                Detailed product information is being updated.
-                Please contact our team if you need more information.
-            </div>
-        {% endif %}
-
-    </div>
-
-</section>
-
+        </section>
 
 
         <!-- CUSTOMER FEEDBACK -->
@@ -2203,325 +2085,58 @@
         <section class="feedback-section"
                  aria-labelledby="customer-feedback-title">
 
-            <h2 class="section-title"
-                id="customer-feedback-title">
+            <h2 class="section-title" id="customer-feedback-title">
                 CUSTOMER FEEDBACK
             </h2>
 
             <div class="feedback-placeholder">
-                Customer feedback will appear here when genuine customer
-                reviews are available.
+                Customer feedback will appear here when genuine customer reviews are available.
             </div>
 
         </section>
-
-<!-- STRUCTURED PRODUCT INFORMATION -->
-
-{% with details=product.product_details %}
-
-    <!-- FEATURES -->
-
-    {% if details.features %}
-    <section class="structured-content-section">
-        <div class="structured-content-heading">
-            <i class="fas fa-star"></i>
-            <div>
-                <h2>Key Features</h2>
-                <p>Important product features</p>
-            </div>
-        </div>
-
-        <ul class="structured-content-list">
-            {% for feature in details.features %}
-                <li>
-                    {% if feature.items %}
-                        {% for key, value in feature.items %}
-                            <strong>{{ key }}:</strong> {{ value }}
-                        {% endfor %}
-                    {% else %}
-                        {{ feature }}
-                    {% endif %}
-                </li>
-            {% endfor %}
-        </ul>
-    </section>
-    {% endif %}
-
-
-    <!-- BENEFITS -->
-
-    {% if details.benefits %}
-    <section class="structured-content-section">
-        <div class="structured-content-heading">
-            <i class="fas fa-thumbs-up"></i>
-            <div>
-                <h2>Product Benefits</h2>
-                <p>Benefits stated in the available product information</p>
-            </div>
-        </div>
-
-        <ul class="structured-content-list">
-            {% for benefit in details.benefits %}
-                <li>{{ benefit }}</li>
-            {% endfor %}
-        </ul>
-    </section>
-    {% endif %}
-
-
-    <!-- WHAT'S IN THE BOX -->
-
-    {% if details.whats_in_the_box %}
-    <section class="structured-content-section">
-        <div class="structured-content-heading">
-            <i class="fas fa-box-open"></i>
-            <div>
-                <h2>What's in the Box</h2>
-                <p>Included items and accessories</p>
-            </div>
-        </div>
-
-        <ul class="structured-content-list">
-            {% for item in details.whats_in_the_box %}
-                <li>{{ item }}</li>
-            {% endfor %}
-        </ul>
-    </section>
-    {% endif %}
-
-
-    <!-- COMPATIBILITY -->
-
-    {% if details.compatibility %}
-    <section class="structured-content-section">
-        <div class="structured-content-heading">
-            <i class="fas fa-plug"></i>
-            <div>
-                <h2>Compatibility</h2>
-                <p>Supported devices, systems and connections</p>
-            </div>
-        </div>
-
-        <ul class="structured-content-list">
-            {% for item in details.compatibility %}
-                <li>{{ item }}</li>
-            {% endfor %}
-        </ul>
-    </section>
-    {% endif %}
-
-
-    <!-- WARRANTY -->
-
-    {% if details.warranty %}
-    <section class="structured-content-section">
-        <div class="structured-content-heading">
-            <i class="fas fa-shield-halved"></i>
-            <div>
-                <h2>Warranty Information</h2>
-                <p>Warranty details supplied for this product</p>
-            </div>
-        </div>
-
-        <div class="rich-text">
-            {{ details.warranty|linebreaks }}
-        </div>
-    </section>
-    {% endif %}
-
-
-    <!-- ADDITIONAL SECTIONS -->
-
-    {% if details.sections %}
-        {% for section in details.sections %}
-            {% if section.title and section.items %}
-            <section class="structured-content-section">
-                <div class="structured-content-heading">
-                    <i class="fas fa-list-check"></i>
-                    <div>
-                        <h2>{{ section.title }}</h2>
-                        <p>Additional product information</p>
-                    </div>
-                </div>
-
-                <ul class="structured-content-list">
-                    {% for item in section.items %}
-                        <li>
-                            {% if item.items %}
-                                {% for key, value in item.items %}
-                                    <strong>{{ key }}:</strong> {{ value }}
-                                {% endfor %}
-                            {% elif item.question %}
-                                <strong>{{ item.question }}</strong>
-                                {{ item.answer }}
-                            {% else %}
-                                {{ item }}
-                            {% endif %}
-                        </li>
-                    {% endfor %}
-                </ul>
-            </section>
-            {% endif %}
-        {% endfor %}
-    {% endif %}
-
-
-    <!-- ADDITIONAL DETAILS -->
-
-    {% if details.additional_details %}
-    <section class="structured-content-section">
-        <div class="structured-content-heading">
-            <i class="fas fa-circle-info"></i>
-            <div>
-                <h2>Additional Product Details</h2>
-                <p>Other available product information</p>
-            </div>
-        </div>
-
-        <div class="structured-detail-grid">
-            {% for key, value in details.additional_details.items %}
-            <div class="structured-detail-item">
-                <span class="structured-detail-label">
-                    {{ key }}
-                </span>
-
-                <span class="structured-detail-value">
-                    {% if value.items %}
-                        {% for nested_key, nested_value in value.items %}
-                            {{ nested_key }}: {{ nested_value }}{% if not forloop.last %}, {% endif %}
-                        {% endfor %}
-                    {% elif value|stringformat:"s" %}
-                        {{ value }}
-                    {% endif %}
-                </span>
-            </div>
-            {% endfor %}
-        </div>
-    </section>
-    {% endif %}
-
-
-    <!-- FAQ -->
-
-    {% if details.faq %}
-    <section class="structured-content-section">
-        <div class="structured-content-heading">
-            <i class="fas fa-circle-question"></i>
-            <div>
-                <h2>Frequently Asked Questions</h2>
-                <p>Product questions and available answers</p>
-            </div>
-        </div>
-
-        {% for item in details.faq %}
-        <div class="product-faq-item">
-            <h3 class="product-faq-question">
-                {% if item.question %}
-                    {{ item.question }}
-                {% else %}
-                    {{ item }}
-                {% endif %}
-            </h3>
-
-            {% if item.answer %}
-            <p class="product-faq-answer">
-                {{ item.answer }}
-            </p>
-            {% endif %}
-        </div>
-        {% endfor %}
-    </section>
-    {% endif %}
-
-
-    <!-- BUYING GUIDE -->
-
-    {% if details.buying_guide %}
-    <section class="structured-content-section">
-        <div class="structured-content-heading">
-            <i class="fas fa-book-open"></i>
-            <div>
-                <h2>Product Buying Guide</h2>
-                <p>Available guidance for choosing and using this product</p>
-            </div>
-        </div>
-
-        <ul class="structured-content-list">
-            {% for item in details.buying_guide %}
-                <li>
-                    {% if item.title %}
-                        <strong>{{ item.title }}:</strong>
-                        {{ item.description|default:item.content }}
-                    {% else %}
-                        {{ item }}
-                    {% endif %}
-                </li>
-            {% endfor %}
-        </ul>
-    </section>
-    {% endif %}
-
-{% endwith %}
-
 
 
         <!-- RECOMMENDED PRODUCTS -->
 
         {% if recommended_products %}
-
         <section class="recommended-section mb-4">
 
-            <h2 class="section-title">
-                RECOMMENDED GADGETS
-            </h2>
+            <h2 class="section-title">RECOMMENDED GADGETS</h2>
 
             <div class="swiper recommendedSwiper">
-
                 <div class="swiper-wrapper">
 
                     {% for item in recommended_products %}
-
                     <div class="swiper-slide">
-
                         <a href="{% url 'product_detail' item.id %}"
                            style="color:inherit;">
 
                             <div class="rope-item">
-
                                 <div class="rope-thumb">
-
                                     <img
                                         src="{% if item.image %}{{ item.image.url }}{% elif item.images.first %}{{ item.images.first.image.url }}{% else %}{% static 'images/default.png' %}{% endif %}"
                                         alt="{{ item.name }}"
                                         loading="lazy"
                                         decoding="async">
-
                                 </div>
 
-                                <div class="rope-name">
-                                    {{ item.name }}
-                                </div>
+                                <div class="rope-name">{{ item.name }}</div>
 
                                 <div class="rope-price">
                                     KES {{ item.discounted_price|floatformat:0 }}
                                 </div>
-
                             </div>
 
                         </a>
-
                     </div>
-
                     {% endfor %}
 
                 </div>
 
                 <div class="swiper-pagination"></div>
-
             </div>
 
         </section>
-
         {% endif %}
 
     </div>
@@ -2537,28 +2152,24 @@
             id="cart-btn-sticky"
             onclick="addToCartDetail({{ product.id }})"
             {% if product.stock <= 0 %}disabled{% endif %}>
-
         {% if product.stock > 0 %}
             <i class="fas fa-shopping-basket"></i>
             ADD TO CART
         {% else %}
             SOLD OUT
         {% endif %}
-
     </button>
 
     <button type="button"
             class="btn-buy-now"
             onclick="buyNow({{ product.id }})"
             {% if product.stock <= 0 %}disabled{% endif %}>
-
         {% if product.stock > 0 %}
             BUY NOW
             <i class="fas fa-bolt"></i>
         {% else %}
             UNAVAILABLE
         {% endif %}
-
     </button>
 
 </div>
@@ -2571,26 +2182,19 @@
 <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
 
 <script>
-
-/* ======================================================
-   COPY PRODUCT LINK
-====================================================== */
+/* =====================================================
+   GENERAL HELPERS
+===================================================== */
 
 function copyToClipboard(text) {
-
     if (navigator.clipboard && window.isSecureContext) {
-
         navigator.clipboard.writeText(text)
-            .then(() => showCopyFeedback())
-            .catch(error => {
-                console.error("Could not copy link:", error);
-            });
-
+            .then(showCopyFeedback)
+            .catch(error => console.error("Could not copy link:", error));
         return;
     }
 
     const temporaryInput = document.createElement("textarea");
-
     temporaryInput.value = text;
     temporaryInput.style.position = "fixed";
     temporaryInput.style.opacity = "0";
@@ -2616,7 +2220,6 @@ function showCopyFeedback() {
     if (!button) return;
 
     const original = button.innerHTML;
-
     button.innerHTML = '<i class="fas fa-check"></i>';
 
     window.setTimeout(() => {
@@ -2624,27 +2227,16 @@ function showCopyFeedback() {
     }, 1500);
 }
 
-
-/* ======================================================
-   BUY NOW
-====================================================== */
-
 function buyNow(productId) {
     window.location.href = `/checkout/direct/${productId}/`;
 }
 
 
-/* ======================================================
+/* =====================================================
    SPECIFICATIONS TABLE
-   Supports:
-   - Django JSONField dictionaries
-   - JSON strings
-   - Arrays of specification objects
-   - Ordinary text specifications
-====================================================== */
+===================================================== */
 
 function getSpecificationIcon(label) {
-
     const key = String(label).toLowerCase();
 
     const iconRules = [
@@ -2653,7 +2245,7 @@ function getSpecificationIcon(label) {
         [/brand|manufacturer/, "fa-industry"],
         [/weight|mass/, "fa-weight-hanging"],
         [/dimension|size|length|width|height/, "fa-ruler-combined"],
-        [/material|main material/, "fa-layer-group"],
+        [/material/, "fa-layer-group"],
         [/colour|color|finish/, "fa-palette"],
         [/voltage|power|watt|capacity|battery/, "fa-bolt"],
         [/screen|display|resolution/, "fa-display"],
@@ -2667,25 +2259,19 @@ function getSpecificationIcon(label) {
         [/operating system|software|system/, "fa-desktop"],
         [/audio|speaker|sound/, "fa-volume-high"],
         [/water|resistant|protection|rating/, "fa-droplet"],
-        [/care|handling|maintenance/, "fa-hand"],
-        [/country|origin/, "fa-globe"],
-        [/remote|control/, "fa-sliders"]
+        [/country|origin/, "fa-globe"]
     ];
 
     for (const [pattern, icon] of iconRules) {
-        if (pattern.test(key)) {
-            return icon;
-        }
+        if (pattern.test(key)) return icon;
     }
 
     return "fa-circle-check";
 }
 
-
 function normaliseSpecificationValue(value) {
-
     if (value === null || value === undefined || value === "") {
-        return "Not specified";
+        return "";
     }
 
     if (Array.isArray(value)) {
@@ -2708,9 +2294,7 @@ function normaliseSpecificationValue(value) {
     return String(value);
 }
 
-
 function parsePlainTextSpecifications(text) {
-
     const rows = [];
 
     String(text)
@@ -2718,69 +2302,41 @@ function parsePlainTextSpecifications(text) {
         .map(line => line.trim())
         .filter(Boolean)
         .forEach(line => {
-
             const separator = line.indexOf(":");
 
             if (separator > 0) {
-
                 rows.push({
                     label: line.slice(0, separator).trim(),
                     value: line.slice(separator + 1).trim()
                 });
-
             } else {
-
                 rows.push({
                     label: "Product detail",
                     value: line
                 });
-
             }
-
         });
 
     return rows;
 }
 
-
 function convertSpecificationsToRows(data) {
-
-    if (data === null || data === undefined) {
-        return [];
-    }
-
-    /* Handle JSON saved as a string inside the JSONField. */
+    if (data === null || data === undefined) return [];
 
     if (typeof data === "string") {
-
         const trimmed = data.trim();
-
         if (!trimmed) return [];
 
         try {
-
-            const parsed = JSON.parse(trimmed);
-
-            if (parsed !== data) {
-                return convertSpecificationsToRows(parsed);
-            }
-
+            return convertSpecificationsToRows(JSON.parse(trimmed));
         } catch (error) {
             return parsePlainTextSpecifications(trimmed);
         }
-
-        return parsePlainTextSpecifications(trimmed);
     }
 
-
-    /* Handle a list of specification objects. */
-
     if (Array.isArray(data)) {
-
         return data.map((item, index) => {
-
             if (item && typeof item === "object") {
-
                 const label =
                     item.label ||
                     item.name ||
@@ -2795,85 +2351,53 @@ function convertSpecificationsToRows(data) {
                     "";
 
                 return {
-                    label: String(label),
-                    value: normaliseSpecificationValue(value)
+                    label:String(label),
+                    value:normaliseSpecificationValue(value)
                 };
             }
 
             return {
-                label: `Specification ${index + 1}`,
-                value: normaliseSpecificationValue(item)
+                label:`Specification ${index + 1}`,
+                value:normaliseSpecificationValue(item)
             };
-
         });
     }
 
-
-    /* Handle a normal JSONField dictionary. */
-
     if (typeof data === "object") {
-
         return Object.entries(data).map(([label, value]) => ({
-            label: String(label),
-            value: normaliseSpecificationValue(value)
+            label:String(label),
+            value:normaliseSpecificationValue(value)
         }));
     }
 
     return [{
-        label: "Product detail",
-        value: String(data)
+        label:"Product detail",
+        value:String(data)
     }];
 }
 
-
 function renderSpecificationsTable() {
-
-    const dataElement = document.getElementById(
-        "product-specifications-data"
-    );
-
-    const tableBody = document.getElementById(
-        "specifications-table-body"
-    );
+    const dataElement = document.getElementById("product-specifications-data");
+    const tableBody = document.getElementById("specifications-table-body");
 
     if (!dataElement || !tableBody) return;
 
     let specificationData;
 
     try {
-
-        specificationData = JSON.parse(
-            dataElement.textContent
-        );
-
+        specificationData = JSON.parse(dataElement.textContent);
     } catch (error) {
-
         console.error("Could not read product specifications:", error);
-
-        tableBody.innerHTML = `
-            <tr>
-                <td colspan="2" class="specs-empty">
-                    Specifications could not be displayed.
-                </td>
-            </tr>
-        `;
-
+        tableBody.textContent = "Specifications could not be displayed.";
         return;
     }
 
-
-    const rows = convertSpecificationsToRows(
-        specificationData
-    ).filter(row => {
-        return row.label && row.value !== "";
-    });
-
+    const rows = convertSpecificationsToRows(specificationData)
+        .filter(row => row.label && row.value !== "");
 
     tableBody.replaceChildren();
 
-
     if (!rows.length) {
-
         const row = document.createElement("tr");
         const cell = document.createElement("td");
 
@@ -2883,13 +2407,10 @@ function renderSpecificationsTable() {
 
         row.appendChild(cell);
         tableBody.appendChild(row);
-
         return;
     }
 
-
     rows.forEach(specification => {
-
         const row = document.createElement("tr");
 
         const labelCell = document.createElement("td");
@@ -2914,56 +2435,380 @@ function renderSpecificationsTable() {
         labelContent.appendChild(labelText);
         labelCell.appendChild(labelContent);
 
-
         const valueCell = document.createElement("td");
         valueCell.className = "specs-value-cell";
-
-        /* textContent prevents imported supplier text from injecting HTML. */
         valueCell.textContent = specification.value;
-
 
         row.appendChild(labelCell);
         row.appendChild(valueCell);
-
         tableBody.appendChild(row);
-
     });
-
 }
 
 
-/* ======================================================
-   GALLERY ACTIVE STATE
-====================================================== */
+/* =====================================================
+   STRUCTURED PRODUCT DETAILS RENDERER
+
+   Supports:
+   - features
+   - benefits
+   - sections using heading/content
+   - sections using title/items
+   - warranty
+   - whats_in_the_box
+   - compatibility
+   - additional_details
+   - FAQ
+   - buying guide
+   - nested dictionaries and arrays
+
+   All supplier content is inserted using textContent.
+===================================================== */
+
+function detailText(value) {
+    if (value === null || value === undefined) return "";
+
+    if (typeof value === "string") return value.trim();
+
+    if (typeof value === "number" || typeof value === "boolean") {
+        return String(value);
+    }
+
+    if (Array.isArray(value)) {
+        return value.map(detailText).filter(Boolean).join(", ");
+    }
+
+    if (typeof value === "object") {
+        return Object.entries(value)
+            .map(([key, val]) => {
+                const cleanValue = detailText(val);
+                return cleanValue ? `${key}: ${cleanValue}` : "";
+            })
+            .filter(Boolean)
+            .join(" · ");
+    }
+
+    return "";
+}
+
+function makeDetailGroup(title, iconName) {
+    const section = document.createElement("section");
+    section.className = "detail-content-group";
+
+    const heading = document.createElement("h3");
+    heading.className = "detail-group-heading";
+
+    const icon = document.createElement("i");
+    icon.className = `fas ${iconName}`;
+
+    const label = document.createElement("span");
+    label.textContent = title;
+
+    heading.appendChild(icon);
+    heading.appendChild(label);
+    section.appendChild(heading);
+
+    return section;
+}
+
+function makeDetailList(items, title, iconName) {
+    if (!Array.isArray(items) || !items.length) return null;
+
+    const section = makeDetailGroup(title, iconName);
+    const list = document.createElement("ul");
+    list.className = "detail-content-list";
+
+    items.forEach(item => {
+        const text = detailText(item);
+        if (!text) return;
+
+        const li = document.createElement("li");
+        li.textContent = text;
+        list.appendChild(li);
+    });
+
+    if (!list.children.length) return null;
+
+    section.appendChild(list);
+    return section;
+}
+
+function makeDetailParagraph(value, title, iconName) {
+    const text = detailText(value);
+    if (!text) return null;
+
+    const section = makeDetailGroup(title, iconName);
+    const paragraph = document.createElement("p");
+
+    paragraph.className = "detail-content-paragraph";
+    paragraph.textContent = text;
+
+    section.appendChild(paragraph);
+    return section;
+}
+
+function makeDetailKeyValueGrid(data, title, iconName) {
+    if (!data || typeof data !== "object") return null;
+
+    const entries = Array.isArray(data)
+        ? data.map((value, index) => [`Item ${index + 1}`, value])
+        : Object.entries(data);
+
+    if (!entries.length) return null;
+
+    const section = makeDetailGroup(title, iconName);
+    const grid = document.createElement("div");
+    grid.className = "detail-key-value-grid";
+
+    entries.forEach(([key, value]) => {
+        const text = detailText(value);
+        if (!text) return;
+
+        const card = document.createElement("div");
+        card.className = "detail-key-value";
+
+        const keyElement = document.createElement("span");
+        keyElement.className = "detail-key";
+        keyElement.textContent = String(key).replaceAll("_", " ");
+
+        const valueElement = document.createElement("span");
+        valueElement.className = "detail-value";
+        valueElement.textContent = text;
+
+        card.appendChild(keyElement);
+        card.appendChild(valueElement);
+        grid.appendChild(card);
+    });
+
+    if (!grid.children.length) return null;
+
+    section.appendChild(grid);
+    return section;
+}
+
+function makeDetailSections(sections) {
+    if (!Array.isArray(sections) || !sections.length) return [];
+
+    const rendered = [];
+
+    sections.forEach(sectionData => {
+        if (!sectionData || typeof sectionData !== "object") {
+            const paragraph = makeDetailParagraph(
+                sectionData,
+                "More Product Information",
+                "fa-circle-info"
+            );
+
+            if (paragraph) rendered.push(paragraph);
+            return;
+        }
+
+        const title =
+            sectionData.heading ||
+            sectionData.title ||
+            sectionData.name ||
+            "Additional Information";
+
+        const content =
+            sectionData.content ??
+            sectionData.items ??
+            sectionData.description ??
+            sectionData.value;
+
+        if (Array.isArray(content)) {
+            const list = makeDetailList(
+                content,
+                title,
+                "fa-list-ul"
+            );
+
+            if (list) rendered.push(list);
+        } else if (content && typeof content === "object") {
+            const grid = makeDetailKeyValueGrid(
+                content,
+                title,
+                "fa-list-ul"
+            );
+
+            if (grid) rendered.push(grid);
+        } else {
+            const paragraph = makeDetailParagraph(
+                content,
+                title,
+                "fa-list-ul"
+            );
+
+            if (paragraph) rendered.push(paragraph);
+        }
+    });
+
+    return rendered;
+}
+
+function makeFaqSection(items) {
+    if (!Array.isArray(items) || !items.length) return null;
+
+    const section = makeDetailGroup(
+        "Frequently Asked Questions",
+        "fa-circle-question"
+    );
+
+    items.forEach(item => {
+        const question = (
+            item && typeof item === "object"
+                ? item.question || item.title || item.q
+                : item
+        );
+
+        const answer = (
+            item && typeof item === "object"
+                ? item.answer || item.content || item.a
+                : ""
+        );
+
+        if (!detailText(question)) return;
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "detail-faq-item";
+
+        const questionElement = document.createElement("h4");
+        questionElement.className = "detail-faq-question";
+        questionElement.textContent = detailText(question);
+
+        wrapper.appendChild(questionElement);
+
+        if (detailText(answer)) {
+            const answerElement = document.createElement("p");
+            answerElement.className = "detail-faq-answer";
+            answerElement.textContent = detailText(answer);
+            wrapper.appendChild(answerElement);
+        }
+
+        section.appendChild(wrapper);
+    });
+
+    return section.children.length > 1 ? section : null;
+}
+
+function renderProductDetails() {
+    const dataElement = document.getElementById("product-details-json");
+    const container = document.getElementById("product-content-rendered");
+
+    if (!dataElement || !container) return;
+
+    let details;
+
+    try {
+        details = JSON.parse(dataElement.textContent);
+    } catch (error) {
+        console.error("Could not parse product details:", error);
+        return;
+    }
+
+    container.replaceChildren();
+
+    if (!details || typeof details !== "object") {
+        const empty = document.createElement("div");
+        empty.className = "details-empty";
+        empty.textContent = "Additional product information is not available.";
+        container.appendChild(empty);
+        return;
+    }
+
+    const groups = [];
+
+    const features = makeDetailList(
+        details.features,
+        "Key Features",
+        "fa-star"
+    );
+    if (features) groups.push(features);
+
+    const benefits = makeDetailList(
+        details.benefits,
+        "Product Benefits",
+        "fa-thumbs-up"
+    );
+    if (benefits) groups.push(benefits);
+
+    const boxContents = makeDetailList(
+        details.whats_in_the_box || details.in_the_box,
+        "What's in the Box",
+        "fa-box-open"
+    );
+    if (boxContents) groups.push(boxContents);
+
+    const compatibility = makeDetailList(
+        details.compatibility,
+        "Compatibility",
+        "fa-plug"
+    );
+    if (compatibility) groups.push(compatibility);
+
+    const warranty = makeDetailParagraph(
+        details.warranty,
+        "Warranty Information",
+        "fa-shield-halved"
+    );
+    if (warranty) groups.push(warranty);
+
+    const buyingGuide = Array.isArray(details.buying_guide)
+        ? makeDetailList(details.buying_guide, "Buying Guide", "fa-book-open")
+        : makeDetailParagraph(details.buying_guide, "Buying Guide", "fa-book-open");
+
+    if (buyingGuide) groups.push(buyingGuide);
+
+    makeDetailSections(details.sections).forEach(section => groups.push(section));
+
+    const additionalDetails = makeDetailKeyValueGrid(
+        details.additional_details,
+        "Additional Information",
+        "fa-circle-info"
+    );
+    if (additionalDetails) groups.push(additionalDetails);
+
+    const productDetails = makeDetailKeyValueGrid(
+        details.product_details,
+        "Product Details",
+        "fa-clipboard-list"
+    );
+    if (productDetails) groups.push(productDetails);
+
+    const faq = makeFaqSection(details.faq || details.faqs);
+    if (faq) groups.push(faq);
+
+    if (!groups.length) {
+        const empty = document.createElement("div");
+        empty.className = "details-empty";
+        empty.innerHTML =
+            '<i class="fas fa-circle-info"></i> More product information will appear here when available.';
+        container.appendChild(empty);
+        return;
+    }
+
+    groups.forEach(group => container.appendChild(group));
+}
+
+
+/* =====================================================
+   PRODUCT IMAGE GALLERY
+===================================================== */
 
 function setActiveThumbnail(activeButton) {
-
-    document.querySelectorAll(
-        ".thumb-btn, .angle-view-button"
-    ).forEach(button => {
-
+    document.querySelectorAll(".thumb-btn").forEach(button => {
         button.classList.remove("active");
         button.setAttribute("aria-pressed", "false");
-
     });
 
     if (activeButton) {
-
         activeButton.classList.add("active");
         activeButton.setAttribute("aria-pressed", "true");
-
     }
 }
-
-
-/* ======================================================
-   MAIN IMAGE SWITCHING
-====================================================== */
 
 let imageSwitchToken = 0;
 
 function updateMain(button) {
-
     if (!button) return;
 
     const mainImage = document.getElementById("main-display");
@@ -2979,30 +2824,21 @@ function updateMain(button) {
 
     setActiveThumbnail(button);
 
-    if (caption) {
-        caption.textContent = newLabel;
-    }
+    if (caption) caption.textContent = newLabel;
 
-    const absoluteUrl = new URL(
-        newUrl,
-        window.location.href
-    ).href;
+    const absoluteUrl = new URL(newUrl, window.location.href).href;
 
-    if (mainImage.src === absoluteUrl) {
-        return;
-    }
+    if (mainImage.src === absoluteUrl) return;
 
     const currentToken = ++imageSwitchToken;
     const preload = new Image();
 
     preload.onload = function() {
-
         if (currentToken !== imageSwitchToken) return;
 
         mainImage.style.opacity = "0";
 
         window.setTimeout(() => {
-
             if (currentToken !== imageSwitchToken) return;
 
             mainImage.src = newUrl;
@@ -3011,259 +2847,300 @@ function updateMain(button) {
             resetProductImageZoom();
 
             requestAnimationFrame(() => {
-
                 mainImage.style.opacity = "1";
-
             });
-
         }, 100);
     };
 
     preload.onerror = function() {
-
         if (currentToken !== imageSwitchToken) return;
-
-        console.error(
-            "Could not load product photograph:",
-            newUrl
-        );
-
+        console.error("Could not load product photograph:", newUrl);
     };
 
     preload.src = newUrl;
 }
 
 
-/* ======================================================
-   FOUR-VIEW SECTION
-====================================================== */
+/* =====================================================
+   ROTATING 360 PRODUCT VIEWER
+===================================================== */
 
-function showProductAngle(button) {
+let productViewImages = [];
+let productViewIndex = 0;
+let productViewTimer = null;
 
-    if (!button) return;
+function getAngleLabel(angle, index) {
+    const labels = {
+        0:"FRONT VIEW",
+        90:"RIGHT-SIDE VIEW",
+        180:"REAR VIEW",
+        270:"LEFT-SIDE VIEW"
+    };
 
-    updateMain(button);
+    return labels[Number(angle)] || `PRODUCT VIEW ${index + 1}`;
+}
 
-    const stage = document.getElementById(
-        "product-image-stage"
-    );
+function loadProductView(index, restartTimer = true) {
+    if (!productViewImages.length) return;
 
-    if (stage) {
+    productViewIndex = (
+        (index % productViewImages.length) + productViewImages.length
+    ) % productViewImages.length;
 
-        stage.scrollIntoView({
-            behavior:"smooth",
-            block:"center"
+    const image = document.getElementById("rotating-product-image");
+    const label = document.getElementById("rotating-view-label");
+    const counter = document.getElementById("rotating-view-counter");
+
+    if (!image) return;
+
+    const item = productViewImages[productViewIndex];
+
+    image.classList.add("is-changing");
+
+    const preload = new Image();
+
+    preload.onload = () => {
+        image.src = item.url;
+        image.alt = `${document.title} - ${item.label.toLowerCase()}`;
+
+        window.setTimeout(() => {
+            image.classList.remove("is-changing");
+        }, 60);
+    };
+
+    preload.onerror = () => {
+        image.classList.remove("is-changing");
+    };
+
+    preload.src = item.url;
+
+    if (label) label.textContent = item.label;
+
+    if (counter) {
+        counter.textContent =
+            `${productViewIndex + 1} / ${productViewImages.length} VIEWS`;
+    }
+
+    document.querySelectorAll(".rotating-view-dot").forEach((dot, dotIndex) => {
+        dot.classList.toggle("active", dotIndex === productViewIndex);
+        dot.setAttribute(
+            "aria-current",
+            dotIndex === productViewIndex ? "true" : "false"
+        );
+    });
+
+    if (restartTimer) startProductViewRotation();
+}
+
+function startProductViewRotation() {
+    if (productViewTimer) {
+        window.clearInterval(productViewTimer);
+        productViewTimer = null;
+    }
+
+    if (productViewImages.length < 2) return;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        return;
+    }
+
+    productViewTimer = window.setInterval(() => {
+        loadProductView(productViewIndex + 1, false);
+    }, 4500);
+}
+
+function initializeProductViewRotation() {
+    const dataContainer = document.getElementById("product-360-image-data");
+    const dotsContainer = document.getElementById("rotating-view-dots");
+    const stage = document.getElementById("rotating-product-stage");
+
+    if (!dataContainer || !dotsContainer || !stage) return;
+
+    productViewImages = Array.from(
+        dataContainer.querySelectorAll("[data-url]")
+    ).map(element => {
+        const angle = element.dataset.angle;
+
+        return {
+            url:element.dataset.url,
+            angle:angle,
+            label:getAngleLabel(angle, 0)
+        };
+    }).filter(item => item.url);
+
+    productViewImages = productViewImages.map((item, index) => ({
+        ...item,
+        label:getAngleLabel(item.angle, index)
+    }));
+
+    if (!productViewImages.length) {
+        const image = document.getElementById("rotating-product-image");
+        if (image) image.style.display = "block";
+
+        const controls = document.querySelector(".rotating-view-controls");
+        if (controls) controls.style.display = "none";
+
+        return;
+    }
+
+    const initialImage = document.getElementById("rotating-product-image");
+
+    if (initialImage) {
+        initialImage.src = productViewImages[0].url;
+        initialImage.alt = `${document.title} - ${productViewImages[0].label.toLowerCase()}`;
+    }
+
+    dotsContainer.replaceChildren();
+
+    productViewImages.forEach((item, index) => {
+        const dot = document.createElement("button");
+
+        dot.type = "button";
+        dot.className = "rotating-view-dot";
+        dot.setAttribute("aria-label", `Show ${item.label.toLowerCase()}`);
+        dot.addEventListener("click", () => loadProductView(index));
+
+        dotsContainer.appendChild(dot);
+    });
+
+    document.getElementById("rotating-view-prev")
+        ?.addEventListener("click", () => {
+            loadProductView(productViewIndex - 1);
         });
 
-    }
+    document.getElementById("rotating-view-next")
+        ?.addEventListener("click", () => {
+            loadProductView(productViewIndex + 1);
+        });
+
+    stage.addEventListener("mouseenter", () => {
+        if (productViewTimer) {
+            window.clearInterval(productViewTimer);
+            productViewTimer = null;
+        }
+    });
+
+    stage.addEventListener("mouseleave", startProductViewRotation);
+
+    loadProductView(0);
 }
 
 
-/* ======================================================
+/* =====================================================
    ZOOM AND FULLSCREEN
-====================================================== */
+===================================================== */
 
 let currentZoom = 1;
 
 function applyProductImageZoom() {
+    const stage = document.getElementById("product-image-stage");
+    const mainImage = document.getElementById("main-display");
 
-    const stage = document.getElementById(
-        "product-image-stage"
-    );
-
-    const mainImage = document.getElementById(
-        "main-display"
-    );
-
-    const zoomInButton = document.getElementById(
-        "zoom-in"
-    );
-
-    const zoomOutButton = document.getElementById(
-        "zoom-out"
-    );
+    const zoomInButton = document.getElementById("zoom-in");
+    const zoomOutButton = document.getElementById("zoom-out");
 
     if (!stage || !mainImage) return;
 
     mainImage.style.transform = `scale(${currentZoom})`;
 
-    stage.classList.toggle(
-        "is-zoomed",
-        currentZoom > 1
-    );
+    stage.classList.toggle("is-zoomed", currentZoom > 1);
 
-    if (zoomInButton) {
-        zoomInButton.disabled = currentZoom >= 3;
-    }
-
-    if (zoomOutButton) {
-        zoomOutButton.disabled = currentZoom <= 1;
-    }
+    if (zoomInButton) zoomInButton.disabled = currentZoom >= 3;
+    if (zoomOutButton) zoomOutButton.disabled = currentZoom <= 1;
 }
-
 
 function changeProductImageZoom(amount) {
-
     currentZoom = Math.max(
         1,
-        Math.min(
-            3,
-            +(currentZoom + amount).toFixed(2)
-        )
+        Math.min(3, +(currentZoom + amount).toFixed(2))
     );
 
     applyProductImageZoom();
 }
-
 
 function resetProductImageZoom() {
-
     currentZoom = 1;
-
     applyProductImageZoom();
 }
 
-
 function initializeProductImageViewer() {
-
-    const stage = document.getElementById(
-        "product-image-stage"
-    );
-
-    const mainImage = document.getElementById(
-        "main-display"
-    );
-
-    const fullscreenButton = document.getElementById(
-        "viewer-fullscreen"
-    );
+    const stage = document.getElementById("product-image-stage");
+    const mainImage = document.getElementById("main-display");
+    const fullscreenButton = document.getElementById("viewer-fullscreen");
 
     if (!stage || !mainImage) return;
 
-
     document.getElementById("zoom-in")
-        ?.addEventListener("click", () => {
-            changeProductImageZoom(.25);
-        });
+        ?.addEventListener("click", () => changeProductImageZoom(.25));
 
     document.getElementById("zoom-out")
-        ?.addEventListener("click", () => {
-            changeProductImageZoom(-.25);
-        });
+        ?.addEventListener("click", () => changeProductImageZoom(-.25));
 
     document.getElementById("zoom-reset")
         ?.addEventListener("click", resetProductImageZoom);
 
-
-    /* FULLSCREEN */
-
-    fullscreenButton?.addEventListener(
-        "click",
-        async () => {
-
-            try {
-
-                if (!document.fullscreenElement) {
-                    await stage.requestFullscreen();
-                } else {
-                    await document.exitFullscreen();
-                }
-
-            } catch (error) {
-
-                console.error(
-                    "Fullscreen unavailable:",
-                    error
-                );
-
-            }
-        }
-    );
-
-
-    document.addEventListener(
-        "fullscreenchange",
-        () => {
-
-            if (!fullscreenButton) return;
-
-            const active =
-                document.fullscreenElement === stage;
-
-            fullscreenButton.innerHTML = active
-                ? '<i class="fas fa-compress"></i>'
-                : '<i class="fas fa-expand-arrows-alt"></i>';
-
-            fullscreenButton.setAttribute(
-                "aria-label",
-                active ? "Exit fullscreen" : "Enter fullscreen"
-            );
-
-            fullscreenButton.title = active
-                ? "Exit fullscreen"
-                : "Fullscreen";
-
-        }
-    );
-
-
-    /* CTRL / COMMAND + MOUSE WHEEL ZOOM */
-
-    stage.addEventListener(
-        "wheel",
-        event => {
-
-            if (!event.ctrlKey && !event.metaKey) return;
-
-            event.preventDefault();
-
-            changeProductImageZoom(
-                event.deltaY < 0 ? .25 : -.25
-            );
-
-        },
-        { passive:false }
-    );
-
-
-    /* DOUBLE CLICK ZOOM */
-
-    mainImage.addEventListener(
-        "dblclick",
-        event => {
-
-            event.preventDefault();
-
-            if (currentZoom > 1) {
-                resetProductImageZoom();
+    fullscreenButton?.addEventListener("click", async () => {
+        try {
+            if (!document.fullscreenElement) {
+                await stage.requestFullscreen();
             } else {
-                changeProductImageZoom(1);
+                await document.exitFullscreen();
             }
-
+        } catch (error) {
+            console.error("Fullscreen unavailable:", error);
         }
-    );
+    });
 
+    document.addEventListener("fullscreenchange", () => {
+        if (!fullscreenButton) return;
+
+        const active = document.fullscreenElement === stage;
+
+        fullscreenButton.innerHTML = active
+            ? '<i class="fas fa-compress"></i>'
+            : '<i class="fas fa-expand-arrows-alt"></i>';
+
+        fullscreenButton.setAttribute(
+            "aria-label",
+            active ? "Exit fullscreen" : "Enter fullscreen"
+        );
+
+        fullscreenButton.title = active ? "Exit fullscreen" : "Fullscreen";
+    });
+
+    stage.addEventListener("wheel", event => {
+        if (!event.ctrlKey && !event.metaKey) return;
+
+        event.preventDefault();
+        changeProductImageZoom(event.deltaY < 0 ? .25 : -.25);
+    }, {passive:false});
+
+    mainImage.addEventListener("dblclick", event => {
+        event.preventDefault();
+
+        if (currentZoom > 1) {
+            resetProductImageZoom();
+        } else {
+            changeProductImageZoom(1);
+        }
+    });
 
     applyProductImageZoom();
 }
 
 
-/* ======================================================
+/* =====================================================
    ADD TO CART
-====================================================== */
+===================================================== */
 
 function addToCartDetail(productId) {
-
     const isAuthenticated =
         {{ user.is_authenticated|yesno:"true,false" }};
 
     if (!isAuthenticated) {
-
         const loader = document.getElementById("auth-loader");
 
-        if (loader) {
-            loader.style.display = "flex";
-        }
+        if (loader) loader.style.display = "flex";
 
         window.location.href =
             "{% url 'userlog' %}?next=" +
@@ -3272,75 +3149,46 @@ function addToCartDetail(productId) {
         return;
     }
 
-
     const buttons = [
         document.getElementById("cart-btn-inline"),
         document.getElementById("cart-btn-sticky")
     ].filter(Boolean);
 
-
     if (!buttons.length) return;
 
-
-    const originalHTML = buttons.map(
-        button => button.innerHTML
-    );
-
+    const originalHTML = buttons.map(button => button.innerHTML);
 
     buttons.forEach(button => {
-
         button.disabled = true;
-
         button.innerHTML =
             '<i class="fas fa-spinner fa-spin"></i> PROCESSING...';
-
     });
 
-
     fetch(`/add-to-cart/${productId}/`, {
-
         method:"POST",
-
         headers:{
             "X-CSRFToken":"{{ csrf_token }}",
             "Content-Type":"application/json"
         },
-
         body:JSON.stringify({
             product_id:productId
         })
-
     })
-
     .then(response => {
-
-        if (!response.ok) {
-            throw new Error("Request failed");
-        }
-
+        if (!response.ok) throw new Error("Request failed");
         return response.json();
-
     })
-
     .then(data => {
-
         if (!data.success) {
-            throw new Error(
-                data.error || "Could not add product"
-            );
+            throw new Error(data.error || "Could not add product");
         }
-
 
         buttons.forEach(button => {
-
             button.style.background = "var(--soko-green)";
             button.style.borderColor = "var(--soko-green)";
-
             button.innerHTML =
                 '<i class="fas fa-check"></i> ADDED TO CART';
-
         });
-
 
         const badge = document.getElementById("cart-badge");
 
@@ -3348,77 +3196,49 @@ function addToCartDetail(productId) {
             badge.innerText = data.cart_count;
         }
 
-
         window.setTimeout(() => {
-
             buttons.forEach((button, index) => {
-
                 button.disabled = false;
                 button.style.background = "";
                 button.style.borderColor = "";
                 button.innerHTML = originalHTML[index];
-
             });
-
         }, 1800);
-
     })
-
     .catch(error => {
-
         console.error("Cart error:", error);
 
         buttons.forEach(button => {
-
             button.disabled = false;
             button.style.background = "#333";
             button.style.borderColor = "#333";
-
             button.innerHTML =
                 '<i class="fas fa-times"></i> COULD NOT ADD';
-
         });
 
-
         window.setTimeout(() => {
-
             buttons.forEach((button, index) => {
-
                 button.style.background = "";
                 button.style.borderColor = "";
                 button.innerHTML = originalHTML[index];
-
             });
-
         }, 2000);
-
     });
 }
 
 
-/* ======================================================
+/* =====================================================
    RECOMMENDED PRODUCTS
-====================================================== */
+===================================================== */
 
 function initializeRecommendedSwiper() {
+    const swiperElement = document.querySelector(".recommendedSwiper");
 
-    const swiperElement = document.querySelector(
-        ".recommendedSwiper"
-    );
+    if (!swiperElement || typeof Swiper === "undefined") return;
 
-    if (
-        !swiperElement ||
-        typeof Swiper === "undefined"
-    ) {
-        return;
-    }
-
-    const slideCount = swiperElement.querySelectorAll(
-        ".swiper-slide"
-    ).length;
+    const slideCount = swiperElement.querySelectorAll(".swiper-slide").length;
 
     new Swiper(swiperElement, {
-
         slidesPerView:2.1,
         spaceBetween:12,
         loop:slideCount > 2,
@@ -3438,28 +3258,24 @@ function initializeRecommendedSwiper() {
                 slidesPerView:3,
                 spaceBetween:14
             },
-
             768:{
                 slidesPerView:3.5,
                 spaceBetween:15
             },
-
             1024:{
                 slidesPerView:5,
                 spaceBetween:17
             }
         }
-
     });
 }
 
 
-/* ======================================================
+/* =====================================================
    FLASH SALE TIMER
-====================================================== */
+===================================================== */
 
 function initializeSaleTimer() {
-
     {% if product.is_discount_active and product.discount_expiry %}
 
     const expiry = new Date(
@@ -3471,14 +3287,11 @@ function initializeSaleTimer() {
     if (!element) return;
 
     function updateTimer() {
-
         const difference = expiry - Date.now();
 
         if (difference <= 0) {
-
             element.textContent = "EXPIRED";
             return;
-
         }
 
         const hours = Math.floor(
@@ -3486,51 +3299,42 @@ function initializeSaleTimer() {
         );
 
         const minutes = Math.floor(
-            (difference % (1000 * 60 * 60)) /
-            (1000 * 60)
+            (difference % (1000 * 60 * 60)) / (1000 * 60)
         );
 
         const seconds = Math.floor(
             (difference % (1000 * 60)) / 1000
         );
 
-        element.textContent =
-            `${hours}h ${minutes}m ${seconds}s`;
-
+        element.textContent = `${hours}h ${minutes}m ${seconds}s`;
     }
 
     updateTimer();
 
     const timer = window.setInterval(() => {
-
         updateTimer();
 
         if (expiry <= Date.now()) {
             window.clearInterval(timer);
         }
-
     }, 1000);
 
     {% endif %}
 }
 
 
-/* ======================================================
+/* =====================================================
    INITIALIZE PAGE
-====================================================== */
+===================================================== */
 
 document.addEventListener("DOMContentLoaded", function() {
-
     renderSpecificationsTable();
-
+    renderProductDetails();
     initializeProductImageViewer();
-
+    initializeProductViewRotation();
     initializeRecommendedSwiper();
-
     initializeSaleTimer();
-
 });
-
 </script>
 
 {% endblock %}

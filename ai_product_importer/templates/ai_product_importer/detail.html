@@ -1,0 +1,317 @@
+
+{% extends "baseadmin.html" %}
+
+{% block title %}Review AI Product | Gadget Soko{% endblock %}
+
+{% block content %}
+<style>
+.ai-detail { padding:24px; color:#14243b; }
+.ai-detail-header { display:flex; justify-content:space-between; align-items:center; gap:15px; flex-wrap:wrap; margin-bottom:22px; }
+.ai-detail-header h1 { font-size:24px; font-weight:800; margin:0; }
+.ai-back { color:#174ea6; text-decoration:none; font-weight:700; }
+.ai-card { background:white; border:1px solid #e8ebef; border-radius:10px; padding:21px; margin-bottom:20px; }
+.ai-card h2 { font-size:17px; font-weight:800; margin:0 0 18px; }
+.ai-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.ai-field { min-width:0; }
+.ai-field.full { grid-column:1/-1; }
+.ai-field label { display:block; font-size:13px; font-weight:700; margin-bottom:7px; color:#475569; }
+.ai-field input,.ai-field textarea,.ai-field select { width:100%; border:1px solid #dce1e8; border-radius:7px; padding:11px 12px; font:inherit; font-size:14px; box-sizing:border-box; }
+.ai-field textarea { min-height:110px; resize:vertical; }
+.ai-field input:focus,.ai-field textarea:focus,.ai-field select:focus { outline:none; border-color:#174ea6; }
+.ai-muted { color:#718096; font-size:12px; margin-top:5px; }
+.ai-btn { display:inline-flex; padding:11px 16px; border:0; border-radius:7px; background:#d71920; color:white; font-weight:800; cursor:pointer; text-decoration:none; align-items:center; justify-content:center; }
+.ai-btn.secondary { background:#14243b; }
+.ai-btn.light { background:#eaf0f8; color:#174ea6; }
+.ai-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; }
+.ai-image-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:14px; }
+.ai-image { border:1px solid #e2e8f0; border-radius:9px; overflow:hidden; background:#fff; }
+.ai-image img { width:100%; height:155px; object-fit:contain; background:#f8fafc; display:block; }
+.ai-image-info { padding:10px; font-size:12px; }
+.ai-image-info form { margin-top:9px; }
+.ai-image-info button { background:#14243b; color:white; border:0; padding:7px 9px; border-radius:5px; cursor:pointer; font-size:11px; }
+.ai-image.main { border:2px solid #16a34a; }
+.ai-main-label { color:#15803d; font-weight:800; }
+.ai-status { display:inline-block; padding:6px 10px; border-radius:20px; background:#edf2f7; font-size:12px; font-weight:800; }
+.ai-error { background:#fff1f2; color:#9f1239; border:1px solid #fecdd3; padding:14px; border-radius:8px; margin-bottom:18px; }
+.ai-success { background:#ecfdf5; color:#166534; padding:14px; border-radius:8px; margin-bottom:18px; }
+.ai-json { background:#f8fafc; padding:14px; border:1px solid #e2e8f0; border-radius:7px; overflow:auto; font-size:12px; white-space:pre-wrap; }
+.ai-check { display:flex; align-items:center; gap:9px; margin-top:15px; font-size:13px; }
+.ai-check input { width:auto; }
+@media(max-width:700px) {
+    .ai-detail { padding:13px; }
+    .ai-grid { grid-template-columns:1fr; }
+    .ai-field.full { grid-column:auto; }
+}
+</style>
+
+<div class="ai-detail">
+    <div class="ai-detail-header">
+        <div>
+            <a class="ai-back" href="{% url 'ai_import_dashboard' %}">
+                <i class="fas fa-arrow-left"></i> AI imports
+            </a>
+            <h1 style="margin-top:10px">
+                {{ record.title|default:"Product import review" }}
+            </h1>
+            <div style="margin-top:8px">
+                <span class="ai-status">{{ record.get_status_display }}</span>
+            </div>
+        </div>
+
+        {% if record.status == "pending" or record.status == "failed" %}
+        <form method="POST" action="{% url 'ai_import_run' record.pk %}">
+            {% csrf_token %}
+            <button class="ai-btn" type="submit">
+                <i class="fas fa-robot"></i>&nbsp; Run extraction
+            </button>
+        </form>
+        {% endif %}
+    </div>
+
+    {% if record.error_message %}
+    <div class="ai-error">
+        <strong>Import message:</strong><br>
+        {{ record.error_message }}
+    </div>
+    {% endif %}
+
+    {% if record.status == "published" and record.product %}
+    <div class="ai-success">
+        This product has been published.
+        <a href="{{ record.product.get_absolute_url }}">View product on store</a>
+    </div>
+    {% endif %}
+
+    <div class="ai-card">
+        <h2>Supplier source</h2>
+        <div class="ai-field full">
+            <label>Product URL</label>
+            <input type="url" value="{{ record.source_url }}" readonly>
+        </div>
+        <div class="ai-muted" style="margin-top:10px">
+            Supplier domain: {{ record.source_domain|default:"Not identified" }}
+        </div>
+        {% if record.supplier_price %}
+        <div style="margin-top:12px">
+            <strong>Supplier price:</strong>
+            {{ record.supplier_currency }} {{ record.supplier_price }}
+        </div>
+        {% endif %}
+    </div>
+
+    <form method="POST" action="{% url 'ai_import_approve' record.pk %}">
+        {% csrf_token %}
+
+        <div class="ai-card">
+            <h2>Product information</h2>
+
+            <div class="ai-grid">
+                <div class="ai-field full">
+                    <label>Product title</label>
+                    <input name="title" value="{{ record.title }}" maxlength="255">
+                </div>
+
+                <div class="ai-field">
+                    <label>Brand name</label>
+                    <input name="brand_name" value="{{ record.brand_name }}">
+                </div>
+
+                <div class="ai-field">
+                    <label>Model number</label>
+                    <input name="model_number" value="{{ record.model_number }}">
+                </div>
+
+                <div class="ai-field">
+                    <label>Barcode / GTIN / EAN / UPC</label>
+                    <input name="barcode" value="{{ record.barcode }}">
+                </div>
+
+                <div class="ai-field">
+                    <label>Barcode type</label>
+                    <input name="barcode_type" value="{{ record.barcode_type }}">
+                </div>
+
+                <div class="ai-field">
+                    <label>Manufacturer part number (MPN)</label>
+                    <input name="mpn" value="{{ record.mpn }}">
+                </div>
+
+                <div class="ai-field">
+                    <label>Supplier SKU</label>
+                    <input name="sku" value="{{ record.sku }}">
+                </div>
+
+                <div class="ai-field full">
+                    <label>Short description</label>
+                    <textarea name="short_description">{{ record.short_description }}</textarea>
+                </div>
+
+                <div class="ai-field full">
+                    <label>Detailed description</label>
+                    <textarea name="detailed_description" style="min-height:190px">{{ record.detailed_description }}</textarea>
+                </div>
+
+                <div class="ai-field full">
+                    <label>Specifications (JSON)</label>
+                    <textarea name="specifications" style="min-height:190px">{{ record.specifications|pprint }}</textarea>
+                    <div class="ai-muted">Edit as a valid JSON object of specification names and values.</div>
+                </div>
+
+                <div class="ai-field full">
+                    <label>Additional product details (JSON)</label>
+                    <textarea name="product_details" style="min-height:150px">{{ record.product_details|pprint }}</textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="ai-card">
+            <h2>Product images</h2>
+
+            {% if record.images.all %}
+            <div class="ai-image-grid">
+                {% for image in record.images.all %}
+                <div class="ai-image {% if image.is_main %}main{% endif %}">
+                    {% if image.image %}
+                    <img src="{{ image.image.url }}" alt="{{ image.alt_text|default:record.title }}">
+                    {% else %}
+                    <div style="height:155px;display:grid;place-items:center;color:#94a3b8">
+                        Image unavailable
+                    </div>
+                    {% endif %}
+
+                    <div class="ai-image-info">
+                        <div>
+                            {% if image.is_main %}
+                            <span class="ai-main-label">Main image</span>
+                            {% else %}
+                            Image {{ forloop.counter }}
+                            {% endif %}
+                        </div>
+
+                        <div class="ai-muted">
+                            {{ image.get_status_display }}
+                        </div>
+
+                        {% if image.status == "downloaded" and not image.is_main and record.status != "published" %}
+                        <form method="POST" action="{% url 'ai_import_set_main_image' record.pk image.pk %}">
+                            {% csrf_token %}
+                            <button type="submit">Set as main image</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="ai-muted">No images have been downloaded yet.</p>
+            {% endif %}
+        </div>
+
+        <div class="ai-card">
+            <h2>Gadget Soko catalogue settings</h2>
+
+            <div class="ai-grid">
+                <div class="ai-field">
+                    <label>KSh selling price</label>
+                    <input
+                        type="number"
+                        name="selling_price_kes"
+                        min="0.01"
+                        step="0.01"
+                        value="{{ record.selling_price_kes|default:'' }}"
+                        required
+                    >
+                    <div class="ai-muted">This is your store price, not the supplier price.</div>
+                </div>
+
+                <div class="ai-field">
+                    <label>Stock quantity</label>
+                    <input
+                        type="number"
+                        name="stock"
+                        min="0"
+                        value="{{ record.stock }}"
+                        required
+                    >
+                </div>
+
+                <div class="ai-field">
+                    <label>Category</label>
+                    <select name="selected_category" required>
+                        <option value="">Select category</option>
+                        {% for category in categories %}
+                        <option
+                            value="{{ category.pk }}"
+                            {% if record.selected_category_id == category.pk %}selected{% endif %}
+                        >
+                            {{ category.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="ai-field">
+                    <label>Brand</label>
+                    <select name="selected_brand">
+                        <option value="">No brand selected</option>
+                        {% for brand in brands %}
+                        <option
+                            value="{{ brand.pk }}"
+                            {% if record.selected_brand_id == brand.pk %}selected{% endif %}
+                        >
+                            {{ brand.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <label class="ai-check">
+                <input
+                    type="checkbox"
+                    name="stock_confirmed"
+                    {% if record.stock_confirmed %}checked{% endif %}
+                >
+                I confirm that this stock quantity is accurate.
+            </label>
+
+            <div class="ai-actions">
+                {% if record.status == "review" %}
+                <button class="ai-btn" type="submit">
+                    <i class="fas fa-check"></i>&nbsp; Save and approve
+                </button>
+                {% endif %}
+            </div>
+        </div>
+    </form>
+
+    {% if record.status == "approved" %}
+    <div class="ai-card">
+        <h2>Publish to Gadget Soko</h2>
+        <p>Review the product details, images, price and stock before publishing.</p>
+
+        <form method="POST" action="{% url 'ai_import_publish' record.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="ai-btn">
+                <i class="fas fa-store"></i>&nbsp; Publish product
+            </button>
+        </form>
+    </div>
+    {% endif %}
+
+    <div class="ai-card">
+        <h2>AI extraction information</h2>
+        <div class="ai-muted">AI model: {{ record.ai_model|default:"Not recorded" }}</div>
+
+        {% if record.confidence_scores %}
+        <h3 style="font-size:14px;margin-top:18px">Confidence scores</h3>
+        <pre class="ai-json">{{ record.confidence_scores|pprint }}</pre>
+        {% endif %}
+
+        {% if record.identifier_sources %}
+        <h3 style="font-size:14px;margin-top:18px">Identifier evidence</h3>
+        <pre class="ai-json">{{ record.identifier_sources|pprint }}</pre>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

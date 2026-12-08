@@ -23,11 +23,14 @@ class ProductItemProcessor:
 
     Extraction and publishing remain separate operations.
 
-    Original supplier extraction is preserved in extracted_data.
+    Original supplier information is preserved in extracted_data.
     AI-organized content is stored in cleaned_data and product_details.
 
-    The processor does not set the approved KSh selling price,
-    publish products, or change administrator-controlled stock.
+    The processor never:
+    - Sets the administrator-approved KSh selling price.
+    - Publishes products.
+    - Automatically converts supplier prices.
+    - Changes administrator-controlled stock.
     """
 
     MAX_STOCK = 2147483647
@@ -216,9 +219,9 @@ class ProductItemProcessor:
         "provider",
     )
 
-    # ---------------------------------------------------------
+    # =========================================================
     # INITIALIZATION
-    # ---------------------------------------------------------
+    # =========================================================
 
     def __init__(self, page_importer=None, ai_normalizer=None):
 
@@ -230,9 +233,9 @@ class ProductItemProcessor:
             ai_normalizer or AIProductNormalizer()
         )
 
-    # ---------------------------------------------------------
+    # =========================================================
     # GENERAL HELPERS
-    # ---------------------------------------------------------
+    # =========================================================
 
     @staticmethod
     def _as_dict(value):
@@ -241,6 +244,7 @@ class ProductItemProcessor:
             return value
 
         if isinstance(value, str):
+
             try:
                 parsed = json.loads(value)
 
@@ -279,6 +283,7 @@ class ProductItemProcessor:
                     continue
 
                 if isinstance(value, str):
+
                     value = value.strip()
 
                     if not value:
@@ -295,6 +300,7 @@ class ProductItemProcessor:
             return ""
 
         if isinstance(value, (dict, list)):
+
             value = json.dumps(
                 value,
                 ensure_ascii=False,
@@ -318,6 +324,7 @@ class ProductItemProcessor:
             return str(value)
 
         if isinstance(value, dict):
+
             return {
                 str(key): ProductItemProcessor._json_safe(val)
                 for key, val in value.items()
@@ -325,6 +332,7 @@ class ProductItemProcessor:
             }
 
         if isinstance(value, (list, tuple, set)):
+
             return [
                 ProductItemProcessor._json_safe(val)
                 for val in value
@@ -332,7 +340,11 @@ class ProductItemProcessor:
             ]
 
         if isinstance(value, float):
-            if value != value or value in (float("inf"), float("-inf")):
+
+            if value != value or value in (
+                float("inf"),
+                float("-inf"),
+            ):
                 return str(value)
 
             return value
@@ -358,36 +370,71 @@ class ProductItemProcessor:
 
         return value not in (None, "", [], {})
 
-    # ---------------------------------------------------------
+    # =========================================================
     # MODEL FIELD COMPATIBILITY
-    # ---------------------------------------------------------
+    # =========================================================
 
     @staticmethod
-    def _set_existing_model_field(instance, field_names, value):
-        """
-        Set the first matching concrete model field.
+    def _get_model_fields(instance):
 
-        This supports installations where supplier price fields
-        use either price/currency or original_price/original_currency.
-        """
-
-        available_fields = {
+        return {
             field.name
             for field in instance._meta.concrete_fields
         }
 
+    @classmethod
+    def _set_existing_model_field(
+        cls,
+        instance,
+        field_names,
+        value,
+    ):
+
+        available = cls._get_model_fields(instance)
+
         for field_name in field_names:
 
-            if field_name in available_fields:
+            if field_name in available:
+
                 setattr(instance, field_name, value)
+
                 return field_name
 
         return None
 
+    @classmethod
+    def _set_all_existing_model_fields(
+        cls,
+        instance,
+        field_names,
+        value,
+    ):
+        """
+        Populate every existing alias.
+
+        This is important because the validator reads item.price
+        and item.currency, while some installations may also have
+        original_price and original_currency.
+        """
+
+        available = cls._get_model_fields(instance)
+
+        updated = []
+
+        for field_name in field_names:
+
+            if field_name in available:
+
+                setattr(instance, field_name, value)
+
+                updated.append(field_name)
+
+        return updated
+
     @staticmethod
     def _save_job_fields(job, fields):
 
-        available_fields = {
+        available = {
             field.name
             for field in job._meta.concrete_fields
         }
@@ -395,10 +442,10 @@ class ProductItemProcessor:
         update_fields = [
             field
             for field in fields
-            if field in available_fields
+            if field in available
         ]
 
-        if "updated_at" in available_fields:
+        if "updated_at" in available:
             if "updated_at" not in update_fields:
                 update_fields.append("updated_at")
 
@@ -411,28 +458,31 @@ class ProductItemProcessor:
 
         return self._set_existing_model_field(
             job,
-            ("error", "error_message"),
+            ("error_message", "error"),
             message,
         )
 
-    # ---------------------------------------------------------
+    # =========================================================
     # SOURCE COLLECTION
-    # ---------------------------------------------------------
+    # =========================================================
 
     def _get_sources(self, product):
 
-        sources = []
-
         if product is None:
-            return sources
+            return []
 
-        sources.append(product)
+        sources = [product]
 
-        raw_data = self._get_value(product, "raw_data")
+        raw_data = self._get_value(
+            product,
+            "raw_data",
+        )
 
         if isinstance(raw_data, str):
+
             try:
                 raw_data = json.loads(raw_data)
+
             except (ValueError, TypeError):
                 raw_data = {}
 
@@ -457,13 +507,14 @@ class ProductItemProcessor:
 
         return sources
 
-    # ---------------------------------------------------------
-    # PRODUCT EXTRACTION RESULT
-    # ---------------------------------------------------------
+    # =========================================================
+    # EXTRACTION RESULT
+    # =========================================================
 
     def _get_first_product(self, result):
 
         if result is None:
+
             raise ValueError(
                 "The supplier extraction returned no product."
             )
@@ -471,6 +522,7 @@ class ProductItemProcessor:
         if isinstance(result, dict):
 
             if result.get("success") is False:
+
                 raise ValueError(
                     result.get(
                         "error",
@@ -504,11 +556,13 @@ class ProductItemProcessor:
         parsed = urlsplit(product_url)
 
         if parsed.scheme not in ("http", "https"):
+
             raise ValueError(
                 "The product URL must use HTTP or HTTPS."
             )
 
         if not parsed.hostname:
+
             raise ValueError(
                 "The product URL does not contain a valid hostname."
             )
@@ -517,9 +571,9 @@ class ProductItemProcessor:
 
         return self._get_first_product(result)
 
-    # ---------------------------------------------------------
-    # PRICE
-    # ---------------------------------------------------------
+    # =========================================================
+    # PRICE EXTRACTION
+    # =========================================================
 
     def _get_price(self, sources):
 
@@ -527,9 +581,6 @@ class ProductItemProcessor:
             sources,
             self.PRICE_FIELDS,
         )
-
-        if raw_price is None:
-            return None
 
         if isinstance(raw_price, dict):
 
@@ -566,9 +617,9 @@ class ProductItemProcessor:
         ):
             return None
 
-    # ---------------------------------------------------------
-    # CURRENCY
-    # ---------------------------------------------------------
+    # =========================================================
+    # CURRENCY EXTRACTION
+    # =========================================================
 
     def _get_currency(self, sources):
 
@@ -578,35 +629,31 @@ class ProductItemProcessor:
         )
 
         if isinstance(currency, dict):
+
             currency = (
                 currency.get("code")
                 or currency.get("currency")
             )
 
         if currency:
+
             return str(currency).strip().upper()[:10]
 
         return ""
 
-    # ---------------------------------------------------------
-    # STOCK
-    # ---------------------------------------------------------
+    # =========================================================
+    # STOCK EXTRACTION
+    # =========================================================
 
     def _get_stock(self, sources):
-        """
-        Preserve explicit stock quantities, including zero.
-        Missing or invalid quantities remain None.
-        """
 
         raw_stock = self._first_value(
             sources,
             self.STOCK_FIELDS,
         )
 
-        if raw_stock is None:
-            return None
-
         if isinstance(raw_stock, dict):
+
             raw_stock = (
                 raw_stock.get("quantity")
                 if raw_stock.get("quantity") is not None
@@ -646,9 +693,9 @@ class ProductItemProcessor:
         ):
             return None
 
-    # ---------------------------------------------------------
+    # =========================================================
     # AVAILABILITY
-    # ---------------------------------------------------------
+    # =========================================================
 
     def _get_availability(self, sources):
 
@@ -662,16 +709,19 @@ class ProductItemProcessor:
 
         return self._json_safe(availability)
 
-    # ---------------------------------------------------------
-    # IMAGE COLLECTION
-    # ---------------------------------------------------------
+    # =========================================================
+    # IMAGE EXTRACTION
+    # =========================================================
 
     def _get_images(self, sources):
         """
-        Collect unique HTTP/HTTPS product image URLs.
+        Collect unique HTTP/HTTPS image URLs.
 
-        Supports strings, dictionaries, lists and nested
-        image objects returned by supplier extractors.
+        Supports:
+        - Plain image URLs
+        - Image dictionaries
+        - Lists of image dictionaries
+        - Nested supplier gallery structures
         """
 
         collected = []
@@ -712,6 +762,7 @@ class ProductItemProcessor:
                 return
 
             if isinstance(value, str):
+
                 add_url(value)
                 return
 
@@ -734,6 +785,9 @@ class ProductItemProcessor:
 
                     if isinstance(candidate, str):
                         add_url(candidate)
+
+                    elif isinstance(candidate, (dict, list)):
+                        walk(candidate, depth + 1)
 
                 for key, nested in value.items():
 
@@ -764,9 +818,9 @@ class ProductItemProcessor:
 
         return collected[:self.MAX_IMAGES]
 
-    # ---------------------------------------------------------
-    # DESCRIPTION EXTRACTION
-    # ---------------------------------------------------------
+    # =========================================================
+    # DESCRIPTIONS
+    # =========================================================
 
     def _get_descriptions(self, sources):
 
@@ -797,9 +851,9 @@ class ProductItemProcessor:
             "detailed_description": detailed_description,
         }
 
-    # ---------------------------------------------------------
+    # =========================================================
     # SPECIFICATIONS
-    # ---------------------------------------------------------
+    # =========================================================
 
     def _get_specifications(self, sources):
 
@@ -817,11 +871,13 @@ class ProductItemProcessor:
                 specifications = json.loads(specifications)
 
             except (ValueError, TypeError):
+
                 specifications = {
                     "details": specifications
                 }
 
         if isinstance(specifications, list):
+
             return {
                 "specifications": self._json_safe(
                     specifications
@@ -835,9 +891,9 @@ class ProductItemProcessor:
             "details": str(specifications)
         }
 
-    # ---------------------------------------------------------
-    # PRODUCT FEATURES AND DETAILS
-    # ---------------------------------------------------------
+    # =========================================================
+    # FEATURES AND PRODUCT DETAILS
+    # =========================================================
 
     def _collect_fields(self, sources, fields):
 
@@ -858,7 +914,10 @@ class ProductItemProcessor:
                 normalized = self._normalise_key(field)
 
                 if normalized not in result:
-                    result[normalized] = self._json_safe(value)
+
+                    result[normalized] = self._json_safe(
+                        value
+                    )
 
         return result
 
@@ -878,6 +937,7 @@ class ProductItemProcessor:
                 entries = [value]
 
             elif isinstance(value, dict):
+
                 entries = [
                     {
                         "title": key,
@@ -905,6 +965,7 @@ class ProductItemProcessor:
                 )
 
                 if marker not in seen:
+
                     seen.add(marker)
                     features.append(entry)
 
@@ -917,7 +978,12 @@ class ProductItemProcessor:
             self.DETAIL_FIELDS,
         )
 
-    def _get_content_field(self, sources, fields, default=None):
+    def _get_content_field(
+        self,
+        sources,
+        fields,
+        default=None,
+    ):
 
         value = self._first_value(sources, fields)
 
@@ -926,13 +992,16 @@ class ProductItemProcessor:
 
         return self._json_safe(value)
 
-    # ---------------------------------------------------------
-    # RAW DATA
-    # ---------------------------------------------------------
+    # =========================================================
+    # RAW SOURCE DATA
+    # =========================================================
 
     def _get_raw_data(self, product):
 
-        raw_data = self._get_value(product, "raw_data")
+        raw_data = self._get_value(
+            product,
+            "raw_data",
+        )
 
         if isinstance(raw_data, dict):
             return self._json_safe(raw_data)
@@ -940,6 +1009,7 @@ class ProductItemProcessor:
         if isinstance(raw_data, str):
 
             try:
+
                 parsed = json.loads(raw_data)
 
                 if isinstance(parsed, dict):
@@ -954,9 +1024,9 @@ class ProductItemProcessor:
 
         return {}
 
-    # ---------------------------------------------------------
+    # =========================================================
     # EXTRACTION ERROR
-    # ---------------------------------------------------------
+    # =========================================================
 
     @staticmethod
     def _get_extraction_error(product):
@@ -973,9 +1043,9 @@ class ProductItemProcessor:
             or getattr(product, "error_message", None)
         )
 
-    # ---------------------------------------------------------
-    # CONTENT DEDUPLICATION
-    # ---------------------------------------------------------
+    # =========================================================
+    # CONTENT MERGING
+    # =========================================================
 
     @staticmethod
     def _unique_values(*groups):
@@ -1010,6 +1080,7 @@ class ProductItemProcessor:
                 )
 
                 if marker not in seen:
+
                     seen.add(marker)
                     result.append(value)
 
@@ -1017,12 +1088,9 @@ class ProductItemProcessor:
 
     @staticmethod
     def _normalised_content_marker(value):
-        """
-        Produce a comparable marker for text and specification
-        labels, ignoring case and common punctuation differences.
-        """
 
         if isinstance(value, dict):
+
             value = json.dumps(
                 value,
                 ensure_ascii=False,
@@ -1038,16 +1106,16 @@ class ProductItemProcessor:
             if character.isalnum()
         )
 
-    # ---------------------------------------------------------
-    # NORMALIZED CONTENT MERGING
-    # ---------------------------------------------------------
-
-    def _merge_ai_content(self, source_data, normalized_data):
+    def _merge_ai_content(
+        self,
+        source_data,
+        normalized_data,
+    ):
         """
-        AI-organized content takes priority.
+        AI content takes priority where it provides information.
 
-        Supplier content not represented by AI is retained.
-        Original extraction is separately preserved in extracted_data.
+        Original supplier information is retained wherever the
+        AI response is empty or does not contain that information.
         """
 
         if not isinstance(normalized_data, dict):
@@ -1084,7 +1152,7 @@ class ProductItemProcessor:
             else source_description or ""
         )
 
-        # List-like content
+        # Lists
         for field in (
             "features",
             "benefits",
@@ -1105,11 +1173,13 @@ class ProductItemProcessor:
         ai_specs = normalized_data.get("specifications") or {}
 
         if isinstance(source_specs, list):
+
             source_specs = {
                 "supplier_specifications": source_specs
             }
 
         if isinstance(ai_specs, list):
+
             ai_specs = {
                 "specifications": ai_specs
             }
@@ -1163,9 +1233,9 @@ class ProductItemProcessor:
 
         return self._json_safe(result)
 
-    # ---------------------------------------------------------
-    # BUILD SOURCE CONTENT
-    # ---------------------------------------------------------
+    # =========================================================
+    # BUILD EXTRACTED DATA
+    # =========================================================
 
     def _build_extracted_data(self, product, sources):
 
@@ -1233,8 +1303,16 @@ class ProductItemProcessor:
             "brand": brand,
             "category": category,
 
-            "external_id": self._clean_text(external_id, 255),
-            "sku": self._clean_text(sku, 255),
+            "external_id": self._clean_text(
+                external_id,
+                255,
+            ),
+
+            "sku": self._clean_text(
+                sku,
+                255,
+            ),
+
             "source_platform": self._clean_text(
                 source_platform or "unknown",
                 100,
@@ -1284,12 +1362,13 @@ class ProductItemProcessor:
             "images": images,
             "stock": stock,
             "availability": availability,
+
             "raw_data": self._get_raw_data(product),
         }
 
-    # ---------------------------------------------------------
-    # SAVE IMPORT ITEM
-    # ---------------------------------------------------------
+    # =========================================================
+    # SAVE EXTRACTED ITEM
+    # =========================================================
 
     def _save_extracted_item(
         self,
@@ -1308,16 +1387,24 @@ class ProductItemProcessor:
             else None
         )
 
-        self._set_existing_model_field(
+        original_currency = (
+            extracted_data["original_currency"] or ""
+        )
+
+        # CRITICAL:
+        # The validator reads item.price and item.currency.
+        # Populate these canonical fields as well as any aliases
+        # that exist in this installation.
+        self._set_all_existing_model_fields(
             item,
-            ("original_price", "price"),
+            ("price", "original_price"),
             original_price,
         )
 
-        self._set_existing_model_field(
+        self._set_all_existing_model_fields(
             item,
-            ("original_currency", "currency"),
-            extracted_data["original_currency"] or "",
+            ("currency", "original_currency"),
+            original_currency,
         )
 
         self._set_existing_model_field(
@@ -1395,23 +1482,31 @@ class ProductItemProcessor:
             ),
 
             "sku": extracted_data.get("sku", ""),
+
             "source_platform": extracted_data.get(
                 "source_platform",
                 "unknown",
             ),
         }
 
-        supplier_details = extracted_data.get("product_details") or {}
+        supplier_details = (
+            extracted_data.get("product_details") or {}
+        )
 
         if isinstance(supplier_details, dict):
+
             for key, value in supplier_details.items():
+
                 if key not in product_details:
                     product_details[key] = value
 
         item.product_details = self._json_safe(product_details)
+
         item.image_urls = extracted_data["images"]
 
+        # Original source snapshot is not overwritten by AI.
         item.extracted_data = self._json_safe(extracted_data)
+
         item.cleaned_data = self._json_safe(cleaned_data)
 
         item.status = ImportItem.Status.EXTRACTED
@@ -1419,18 +1514,58 @@ class ProductItemProcessor:
 
         item.save()
 
-    # ---------------------------------------------------------
+    # =========================================================
+    # EXTRACTION ERROR RECORDING
+    # =========================================================
+
+    def _record_extraction_error(self, item, message):
+
+        errors = item.validation_errors or []
+
+        if not isinstance(errors, list):
+            errors = []
+
+        # Avoid accumulating identical retry errors.
+        errors = [
+            error
+            for error in errors
+            if not (
+                isinstance(error, dict)
+                and error.get("stage") == "extraction"
+                and error.get("message") == str(message)
+            )
+        ]
+
+        errors.append({
+            "stage": "extraction",
+            "message": str(message),
+        })
+
+        item.status = ImportItem.Status.FAILED
+        item.error_message = str(message)
+        item.validation_errors = errors
+
+        item.save(update_fields=[
+            "status",
+            "error_message",
+            "validation_errors",
+            "updated_at",
+        ])
+
+    # =========================================================
     # PROCESS ONE ITEM
-    # ---------------------------------------------------------
+    # =========================================================
 
     def process_item(self, item):
 
         if not isinstance(item, ImportItem):
+
             raise TypeError(
                 "Expected an ImportItem instance."
             )
 
         if not item.pk:
+
             raise ValueError(
                 "The import item must be saved before processing."
             )
@@ -1446,10 +1581,15 @@ class ProductItemProcessor:
                 "updated_at",
             ])
 
-            # Extract supplier page
+            # ---------------------------------------------
+            # FETCH AND EXTRACT SUPPLIER PRODUCT
+            # ---------------------------------------------
+
             product = self._extract_product(item.product_url)
 
-            extraction_error = self._get_extraction_error(product)
+            extraction_error = self._get_extraction_error(
+                product
+            )
 
             if extraction_error:
                 raise ValueError(str(extraction_error))
@@ -1457,6 +1597,7 @@ class ProductItemProcessor:
             sources = self._get_sources(product)
 
             if not sources:
+
                 raise ValueError(
                     "No product information was extracted."
                 )
@@ -1467,14 +1608,20 @@ class ProductItemProcessor:
             )
 
             if not extracted_data["title"]:
+
                 raise ValueError(
                     "The supplier page did not provide a product title."
                 )
 
-            # Keep an independent snapshot of supplier extraction.
-            extracted_snapshot = self._json_safe(extracted_data)
+            # Independent supplier extraction snapshot.
+            extracted_snapshot = self._json_safe(
+                extracted_data
+            )
 
-            # Initial content before AI normalization.
+            # ---------------------------------------------
+            # INITIAL CLEANED CONTENT
+            # ---------------------------------------------
+
             cleaned_data = {
                 "short_description": extracted_data["short_description"],
                 "detailed_description": extracted_data["detailed_description"],
@@ -1493,7 +1640,10 @@ class ProductItemProcessor:
             ai_error = None
             ai_used = False
 
-            # Groq normalization
+            # ---------------------------------------------
+            # AI NORMALIZATION
+            # ---------------------------------------------
+
             if item.job.use_ai:
 
                 try:
@@ -1502,7 +1652,7 @@ class ProductItemProcessor:
                         extracted_snapshot
                     )
 
-                    if isinstance(normalized, dict):
+                    if isinstance(normalized, dict) and normalized:
 
                         merged = self._merge_ai_content(
                             cleaned_data,
@@ -1510,8 +1660,15 @@ class ProductItemProcessor:
                         )
 
                         if merged:
+
                             cleaned_data.update(merged)
-                            ai_used = True
+
+                            # Mark AI as used only if it supplied
+                            # meaningful normalized content.
+                            ai_used = any(
+                                self._has_value(value)
+                                for value in normalized.values()
+                            )
 
                     else:
 
@@ -1521,7 +1678,7 @@ class ProductItemProcessor:
                                 "last_error",
                                 None,
                             )
-                            or "Groq did not return valid normalized content."
+                            or "AI returned no usable normalized content."
                         )
 
                 except Exception as exc:
@@ -1529,26 +1686,45 @@ class ProductItemProcessor:
                     ai_error = str(exc)
 
                     logger.exception(
-                        "Groq product normalization failed for "
-                        "ImportItem %s",
+                        "AI product normalization failed for ImportItem %s",
                         item.pk,
                     )
 
-            # Keep commerce-controlled supplier information separate.
+            # ---------------------------------------------
+            # RESTORE ORIGINAL SUPPLIER INFORMATION
+            # ---------------------------------------------
+
+            # These values are always taken from the original
+            # extraction, never from AI-generated output.
+
             cleaned_data.update({
+
                 "original_price": extracted_data["original_price"],
+
                 "original_currency": extracted_data["original_currency"],
+
                 "stock": extracted_data["stock"],
+
                 "availability": extracted_data["availability"],
+
                 "images": extracted_data["images"],
+
                 "external_id": extracted_data["external_id"],
+
                 "sku": extracted_data["sku"],
+
                 "source_platform": extracted_data["source_platform"],
+
                 "ai_normalization_used": ai_used,
+
                 "ai_error": ai_error,
+
             })
 
-            # Save atomically.
+            # ---------------------------------------------
+            # SAVE ATOMICALLY
+            # ---------------------------------------------
+
             with transaction.atomic():
 
                 locked_item = (
@@ -1586,29 +1762,13 @@ class ProductItemProcessor:
 
                 item.refresh_from_db()
 
-                item.status = ImportItem.Status.FAILED
-                item.error_message = str(exc)
-
-                errors = item.validation_errors or []
-
-                if not isinstance(errors, list):
-                    errors = []
-
-                errors.append({
-                    "stage": "extraction",
-                    "message": str(exc),
-                })
-
-                item.validation_errors = errors
-
-                item.save(update_fields=[
-                    "status",
-                    "error_message",
-                    "validation_errors",
-                    "updated_at",
-                ])
+                self._record_extraction_error(
+                    item,
+                    str(exc),
+                )
 
             except Exception:
+
                 logger.exception(
                     "Could not save extraction error for item %s",
                     item.pk,
@@ -1621,9 +1781,9 @@ class ProductItemProcessor:
                 "status": ImportItem.Status.FAILED,
             }
 
-    # ---------------------------------------------------------
+    # =========================================================
     # ENSURE SINGLE ITEM
-    # ---------------------------------------------------------
+    # =========================================================
 
     def _ensure_single_item(self, job):
 
@@ -1634,6 +1794,7 @@ class ProductItemProcessor:
             return None
 
         if not job.source_url:
+
             raise ValueError(
                 "The import job does not contain a source URL."
             )
@@ -1651,13 +1812,14 @@ class ProductItemProcessor:
             status=ImportItem.Status.DISCOVERED,
         )
 
-    # ---------------------------------------------------------
+    # =========================================================
     # PROCESS JOB
-    # ---------------------------------------------------------
+    # =========================================================
 
     def process_job(self, job):
 
         if not isinstance(job, ImportJob):
+
             raise TypeError(
                 "Expected an ImportJob instance."
             )
@@ -1684,10 +1846,16 @@ class ProductItemProcessor:
 
                 return result
 
-            # Ensure an item exists for single/bulk jobs.
+            # ---------------------------------------------
+            # ENSURE ITEM EXISTS
+            # ---------------------------------------------
+
             self._ensure_single_item(job)
 
-            # Only process discovered or failed items.
+            # ---------------------------------------------
+            # SELECT PROCESSABLE ITEMS
+            # ---------------------------------------------
+
             items = job.items.filter(
                 status__in=[
                     ImportItem.Status.DISCOVERED,
@@ -1696,6 +1864,7 @@ class ProductItemProcessor:
             ).order_by("created_at")
 
             total = items.count()
+
             result["total"] = total
 
             if total == 0:
@@ -1718,7 +1887,10 @@ class ProductItemProcessor:
 
                     self._save_job_fields(
                         job,
-                        ["status", "finished_at"],
+                        [
+                            "status",
+                            "finished_at",
+                        ],
                     )
 
                     result["success"] = True
@@ -1727,15 +1899,18 @@ class ProductItemProcessor:
                     return result
 
                 result["message"] = (
-                    "There are items in this job that cannot currently "
-                    "be processed. Check their statuses."
+                    "There are items in this job that cannot "
+                    "currently be processed. Check their statuses."
                 )
 
                 result["status"] = job.status
 
                 return result
 
-            # Start job.
+            # ---------------------------------------------
+            # START JOB
+            # ---------------------------------------------
+
             job.status = ImportJob.Status.RUNNING
 
             if not job.started_at:
@@ -1745,10 +1920,16 @@ class ProductItemProcessor:
 
             self._save_job_fields(
                 job,
-                ["status", "started_at"],
+                [
+                    "status",
+                    "started_at",
+                ],
             )
 
-            # Process items.
+            # ---------------------------------------------
+            # PROCESS ITEMS
+            # ---------------------------------------------
+
             for item in items.iterator():
 
                 outcome = self.process_item(item)
@@ -1758,7 +1939,10 @@ class ProductItemProcessor:
                 else:
                     result["failed"] += 1
 
-            # Update job totals.
+            # ---------------------------------------------
+            # UPDATE JOB COUNTERS
+            # ---------------------------------------------
+
             job.refresh_from_db()
 
             job.total_processed = (
@@ -1772,13 +1956,20 @@ class ProductItemProcessor:
                 + result["failed"]
             )
 
+            # ---------------------------------------------
+            # JOB STATUS
+            # ---------------------------------------------
+
             if result["failed"] and result["successful"]:
+
                 job.status = ImportJob.Status.PARTIAL
 
             elif result["failed"]:
+
                 job.status = ImportJob.Status.FAILED
 
             else:
+
                 job.status = ImportJob.Status.REVIEW
 
             job.finished_at = timezone.now()
@@ -1806,12 +1997,20 @@ class ProductItemProcessor:
             )
 
             job.status = ImportJob.Status.FAILED
-            self._set_job_error(job, str(exc))
+
+            self._set_job_error(
+                job,
+                str(exc),
+            )
+
             job.finished_at = timezone.now()
 
             self._save_job_fields(
                 job,
-                ["status", "finished_at"],
+                [
+                    "status",
+                    "finished_at",
+                ],
             )
 
             result["success"] = False
@@ -1820,9 +2019,9 @@ class ProductItemProcessor:
 
             return result
 
-    # ---------------------------------------------------------
+    # =========================================================
     # CLEANUP
-    # ---------------------------------------------------------
+    # =========================================================
 
     def close(self):
 
@@ -1846,6 +2045,7 @@ class ProductItemProcessor:
                     close_method()
 
                 except Exception:
+
                     logger.exception(
                         "Error closing importer service."
                     )

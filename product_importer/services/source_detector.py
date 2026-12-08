@@ -1,10 +1,10 @@
 
-import re
 from urllib.parse import urlparse
 
 
 SUPPORTED_PLATFORMS = {
     "jumia": "Jumia",
+    "microless": "Microless",
     "woocommerce": "WooCommerce",
     "shopify": "Shopify",
     "magento": "Magento",
@@ -21,14 +21,11 @@ def detect_platform(url, html=""):
     Detect an e-commerce platform using hostname and HTML.
 
     Returns a normalised platform identifier.
-
-    Detection order prioritises known marketplaces before
-    general e-commerce platform signatures.
     """
 
     try:
         parsed = urlparse(url)
-        hostname = (parsed.hostname or "").lower()
+        hostname = (parsed.hostname or "").lower().rstrip(".")
     except (ValueError, TypeError):
         hostname = ""
 
@@ -57,23 +54,23 @@ def detect_platform(url, html=""):
     ):
         return "jumia"
 
+    # -----------------------------------------------------
+    # MICROLESS MARKETPLACE
+    # -----------------------------------------------------
+
     if (
-        "jumia" in hostname
-        or "jumia" in content
-        and (
-            "product" in content
-            or "sku" in content
-            or "price" in content
-        )
+        hostname == "microless.com"
+        or hostname.endswith(".microless.com")
     ):
-        return "jumia"
+        return "microless"
 
     # -----------------------------------------------------
     # SHOPIFY
     # -----------------------------------------------------
 
     if (
-        "myshopify.com" in hostname
+        hostname == "myshopify.com"
+        or hostname.endswith(".myshopify.com")
         or "cdn.shopify.com" in content
         or "shopify.theme" in content
         or (
@@ -185,7 +182,6 @@ def detect_access_challenge(html=""):
 
 
 def get_platform_display_name(platform):
-
     platform = (platform or "").strip().lower()
 
     return SUPPORTED_PLATFORMS.get(
