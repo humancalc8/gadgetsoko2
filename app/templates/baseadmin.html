@@ -625,25 +625,32 @@
                     <span>Product Review</span>
                 </a>
 
-                <!-- AI IMPORTER SECTION -->
+<!-- AI IMPORTER SECTION -->
 
-                <hr class="imports-section-divider">
+<hr class="imports-section-divider">
 
-                <div class="imports-section-label">
-                    AI-powered importing
-                </div>
+<div class="imports-section-label">
+    AI-powered tools
+</div>
 
-                <a href="{% url 'ai_import_dashboard' %}"
-                   class="ai-import-link {% if url_name == 'ai_import_dashboard' or url_name == 'ai_import_detail' or url_name == 'ai_import_run' or url_name == 'ai_import_set_main_image' or url_name == 'ai_import_approve' or url_name == 'ai_import_publish' %}active{% endif %}">
-                    <i class="fa-solid fa-robot"></i>
-                    <span>AI Import Overview</span>
-                </a>
+<a href="{% url 'product_identifier:finder' %}"
+   class="{% if request.resolver_match.namespace == 'product_identifier' %}active{% endif %}">
+    <i class="fa-solid fa-barcode"></i>
+    <span>AI Product Scanner</span>
+</a>
 
-                <a href="{% url 'ai_import_create' %}"
-                   class="ai-import-link {% if url_name == 'ai_import_create' %}active{% endif %}">
-                    <i class="fa-solid fa-wand-magic-sparkles"></i>
-                    <span>Import Product URL</span>
-                </a>
+<a href="{% url 'ai_import_dashboard' %}"
+   class="ai-import-link {% if url_name == 'ai_import_dashboard' or url_name == 'ai_import_detail' or url_name == 'ai_import_run' or url_name == 'ai_import_set_main_image' or url_name == 'ai_import_approve' or url_name == 'ai_import_publish' %}active{% endif %}">
+    <i class="fa-solid fa-robot"></i>
+    <span>AI Import Overview</span>
+</a>
+
+<a href="{% url 'ai_import_create' %}"
+   class="ai-import-link {% if url_name == 'ai_import_create' %}active{% endif %}">
+    <i class="fa-solid fa-wand-magic-sparkles"></i>
+    <span>Import Product URL</span>
+</a>
+
 
             </div>
         </details>
