@@ -79,6 +79,7 @@ INSTALLED_APPS = [
     "django.contrib.sitemaps",
     "product_importer",
     "ai_product_importer",
+    "product_identifier",
 ]
 
 # ---------------------------------------------------------------------------

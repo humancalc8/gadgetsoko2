@@ -76,7 +76,11 @@ urlpatterns = [
             template_name="auth/password_reset_complete.html",
         ),
         name="password_reset_complete",
-    ),
+    ),path(
+    "dashboard/product-finder/",
+    include("product_identifier.urls"),
+),
+
 ]
 
 

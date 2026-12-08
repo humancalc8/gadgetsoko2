@@ -1,0 +1,185 @@
+{% extends "baseadmin.html" %}
+{% block title %}Universal Product Finder | Gadget Soko{% endblock %}
+{% block content %}
+<style>
+.finder-wrap{max-width:1160px;margin:24px auto;padding:0 16px;color:#14243b}
+.finder-panel{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:22px;margin-bottom:18px}
+.finder-title{font-size:25px;font-weight:750;margin:0 0 8px}
+.finder-muted{color:#64748b}
+.finder-controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.finder-controls input{flex:1;min-width:240px;padding:13px;border:1px solid #cbd5e1;border-radius:9px;font-size:16px}
+.finder-btn{border:0;border-radius:9px;padding:12px 18px;background:#d71920;color:#fff;font-weight:700;cursor:pointer}
+.finder-btn.secondary{background:#14243b}
+#finder-reader{max-width:480px;margin:15px auto}
+.finder-result{border:1px solid #e2e8f0;border-radius:11px;padding:15px;margin:12px 0;display:flex;gap:15px}
+.finder-result img.main-image{width:130px;height:130px;object-fit:contain;background:#f8fafc;border-radius:8px}
+.finder-result a{color:#174ea6;font-weight:700}
+.finder-tag{display:inline-block;font-size:12px;background:#dcfce7;color:#166534;padding:4px 8px;border-radius:20px;margin:3px}
+.finder-source{font-size:12px;color:#64748b}
+.finder-gallery{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.finder-gallery img{width:76px;height:76px;object-fit:contain;border:1px solid #e2e8f0;border-radius:7px;background:#fff}
+#finder-status{margin-top:12px;white-space:pre-wrap}
+#finder-research{white-space:pre-wrap;line-height:1.55}
+@media(max-width:600px){.finder-result{flex-direction:column}.finder-result img.main-image{width:100%;height:180px}}
+</style>
+<div class="finder-wrap">
+  <section class="finder-panel">
+    <h1 class="finder-title">Universal Product Finder & Code Scanner</h1>
+    <p class="finder-muted">Search or scan products from any category: food, drinks, electronics, fashion, beauty, home, automotive, hardware, books, toys, pet products and more. Gadget Soko checks its catalogue, free product databases and then optional Groq research.</p>
+    <div class="finder-controls">
+      <input id="finder-query" type="text" placeholder="Barcode, QR content, model number, MPN, SKU or serial number">
+      <button class="finder-btn" id="finder-search">Search product</button>
+      <button class="finder-btn secondary" id="finder-start">Start camera</button>
+      <button class="finder-btn secondary" id="finder-stop" hidden>Stop camera</button>
+    </div>
+    <div id="finder-reader"></div>
+    <div id="finder-status" class="finder-muted" role="status"></div>
+  </section>
+  <section class="finder-panel">
+    <h2>Gadget Soko catalogue matches</h2>
+    <div id="finder-matches" class="finder-muted">No search performed yet.</div>
+  </section>
+  <section class="finder-panel">
+    <h2>External product discoveries</h2>
+    <p class="finder-muted">External results are research candidates, not published Gadget Soko products. Verify the exact variant before adding them to your catalogue.</p>
+    <div id="finder-external" class="finder-muted">No external search performed yet.</div>
+  </section>
+  <section class="finder-panel" id="finder-research-panel" hidden>
+    <h2>Groq research</h2>
+    <div id="finder-research"></div>
+  </section>
+</div>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+(() => {
+  const input = document.getElementById("finder-query");
+  const status = document.getElementById("finder-status");
+  const matches = document.getElementById("finder-matches");
+  const external = document.getElementById("finder-external");
+  const researchPanel = document.getElementById("finder-research-panel");
+  const research = document.getElementById("finder-research");
+  const start = document.getElementById("finder-start");
+  const stop = document.getElementById("finder-stop");
+  let scanner = null;
+  let busy = false;
+
+  function csrf() {
+    const match = document.cookie.match(/(?:^|; )csrftoken=([^;]+)/);
+    return match ? decodeURIComponent(match[1]) : "";
+  }
+  function esc(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    }[c]));
+  }
+  function localCard(p) {
+    return `<article class="finder-result">
+      ${p.image ? `<img class="main-image" src="${esc(p.image)}" alt="">` : ""}
+      <div><strong>${esc(p.name)}</strong>
+      ${p.exact_match ? '<span class="finder-tag">Exact identifier match</span>' : '<span class="finder-tag">Catalogue text match</span>'}
+      <p>${esc(p.brand)} ${esc(p.category)}</p>
+      <p>KSh ${esc(p.price)} · Stock: ${esc(p.stock)}</p>
+      <p>${esc(p.description)}</p>
+      <a href="${esc(p.url)}" target="_blank" rel="noopener">Open product</a></div>
+    </article>`;
+  }
+  function externalCard(p) {
+    const imgs = (p.images || []).slice(0,8);
+    const hero = imgs[0] || p.image || "";
+    return `<article class="finder-result">
+      ${hero ? `<img class="main-image" src="${esc(hero)}" alt="${esc(p.name)}">` : ""}
+      <div><strong>${esc(p.name || "Unidentified product candidate")}</strong>
+      <span class="finder-tag">External candidate</span>
+      <p>${esc(p.brand)} ${esc(p.category)}</p>
+      <p>${esc(p.description || "")}</p>
+      <p class="finder-source">Source: ${esc(p.source || "External research")} · Confidence: ${esc(p.confidence || "Unverified")}</p>
+      ${p.source_url ? `<p><a href="${esc(p.source_url)}" target="_blank" rel="noopener">Open source product page</a></p>` : ""}
+      ${imgs.length > 1 ? `<div class="finder-gallery">${imgs.slice(1).map(u => `<img src="${esc(u)}" alt="Product image">`).join("")}</div>` : ""}
+      ${p.original_image_urls && p.original_image_urls.length ? `<p class="finder-source">Original image URLs discovered: ${p.original_image_urls.length}; downloaded images: ${imgs.length}</p>` : ""}
+      </div>
+    </article>`;
+  }
+
+  async function search(value) {
+    const query = (value || input.value).trim();
+    if (!query || busy) return;
+    busy = true;
+    input.value = query;
+    status.textContent = "Checking Gadget Soko's catalogue...";
+    matches.textContent = "Searching...";
+    external.textContent = "Checking external product databases...";
+    researchPanel.hidden = true;
+    try {
+      const response = await fetch("{% url 'product_identifier:search' %}", {
+        method: "POST",
+        headers: {"Content-Type":"application/json","X-CSRFToken":csrf()},
+        body: JSON.stringify({query, research:true})
+      });
+      const data = await response.json();
+      if (!response.ok || !data.ok) throw new Error(data.error || "Search failed.");
+      matches.innerHTML = data.matches.length ? data.matches.map(localCard).join("") :
+        "No matching product is currently saved in the Gadget Soko catalogue.";
+      external.innerHTML = data.external_results.length ? data.external_results.map(externalCard).join("") :
+        "No external database match was returned for this identifier.";
+      if (data.exact_match) {
+        status.textContent = "Exact local identifier match found. External services and Groq were skipped.";
+      } else {
+        status.textContent = data.external_results.length
+          ? "External product research completed. Review the candidate and its downloaded images."
+          : "No local or free-database match. Groq was used as a final fallback if available.";
+      }
+      if (data.external_errors && data.external_errors.length) {
+        status.textContent += "\nSome sources could not be reached: " + data.external_errors.join(" | ");
+      }
+      if (data.research || data.research_error) {
+        researchPanel.hidden = false;
+        research.textContent = data.research || data.research_error;
+      }
+    } catch (error) {
+      status.textContent = error.message || "An error occurred.";
+    } finally {
+      busy = false;
+    }
+  }
+
+  document.getElementById("finder-search").addEventListener("click", () => search());
+  input.addEventListener("keydown", e => { if (e.key === "Enter") search(); });
+
+  start.addEventListener("click", async () => {
+    if (!window.Html5Qrcode) {
+      status.textContent = "Scanner library did not load. Use manual search or reload the page.";
+      return;
+    }
+    try {
+      scanner = new Html5Qrcode("finder-reader");
+      await scanner.start(
+        {facingMode:"environment"},
+        {fps:10, qrbox:{width:250,height:180}},
+        decoded => {
+          input.value = decoded;
+          scanner.stop().catch(() => {});
+          start.hidden = false;
+          stop.hidden = true;
+          search(decoded);
+        },
+        () => {}
+      );
+      start.hidden = true;
+      stop.hidden = false;
+      status.textContent = "Camera active. Hold the barcode or QR code inside the frame.";
+    } catch (error) {
+      status.textContent = "Could not start camera. Use HTTPS and allow camera access. " + error;
+    }
+  });
+  stop.addEventListener("click", async () => {
+    if (scanner) {
+      try { await scanner.stop(); scanner.clear(); } catch (_) {}
+      scanner = null;
+    }
+    start.hidden = false;
+    stop.hidden = true;
+    status.textContent = "Camera stopped.";
+  });
+})();
+</script>
+{% endblock %}
